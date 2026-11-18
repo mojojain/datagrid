@@ -1,0 +1,55 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.scenario {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scenario label {
+  font-weight: 600;
+}
+
+.scenario select,
+.message button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #a2adbd;
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+}
+
+.message {
+  padding: 40px 24px;
+  border: 1px solid #a2adbd;
+  border-radius: 6px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.error {
+  border-color: #000;
+}
+
+.message button {
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.scenario select:focus-visible,
+.message button:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+}
