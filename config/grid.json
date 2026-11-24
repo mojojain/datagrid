@@ -1,0 +1,126 @@
+{
+  "activeTemplate": "sales",
+  "pagination": {
+    "mode": "lazy",
+    "lazyLoadTrigger": "button"
+  },
+  "demoApi": {
+    "defaultScenario": "success",
+    "scenarios": [
+      { "value": "success" },
+      { "value": "empty" },
+      { "value": "error" },
+      { "value": "10000", "recordCount": 10000 },
+      { "value": "1000000", "recordCount": 1000000, "serverSide": true }
+    ]
+  },
+  "features": {
+    "allowEditing": false,
+    "allowResize": true,
+    "allowColumnReorder": true,
+    "allowSelection": true,
+    "allowExport": true,
+    "allowAddRow": true,
+    "allowAdvancedFilters": true
+  },
+  "editing": {
+    "actionDisplay": "icons",
+    "actionPosition": "right"
+  },
+  "selection": {
+    "enabled": true,
+    "bulkEdit": true,
+    "delete": true
+  },
+  "persistence": {
+    "storagePrefix": "datagrid:state:",
+    "version": 1
+  },
+  "filtering": {
+    "placement": "header",
+    "defaultMatch": "and",
+    "operators": {
+      "text": ["contains", "equals", "notEquals", "startsWith", "endsWith", "isEmpty", "isNotEmpty"],
+      "select": ["equals", "notEquals", "isEmpty", "isNotEmpty"],
+      "number": ["equals", "notEquals", "greaterThan", "greaterOrEqual", "lessThan", "lessOrEqual", "isEmpty", "isNotEmpty"],
+      "date": ["equals", "notEquals", "greaterThan", "greaterOrEqual", "lessThan", "lessOrEqual", "isEmpty", "isNotEmpty"]
+    }
+  },
+  "columnSettings": {
+    "storagePrefix": "datagrid:columns:",
+    "defaultWidth": 250,
+    "minWidth": 250,
+    "maxWidth": 600,
+    "widthStep": 10
+  },
+  "templates": {
+    "employees": {
+      "labelKey": "employees",
+      "rowId": "id",
+      "rowIdType": "number",
+      "creation": { "idPrefix": "" },
+      "api": {
+        "url": "/api/employees",
+        "dataKey": "employees"
+      },
+      "formatting": {
+        "locale": "en-US",
+        "timeZone": "UTC",
+        "currency": "USD",
+        "maximumFractionDigits": 0,
+        "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
+      "columns": [
+        { "id": "name", "field": "name", "filter": "text", "editor": { "type": "text", "maxLength": 100 } },
+        { "id": "department", "field": "department", "filter": "select", "editor": { "type": "select", "options": ["Engineering", "Sales", "Design", "Operations"] } },
+        { "id": "salary", "field": "salary", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
+        { "id": "joinedAt", "field": "joinedAt", "type": "date", "format": "date", "nullable": true, "editor": { "type": "date" } },
+        { "id": "status", "field": "status", "filter": "select", "values": ["Active", "On leave"], "editor": { "type": "select", "options": ["Active", "On leave"] } }
+      ]
+    },
+    "sales": {
+      "labelKey": "sales",
+      "rowId": "orderId",
+      "rowIdType": "string",
+      "creation": { "idPrefix": "ORD-" },
+      "api": { "url": "/api/sales", "dataKey": "sales" },
+      "formatting": {
+        "locale": "en-GB",
+        "timeZone": "Europe/London",
+        "currency": "GBP",
+        "maximumFractionDigits": 2,
+        "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 10, "pageSizes": [10, 20, 50] },
+      "columns": [
+        { "id": "customer", "field": "customer", "filter": "text", "editor": { "type": "text" } },
+        { "id": "region", "field": "region", "filter": "select", "editor": { "type": "select", "options": ["North", "South", "East", "West"] } },
+        { "id": "revenue", "field": "amount", "type": "number", "format": "currency", "min": 0, "editor": { "type": "number" } },
+        { "id": "soldAt", "field": "soldAt", "type": "date", "format": "date" }
+      ]
+    },
+    "blogs": {
+      "labelKey": "blogs",
+      "rowId": "slug",
+      "rowIdType": "string",
+      "creation": { "idPrefix": "post-" },
+      "api": { "url": "/api/blogs", "dataKey": "posts" },
+      "formatting": {
+        "locale": "en-US",
+        "timeZone": "Asia/Tokyo",
+        "currency": "JPY",
+        "maximumFractionDigits": 0,
+        "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
+      "columns": [
+        { "id": "postTitle", "field": "title", "filter": "text", "editor": { "type": "textarea", "maxLength": 200 } },
+        { "id": "author", "field": "author", "filter": "select", "editor": { "type": "select", "options": ["Kai", "Mina", "Ren", "Yuki"] } },
+        { "id": "authorEmail", "field": "authorEmail", "nullable": true, "editor": { "type": "email" } },
+        { "id": "earnings", "field": "earnings", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
+        { "id": "publishedAt", "field": "publishedAt", "type": "date", "format": "date", "nullable": true }
+      ]
+    }
+  }
+}

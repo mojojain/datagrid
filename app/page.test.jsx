@@ -1,7 +1,11 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Home from "@/app/page";
 import { GET } from "@/app/api/employees/route";
+
+vi.mock("@/config/grid", async () => ({
+  activeTemplate: (await import("@/config/grid.json")).default.templates.employees,
+}));
 
 const employees = [
   { id: 1, name: "Zoe", department: "Engineering", salary: 90000, joinedAt: "2024-01-15", status: "Active" },
@@ -36,7 +40,7 @@ function visibleNames() {
   return within(table)
     .getAllByRole("row")
     .slice(1)
-    .map((row) => within(row).getAllByRole("cell")[0].textContent);
+    .map((row) => within(row).getByRole("button", { name: "Edit Name" }).textContent);
 }
 
 function showAllRows() {
@@ -280,156 +284,4 @@ test("aborts the request when the page unmounts", async () => {
   unmount();
 
   expect(signal.aborted).toBe(true);
-});
-
-test("restores search, filters, page size, and ordered sorting from a shared URL", async () => {
-  window.history.replaceState(null, "", "/?name=a&department=Engineering&status=Active&sort=salary:desc,name:asc&pageSize=10");
-  await openGrid();
-
-  expect(screen.getByLabelText("Filter Name")).toHaveValue("a");
-  expect(screen.getByLabelText("Filter Department")).toHaveValue("Engineering");
-  expect(screen.getByLabelText("Filter Status")).toHaveValue("Active");
-  expect(screen.getByLabelText("Rows per page")).toHaveValue("10");
-  expect(visibleNames()).toEqual(["Ada", "Nia"]);
-  expect(screen.getByText("Sorted by Salary descending (1), Name ascending (2).")).toBeInTheDocument();
-});
-
-test("restores the requested page after sorting the entire dataset", async () => {
-  window.history.replaceState(null, "", "/?sort=salary:desc&page=2");
-  await openGrid();
-
-  expect(visibleNames()).toEqual(["Ben", "Sam", "Mia"]);
-  expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
-});
-
-test("writes filter and sort changes to the URL and resets the page", async () => {
-  window.history.replaceState(null, "", "/?page=2&utm_source=bookmark#employees");
-  await openGrid();
-  fireEvent.change(screen.getByLabelText("Filter Department"), { target: { value: "Engineering" } });
-  fireEvent.click(screen.getByRole("button", { name: "Sort by Salary" }));
-  fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
-
-  const params = new URLSearchParams(window.location.search);
-  expect(params.get("department")).toBe("Engineering");
-  expect(params.get("sort")).toBe("salary:asc,name:asc");
-  expect(params.has("page")).toBe(false);
-  expect(params.get("utm_source")).toBe("bookmark");
-  expect(window.location.hash).toBe("#employees");
-  expect(fetch).toHaveBeenCalledTimes(1);
-
-  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-  expect(new URLSearchParams(window.location.search).has("department")).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Clear sorting" }));
-  expect(new URLSearchParams(window.location.search).has("sort")).toBe(false);
-});
-
-test("debounces search URL updates while filtering the visible rows immediately", async () => {
-  await openGrid();
-  vi.useFakeTimers();
-  const input = screen.getByLabelText("Filter Name");
-  fireEvent.change(input, { target: { value: "A" } });
-  act(() => vi.advanceTimersByTime(200));
-  fireEvent.change(input, { target: { value: "Ada" } });
-
-  expect(visibleNames()).toEqual(["Ada"]);
-  act(() => vi.advanceTimersByTime(249));
-  expect(new URLSearchParams(window.location.search).has("name")).toBe(false);
-  act(() => vi.advanceTimersByTime(1));
-  expect(new URLSearchParams(window.location.search).get("name")).toBe("Ada");
-  expect(window.history.pushState).toHaveBeenCalledTimes(1);
-});
-
-test("keeps a pending search when another control changes and cancels its old timer", async () => {
-  await openGrid();
-  vi.useFakeTimers();
-  fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Ada" } });
-  fireEvent.change(screen.getByLabelText("Filter Department"), { target: { value: "Engineering" } });
-
-  expect(new URLSearchParams(window.location.search).get("name")).toBe("Ada");
-  expect(new URLSearchParams(window.location.search).get("department")).toBe("Engineering");
-  expect(visibleNames()).toEqual(["Ada"]);
-  act(() => vi.advanceTimersByTime(500));
-  expect(window.history.pushState).toHaveBeenCalledTimes(1);
-});
-
-test("restores controls and rows through browser Back and Forward", async () => {
-  await openGrid();
-  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-  showAllRows();
-  expect(visibleNames()).toHaveLength(8);
-
-  act(() => window.history.back());
-  await waitFor(() => expect(screen.getByLabelText("Rows per page")).toHaveValue("5"));
-  expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
-  expect(visibleNames()).toEqual(["Ivy", "Sam", "Nia"]);
-
-  act(() => window.history.forward());
-  await waitFor(() => expect(screen.getByLabelText("Rows per page")).toHaveValue("10"));
-  expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
-  expect(visibleNames()).toHaveLength(8);
-});
-
-test("resets invalid query values, reports them, and preserves unrelated URL parts", async () => {
-  const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
-  window.history.replaceState(null, "", "/?department=Unknown&status=Unknown&sort=missing:asc,name:wrong&page=-3&pageSize=999&utm_source=bookmark#employees");
-  await openGrid();
-
-  expect(screen.getByLabelText("Filter Department")).toHaveValue("");
-  expect(screen.getByLabelText("Filter Status")).toHaveValue("");
-  expect(screen.getByLabelText("Rows per page")).toHaveValue("5");
-  expect(visibleNames()).toEqual(["Zoe", "Ada", "Ben", "Mia", "Leo"]);
-  await waitFor(() => expect(window.location.search).toBe("?utm_source=bookmark"));
-  expect(window.location.hash).toBe("#employees");
-  expect(warning).toHaveBeenCalledWith(expect.stringContaining("Invalid grid URL parameters reset:"));
-});
-
-test("clamps and persists a bookmarked page outside the dataset range", async () => {
-  vi.spyOn(console, "warn").mockImplementation(() => {});
-  window.history.replaceState(null, "", "/?page=999");
-  await openGrid();
-
-  expect(visibleNames()).toEqual(["Ivy", "Sam", "Nia"]);
-  await waitFor(() => expect(new URLSearchParams(window.location.search).get("page")).toBe("2"));
-});
-
-test("Back and Forward discard unfinished searches instead of resurrecting them", async () => {
-  await openGrid();
-  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-  fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Ada" } });
-  expect(visibleNames()).toEqual(["Ada"]);
-
-  act(() => window.history.back());
-  await waitFor(() => expect(window.location.search).toBe(""));
-  expect(screen.getByLabelText("Filter Name")).toHaveValue("");
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
-  expect(window.location.search).toBe("");
-
-  act(() => window.history.forward());
-  await waitFor(() => expect(screen.getByText("Page 2 of 2")).toBeInTheDocument());
-  expect(screen.getByLabelText("Filter Name")).toHaveValue("");
-  expect(visibleNames()).toEqual(["Ivy", "Sam", "Nia"]);
-});
-
-test("does not create another history entry for an unchanged normalized search", async () => {
-  window.history.replaceState(null, "", "/?name=Ada");
-  await openGrid();
-  vi.useFakeTimers();
-  fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Ada " } });
-  act(() => vi.advanceTimersByTime(250));
-
-  expect(window.location.search).toBe("?name=Ada");
-  expect(window.history.pushState).not.toHaveBeenCalled();
-  expect(screen.getByLabelText("Filter Name")).toHaveValue("Ada");
-});
-
-test("cancels pending URL writes when the page unmounts", async () => {
-  const { unmount } = render(<Home />);
-  await screen.findByRole("table", { name: "Employees" });
-  vi.useFakeTimers();
-  fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Ada" } });
-  unmount();
-  act(() => vi.advanceTimersByTime(500));
-
-  expect(window.location.search).toBe("");
-  expect(window.history.pushState).not.toHaveBeenCalled();
 });

@@ -1,0 +1,22 @@
+.control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.control select {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #656565;
+  border-radius: 6px;
+  background: #333;
+  color: inherit;
+  font: inherit;
+}
+
+.control select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

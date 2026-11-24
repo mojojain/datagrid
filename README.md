@@ -1,11 +1,7 @@
 # Dynamic Data Grid
 
-A reusable React table demonstrated with a local employee REST API. Built with
-Next.js, JavaScript, and CSS Modules. No grid or state-management library is
-required.
-
-For a plain-language explanation of the architecture, data flow, and a
-mentor-demo script, read [Understanding the project](./PROJECT_EXPLAINED.md).
+A reusable React data grid with employee, sales, and blog templates.
+Built with Next.js, JavaScript, and CSS Modules.
 
 ## Run
 
@@ -18,268 +14,626 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Features
+## Switch templates
 
-- Case-insensitive name search and department/status filters.
-- Multi-column sorting with visible priorities.
-- Numeric and chronological sorting, with missing values always last.
-- Pagination with correct filtered totals and page-size controls.
-- Loading, empty-dataset, no-matches, error, and retry states.
-- Semantic table markup, keyboard-operable controls, unique input IDs, and
-  screen-reader announcements for sort changes and result counts.
-- Responsive horizontal table scrolling with a white background and black text,
-  regardless of the system color scheme.
+Choose Employees, Sales, or Blogs in the sidebar. Switching loads the new
+dataset and restores its saved filters, sorting, pagination, and columns.
+Row selection starts empty when switching templates or reloading.
+Each template opens its **Data Grid** view by default. Choose **Structure** beneath
+the selected template to inspect its JSON configuration, including merged global
+defaults, feature flags, columns, and the active demo scenario.
+The minimalist sidebar uses flat charcoal, simple template icons, and subtle
+active states, with keyboard focus and reduced-motion support.
+Set the initially selected template in [config/grid.json](./config/grid.json):
 
-Use **Demo API response** to switch between normal data, an empty dataset, and
-an HTTP failure. Retry repeats the same request; the intentional failure scenario
-continues to fail until normal data is selected.
-
-## Architecture
-
-```text
-Page
-  RecordsGrid                 Employee column definitions and demo controls
-    useRecords                Loading, errors, retry, and request cancellation
-      fetchEmployees          HTTP checks, JSON parsing, and response validation
-    useGridQuery               URL state, navigation, and debounced search
-      grid-query              Query validation and serialization
-    DataGrid                  Reusable table and controls
-      gridReducer             Filters, ordered sorting, page, and page size
-      grid-model              Pure filter -> sort -> paginate functions
+```json
+"activeTemplate": "sales"
 ```
 
-- [DataGrid](./components/data-grid/DataGrid.jsx) knows nothing about employees
-  or API URLs.
-- [Grid model](./components/data-grid/grid-model.js) never mutates source rows.
-  Stable sorting preserves input order when all active sort keys tie.
-- [Grid state](./components/data-grid/grid-state.js) uses one reducer for related
-  controls. The employee view reads its state from the URL; standalone grids use
-  local state. Displayed rows and totals are derived, not stored as competing state.
-- [Request hook](./features/records/use-records.js) cancels superseded requests and
-  ignores their late responses or failures, even if cancellation is not honored
-  by the network. URL changes and retries immediately show loading, not stale data.
-- [API adapter](./features/records/records-api.js) rejects invalid records rather
-  than silently displaying incomplete or misleading results.
+Available templates:
 
-### Synchronization rules
+| Template | Data | Row ID | Currency | Timezone |
+| --- | --- | --- | --- | --- |
+| `employees` | 100 employees | `id` | USD | UTC |
+| `sales` | 100 sales records | `orderId` | GBP | Europe/London |
+| `blogs` | 100 blog posts | `slug` | JPY | Asia/Tokyo |
 
-1. Filter the complete dataset. Filters combine with AND across columns.
-2. Sort the filtered dataset by each active column in priority order.
-3. Paginate the resulting rows and calculate totals from that same dataset.
+No component, hook, reducer, or API-service changes are needed to switch.
+The heading, table labels, loading/errors, columns, filters, sorting, page sizes,
+formatting, and API response handling follow the selected template.
+Rebuild after configuration changes in production.
 
-Click a heading to cycle **ascending -> descending -> removed**. Clicking another
-heading adds a secondary sort; no modifier key is required. Removing a sort
-preserves the relative priority of the remaining sorts.
+### Demo dataset sizes
 
-Text filters match substrings. Select filters match exactly. Both ignore case and
-surrounding whitespace. Select options come from the complete input dataset.
+The **Demo API response** selector is on the right of the application header and
+works for every template:
 
-Filters, sorting, clearing controls, and page-size changes return to page one.
-If input rows shrink, the page is clamped and persisted so an old page does not
-reappear when rows grow again. Empty results show `0-0 of 0 records`, with both
-navigation buttons disabled.
-
-The employee view restores its controls from the URL after loading or retry.
-Select values unavailable in the returned dataset are reset. Updating `rows`
-on an already mounted standalone grid preserves its controls and clamps its page.
-
-## URL parameters
-
-The employee view supports shareable and bookmarkable URLs:
-
-```text
-/?name=ada&department=Engineering&status=Active&sort=salary:desc,name:asc&page=1&pageSize=20
-```
-
-| Parameter | Meaning |
+| Option | Processing |
 | --- | --- |
-| `name` | Case-insensitive name search |
-| `department` | Exact department filter, ignoring case and surrounding whitespace |
-| `status` | Exact status filter |
-| `sort` | Ordered `column:asc` / `column:desc` pairs, separated by commas |
-| `page` | One-based page number; defaults to `1` |
-| `pageSize` | `5`, `10`, or `20`; defaults to `5` |
+| Normal data | Complete local dataset; client-side filtering, sorting, and pagination |
+| Empty dataset / API failure | Explicit empty or HTTP 503 response |
+| 10,000 records | All 10,000 records loaded once; client-side processing |
+| 1 million records | Only the requested page is downloaded; API-side processing |
 
-Sort column IDs are `name`, `department`, `salary`, `joinedAt`, and `status`.
-Defaults and empty filters are omitted from generated URLs. Unrelated query
-parameters and the URL fragment are preserved.
+Options are defined under `demoApi` in [config/grid.json](./config/grid.json).
+Only the million-row option has `serverSide: true`. Changing scenarios clears
+selection. Large scenarios have separate saved query state and SQLite edits,
+deletions, creations, and ID sequences; column preferences remain shared within
+each template. Normal demo data is not changed by large-demo mutations.
 
-The URL owns the employee grid state. Native History API updates integrate with
-Next.js `useSearchParams`, without fetching another page or reloading the API.
-Refresh and browser Back/Forward restore the corresponding view.
+The million-row API accepts a JSON `query` parameter containing search, basic
+filters, advanced conditions, sorting, page, and page size. It returns the usual
+records property plus `pagination` with `total`, `page`, `pageCount`, `start`, and
+`end`. Page sizes are restricted to the template's configured choices. Filtering
+and sorting always cover the entire dataset before pagination.
 
-Search filters rows immediately, but updates the URL after a **250 ms** typing
-pause. Each completed search adds one history entry. Other controls update the
-URL immediately and include any unfinished search. Navigation and unmounting
-cancel pending search writes so an older timer cannot overwrite the selected view.
+Server mode keeps selection across pages, retries failed queries without losing
+controls, cancels outdated requests, and refreshes the current query after a
+mutation. CSV downloads use `format=csv`, visible column IDs in `columns`, and
+optional selected `ids`; the API streams all matching records in the chosen
+column order rather than exporting only the current page.
 
-Malformed numbers, unsupported page sizes, unavailable select values, duplicate
-parameters, and invalid sort entries are reset and reported with a developer-console
-warning. Valid sort entries retain their priority. Out-of-range pages are clamped
-and persisted. Normalization replaces the current history entry; user actions
-create new entries.
+## Configuration and text
 
-[Query helpers](./components/data-grid/grid-query.js) handle parsing and serialization;
-[the URL hook](./features/records/use-grid-query.js) handles browser integration.
-The reusable table itself has no Next.js or URL dependency.
+### Record navigation
 
-## Reuse
+The top-level `pagination` defaults in [config/grid.json](./config/grid.json)
+control how rows are displayed:
 
-Define columns in a Client Component module so accessors and renderers do not
-cross the Next.js server/client serialization boundary.
+```json
+"pagination": {
+  "mode": "pagination",
+  "lazyLoadTrigger": "scroll"
+}
+```
+
+| `mode` | Behavior |
+| --- | --- |
+| `"pagination"` | Previous/Next, page size, and a Go to page input; the default |
+| `"none"` | All filtered client-side rows, with no pagination footer |
+| `"lazy"` | Progressively append batches without numbered-page controls |
+
+For lazy loading, set `lazyLoadTrigger` to `"scroll"` for automatic loading near
+the bottom of the table, or `"button"` to load only when **Load more** is clicked.
+Scroll mode also keeps the button available for keyboard access and browsers
+without Intersection Observer. The table scroll area is capped at 65% of the
+viewport height. A template's `defaultPageSize` determines the batch size.
+
+Each template's existing `pagination` object can override these defaults.
+Direct `DataGrid` consumers can use the `paginationOptions` prop. Invalid modes
+or triggers produce an explicit configuration error.
+
+Go to page accepts whole numbers from 1 through the last page, using Enter or
+the **Go** button. Invalid values show a field error.
+
+Lazy mode resets to the first batch after reloading or changing search, filters,
+sorting, or the server dataset revision. Other query preferences still persist.
+Server-side batches are appended without discarding already loaded rows; failures
+retain those rows and require Retry before loading continues.
+
+The million-row server demo explicitly rejects `"none"` with an on-screen
+message instead of downloading a million rows or silently showing only one page.
+Use `"pagination"` or `"lazy"` for that dataset. Client-side `"none"` really
+renders every filtered row, which can be expensive for a large dataset.
+
+[config/grid.json](./config/grid.json) holds `activeTemplate` and the `templates`
+object. Each template defines:
+
+| Setting | Meaning |
+| --- | --- |
+| `labelKey` | Text group under `templates` in the placeholders file |
+| `rowId` | Field containing a unique, stable row ID |
+| `rowIdType` | `"number"` for positive integer IDs or `"string"` for nonblank IDs |
+| `api.url` | API endpoint |
+| `api.dataKey` | Property containing the records array; omit for a root-array response |
+| `api.bulkUrl` / `api.deleteUrl` / `api.createUrl` | Optional mutation endpoints; default to `api.url` |
+| `creation.idPrefix` | Prefix for server-generated string IDs in the included demo APIs; empty for numeric IDs |
+| `formatting` | `locale`, `currency`, `maximumFractionDigits`, `timeZone`, `dateStyle` |
+| `pagination` | `defaultPageSize` and `pageSizes` |
+| `columns` | Ordered display fields, sorting types, filters, formats, and validation rules |
+| `features` | Optional overrides for the global feature switches below |
+
+### Feature switches
+
+Set these top-level defaults in [config/grid.json](./config/grid.json):
+
+```json
+"features": {
+  "allowEditing": true,
+  "allowResize": true,
+  "allowColumnReorder": true,
+  "allowSelection": true,
+  "allowExport": true,
+  "allowAddRow": true,
+  "allowAdvancedFilters": true
+}
+```
+
+Set a flag to `false` to disable its feature. A template's `features` object can
+override any subset, for example `"features": { "allowExport": false }` under
+`templates.blogs`. Direct `DataGrid` consumers can pass the same `features` prop.
+Unknown flags and nonboolean values produce an explicit configuration error.
+
+- `allowEditing`: enables inline and bulk editing of columns with an `editor`.
+  Set it to `false` to display read-only cells without removing their editor
+  configuration. Selection, deletion, and row creation use their own switches.
+- `allowResize`: shows or hides header resize handles.
+- `allowColumnReorder`: enables drag grips, dropping, and keyboard reordering in
+  Column Settings. Show/hide controls remain available.
+- `allowSelection`: enables the selection column and bulk actions, subject to
+  the existing `selection` settings.
+- `allowExport`: shows or hides the CSV menu.
+- `allowAddRow`: shows or hides Add and its creation drawer.
+- `allowAdvancedFilters`: shows or hides the advanced builder and its tags.
+  The toggle's chevron points up when open and down when closed.
+  Saved advanced conditions do not filter rows while this feature is disabled;
+  search and basic column filters remain available.
+
+Existing saved column widths and order remain in effect until reset. The demo
+APIs also reject edits when editing is disabled, reject row creation when adding
+is disabled, and reject bulk edits or deletes when selection is disabled.
+These feature switches are not a replacement
+for authentication or authorization in a production API.
+
+Column example:
+
+```json
+{
+  "id": "revenue",
+  "field": "amount",
+  "type": "number",
+  "format": "currency",
+  "filter": "text",
+  "min": 0
+}
+```
+
+- `id` identifies the column and its text label.
+- `field` names the top-level record property to read.
+- `type`: `"text"` (default), `"number"`, or `"date"`.
+- `format`: `"currency"` or `"date"`; omit for plain values.
+- `filter`: `"text"` or `"select"`; omit for no filter control.
+- `sortable`: defaults to `true`.
+- `nullable`: set to `true` to accept `null`; absent fields remain invalid.
+- `min`: optional minimum for numeric fields.
+- `max`: optional maximum for numeric fields.
+- `values`: optional list of permitted values, such as employee statuses.
+
+[config/placeholders.js](./config/placeholders.js) contains text, including
+`templates.employees`, `templates.sales`, and `templates.blogs`.
+Each text group defines its sidebar `navigation`, `add` button label, `pageTitle`, table `title`, accessible `region`,
+`loading` text, error-message `subject`/`apiName`, and `columns` labels.
+Shared buttons, pagination messages, metadata, and errors also live there.
+Dynamic messages use small functions rather than a template engine.
+
+To add another dataset:
+
+1. Add its template under `templates` in the JSON file.
+2. Add its text group in the placeholders file.
+3. Supply an API returning flat records with the configured fields.
+4. Set `activeTemplate` to the new template name.
+
+For example, the sales API returns:
+
+```json
+{
+  "sales": [
+    {
+      "orderId": "ORD-1",
+      "customer": "North shop",
+      "region": "North",
+      "amount": 1250.5,
+      "soldAt": "2024-06-01T23:30:00Z"
+    }
+  ]
+}
+```
+
+The blog API instead returns `{ "posts": [...] }`, with `slug`, `title`, `author`,
+`earnings`, and `publishedAt`. No employee fields are required for either dataset.
+Nested objects must be flattened by the API; this intentionally keeps field
+mapping simple.
+
+Dates accept ISO `YYYY-MM-DD` strings or ISO timestamps with `Z`/a numeric offset.
+Timestamps display in the template timezone. Date-only strings represent midnight
+UTC, so a timezone west of UTC may display the previous day. Use UTC for fields
+whose original calendar date must remain unchanged.
+
+## Advanced filtering and saved state
+
+The toolbar starts with an always-visible search box, **Advanced filters**,
+removable filter tags, and **Clear all**. Controls share a row and wrap when
+space runs out. Search matches raw values across all configured columns,
+including hidden columns, ignoring case and surrounding whitespace. It combines
+with column and advanced filters before sorting and pagination.
+
+Basic column filters open from the filter icon on the right of each configured
+column header. Active filters highlight their icons. Popovers support text or
+dropdown inputs, individual clearing, Escape, and outside-click dismissal.
+Set top-level `filtering.placement` to `"header"` (default) or `"toolbar"` in
+[config/grid.json](./config/grid.json). A template can override it with its own
+`filtering.placement`; direct `DataGrid` consumers use `filteringOptions`.
+
+Basic column filters combine with AND. **Advanced filters** adds a condition
+builder for any configured column, including hidden columns. Choose
+**All conditions (AND)** or **Any condition (OR)** for that group; basic filters
+still apply to the group's results.
+
+- Text supports contains, equals, does not equal, starts with, and ends with.
+- Numbers support equality and ordered comparisons; dates support calendar-day
+  comparisons in the template timezone.
+- Dropdowns use configured choices, falling back to values in the dataset.
+- Every field supports **Is empty** and **Is not empty**.
+- Blank value inputs are unfinished conditions and do not filter rows.
+- Applied search, column filters, and completed advanced conditions appear as
+  removable tags after **Advanced filters**. Blank draft conditions have no tag.
+- **Clear all** resets search, column filters, advanced conditions, sorting, and
+  the current page. Page size, selection, and column preferences are preserved.
+- Sort direction and priority stay in the header icons, without a separate
+  sorting summary or Clear sorting button.
+
+Top-level `filtering` in [config/grid.json](./config/grid.json) defines the
+default AND/OR match and available operators for each field type.
+
+Search, filters, conditions, AND/OR match, sorting priorities, page, and page size are
+saved per template/API in browser local storage. Column visibility, order, and
+widths are saved separately. Selection and unsaved cell drafts are not persisted.
+No grid preferences are put in the URL.
+
+Top-level `persistence` configures the query-state storage prefix and schema
+version. Invalid saved state falls back to defaults with a visible warning;
+obsolete fields, dropdown values, or page sizes are discarded while compatible
+preferences are kept. **Reset grid preferences** clears an invalid configuration.
+Read/write failures are reported without disabling local grid controls.
+
+## Cell editing
+
+Add an `editor` to a column in [config/grid.json](./config/grid.json):
+
+```json
+{ "id": "authorEmail", "field": "authorEmail", "editor": { "type": "email" } }
+```
+
+Supported editor types are `text`, `email`, `number`, `date`, `url`, `textarea`,
+and `select`. Dropdowns define their allowed values in `editor.options`:
+
+```json
+{
+  "id": "region",
+  "field": "region",
+  "editor": { "type": "select", "options": ["North", "South"] }
+}
+```
+
+- Omit `editor` to keep a column read-only. Row IDs cannot be edited.
+- Set the column's `type` to `number` or `date` for those editors.
+- `editor.maxLength` limits text length; `editor.step` sets a numeric input's step.
+- Click an editable value to open the editor. Save commits; Cancel or Escape
+  discards the draft. Enter submits single-line inputs; textareas retain newlines.
+- Values are validated both in the browser and on the server. Clearing a
+  `nullable` column saves `null`; other empty values are rejected.
+- Save failures keep the draft and show an error for retry. Saved values are
+  included immediately in filtering, sorting, and pagination.
+- Date editors use date-only `YYYY-MM-DD` values. Timestamp columns in the sample
+  templates stay read-only to avoid accidental timezone conversions.
+
+Editors overlay the cell without changing its layout dimensions. Save (tick)
+and Cancel (cross) float on the right, with accessible labels and tooltips.
+Validation errors appear above the cell without moving rows or columns.
+
+The top-level `editing` settings in [config/grid.json](./config/grid.json)
+control all grids:
+
+```json
+"editing": {
+  "actionDisplay": "icons",
+  "actionPosition": "right"
+}
+```
+
+Use `actionDisplay: "text"` for labeled buttons, or `actionPosition: "left"` to
+move the actions. A template's `editing` object overrides these settings for that
+template. Direct `DataGrid` consumers can pass the same options as `editingOptions`.
+
+Saving sends `PATCH` to `api.updateUrl`, or `api.url` when omitted:
+
+```json
+{ "id": "post-1", "field": "title", "value": "Updated article" }
+```
+
+The API returns `{ "record": { ...updatedRecord } }`. A custom API must implement
+this contract and validate edits on its server. The grid updates the saved field
+from the response, preserving other independently saved cells.
+
+The included demo APIs store edits in **`.data/grid.sqlite`**, ignored by Git.
+Edits survive page reloads and server restarts. `GRID_DATABASE_PATH` can override
+the database path. Tests use isolated in-memory databases and separately verify
+real file persistence by closing and reopening a temporary database.
+Sales and blog GET handlers await Next.js `connection()` before synchronous
+SQLite reads so Cache Components cannot prerender a stale database snapshot.
+The employee GET handler already reads request-specific scenario parameters.
+
+This storage is intended for a local, single-server demo with writable persistent
+disk. Ephemeral/serverless or multi-host deployments need a shared database/API.
+There is no authentication or conflict-resolution UI; concurrent writes to the
+same cell use the last database write. Add authorization before exposing editing
+to untrusted users.
+
+## Row selection and bulk actions
+
+The left checkbox column always reserves its space. Checkboxes appear when a row
+is hovered or keyboard-focused; after selecting any row, all checkboxes stay
+visible. Touch devices show them without requiring hover.
+
+- Selection follows stable row IDs across sorting, pages, and filters, including
+  selected rows currently hidden by a filter.
+- The header checkbox selects or deselects **only the current page**, without
+  changing selections on other pages. It shows a mixed state for a partial page.
+- Selecting rows reveals an action bar immediately below the search/filter toolbar.
+- **Bulk edit** is offered only for configured `select` editors. Choose a column
+  and value, then Apply once to update every selected row in one request.
+- Selection stays after a successful bulk edit. Filters, sorting, and page totals
+  use the saved values immediately.
+- **Delete** requires confirmation for the full selection, including hidden rows.
+  Successful deletion removes those rows permanently and clamps the current page
+  when necessary. Cancel sends no deletion request.
+- Failures preserve the selection and entered value for retry. Clear selection
+  removes the selection; switching datasets or remounting starts fresh.
+
+Configure defaults in [config/grid.json](./config/grid.json):
+
+```json
+"selection": {
+  "enabled": true,
+  "bulkEdit": true,
+  "delete": true
+}
+```
+
+Each template can override `selection`. The included APIs enforce disabled bulk
+actions too. Direct `DataGrid` consumers opt in with `selectionOptions`, provide
+async `onBulkEdit(ids, column, value)` / `onDelete(ids)` callbacks for the actions
+they support, and update their parent-owned `rows` after success.
+
+Bulk editing sends `PATCH` to `api.bulkUrl` (or `api.url`):
+
+```json
+{ "ids": ["ORD-1", "ORD-2"], "field": "region", "value": "West" }
+```
+
+The response is `{ "records": [ ...updatedRecords ] }`. Deletion sends `DELETE`
+to `api.deleteUrl` (or `api.url`) with `{ "ids": ["ORD-1", "ORD-2"] }`, returning
+`{ "deletedIds": ["ORD-1", "ORD-2"] }`.
+
+The mock APIs validate every ID and the dropdown value before writing. Missing
+rows reject the entire operation. SQLite transactions roll back every affected
+row if a write fails; edits and deletions survive database reopen/server restart.
+Custom APIs must implement equivalent validation and atomicity.
+
+## Toolbar and drawers
+
+The report title and three toolbar actions share a row, wrapping on narrow screens:
+
+- **Export to CSV:** opens a menu with **Export filtered rows** and
+  **Export selected rows**. Filtered export includes all matching pages,
+  regardless of selection. Selected export includes all selected rows, including
+  selections hidden by filters or on another page; it is disabled with no
+  selection. Both use current sorting, visible columns in their display order,
+  and raw values rather than formatted currency/date strings. Quotes, commas,
+  and line breaks are escaped; formula-like text is neutralized for spreadsheets.
+  Downloads use UTF-8 with a BOM.
+- **Column Settings:** a borderless list with an eight-dot grip, checkbox, and
+  column name. Drag a grip up or down onto another row to change order, or focus
+  the grip and use Arrow Up/Arrow Down. At least one column stays
+  visible. Preferences are saved per template/API in this browser; Reset columns
+  restores configuration defaults. Invalid or unavailable browser storage is
+  reported explicitly. Hidden columns still participate in active filters/sorts.
+- **Add employee/sale/blog:** opens a form generated from every configured field
+  except the row ID. Dropdowns and input types follow the column configuration,
+  including fields that are read-only in the table. Date inputs create date-only
+  values; nullable empty fields become `null`. Errors retain the draft for retry.
+  Closing or Escape cancels before saving; closing is disabled while saving.
+
+Top-level `columnSettings` in [config/grid.json](./config/grid.json) controls
+`storagePrefix`, `defaultWidth`, `minWidth`, `maxWidth`, and `widthStep`.
+Column definitions can set an initial `width`.
+
+Resize columns by dragging the right edge of their table headers. Focus a resize
+handle and use Arrow Left/Arrow Right for keyboard resizing; Home/End select the
+configured minimum/maximum width. Resizing does not trigger sorting.
+Data columns have a 250px minimum. The last visible column always fills the
+remaining table width, including after resizing, hiding, or reordering columns.
+Other columns keep their independent pixel widths; only the last column absorbs
+spare space. The table fills its container and scrolls horizontally when the
+combined preferred widths exceed it. Resize handles highlight only
+the divider, without an outline box. The selection placeholder stays fixed at
+44px, without a vertical divider beside it. Widths remain saved per template
+alongside visibility and order. Older widths below the minimum are raised to
+250px without discarding the saved order or visibility. Vertical borders between
+data columns run continuously through header and body cells.
+
+Creation sends `POST` to `api.createUrl`, or `api.url` when omitted:
+
+```json
+{ "values": { "customer": "New shop", "region": "West", "amount": 25.5, "soldAt": "2026-11-24" } }
+```
+
+The server validates all configured fields, rejects client-supplied IDs and
+unknown fields inside `values`, and returns HTTP 201 with `{ "record": { ... } }`.
+The included SQLite store allocates IDs transactionally above the seed maximum,
+persists sequence counters across restarts, and never reuses deleted IDs.
+New rows, edits, and deletions survive server restarts. Added rows enter the
+existing filter/sort/page pipeline, so active filters may hide a new row.
+Custom APIs must implement the creation response contract and generate their
+own unique IDs.
+
+## Project structure
+
+```text
+app/
+  page.js                     App header, template sidebar, and selected grid
+  api/employees/route.js      Mock employee API
+  api/sales/route.js          Mock sales API
+  api/blogs/route.js          Mock blog API
+config/
+  grid.json                   Active template and dataset settings
+  grid.js                     Resolves the selected template
+  grid-features.js            Validates and merges global/template feature switches
+  placeholders.js             Shared and template-specific text
+components/
+  DataGrid/
+    DataGrid.jsx              Reusable table and controls
+    DataGrid.test.jsx          Core component tests; related tests live here too
+  EditableCell/
+    EditableCell.jsx           Configured editors, validation, and save feedback
+  SelectionToolbar/
+    SelectionToolbar.jsx       Bulk dropdown edits and confirmed deletion
+  ColumnSettingsDrawer/
+    ColumnSettingsDrawer.jsx   Visibility and drag/keyboard column order
+  ColumnResizeHandle/
+    ColumnResizeHandle.jsx     Pointer/keyboard resizing from table headers
+  ColumnFilter/
+    ColumnFilter.jsx           Header filter popovers or toolbar inputs
+  FilterBuilder/
+    FilterBuilder.jsx          Typed AND/OR conditions and individual removal
+  FilterTags/
+    FilterTags.jsx             Removable search and filter tags
+  ExportMenu/
+    ExportMenu.jsx             Filtered/selected CSV choices
+  GoToPage/
+    GoToPage.jsx               Validated direct-page navigation
+  LazyLoadControl/
+    LazyLoadControl.jsx        Scroll-triggered or button-triggered row loading
+  RecordsGrid/
+    RecordsGrid.jsx           Config-to-columns mapping and API states
+    RecordsGrid.module.css    Loading/error styles
+    RecordsGrid.test.jsx      API-backed UI tests; related tests live here too
+  AddRecordDrawer/
+    AddRecordDrawer.jsx        Configured add-row form
+  DemoApiSelect/
+    DemoApiSelect.jsx          Header scenario and record-count selector
+  GridStructure/
+    GridStructure.jsx          Read-only effective JSON configuration
+  common/
+    Grid.module.css           Shared grid and nested-control styles
+    Drawer/
+      Drawer.jsx              Shared native modal drawer
+      Drawer.module.css       Shared drawer and form styles
+      Drawer.test.jsx         Drawer behavior tests
+lib/
+  pagination.js               Navigation configuration and client-side row windows
+  demo-config.js              Shared scenario lookup and request configuration
+  grid-model.js               Pure search -> filter -> sort -> paginate functions
+  grid-model.test.js          Grid-model tests
+  filter-model.js             Typed condition validation and matching
+state/
+  grid-state.js               Grid reducer
+  grid-preferences.js         Versioned preference validation and serialization
+hooks/
+  use-server-records.js       Paged server results, retry, and cancellation
+  use-records.js              Loading, retry, saved rows, and stale-response handling
+  use-column-settings.js     Per-template browser column preferences
+  use-grid-state.js           Per-template saved filters, sorting, and pagination
+services/
+  demo-records.js             Large-dataset queries and streaming CSV responses
+  records-api.js              Generic GET/POST/PATCH/DELETE requests
+  csv-export.js               CSV escaping, formula protection, and download
+  record-validation.js       Shared record and edit validation
+  record-handlers.js         Shared GET/POST/PATCH/DELETE response handling
+  record-store.js            Persistent rows, ID sequences, edits, and deletions
+  mock-data.js               Employee, sales, and blog seed records
+```
+
+Each component has a named folder, with component-specific styles and tests
+beside its implementation. Shared UI and styles live in
+[components/common](./components/common). Grid styles stay together because
+parent-scoped selectors also style nested controls; moving them does not change
+their behavior. UI-independent grid logic lives in [lib](./lib), keeping state
+and data processing independent of React components. Cross-folder imports use
+the `@/` alias; imports within a component folder stay relative.
+
+## Behavior
+
+- Search is immediate, case-insensitive, and ignores surrounding whitespace.
+- Select filters match exactly, ignoring case and whitespace. Columns combine
+  with AND.
+- Click headings to cycle the neutral sort icon to an up arrow (ascending),
+  a down arrow (descending), and back to neutral. Additional columns add sort
+  priorities, shown beside the icons when multiple columns are sorted.
+- Numbers and dates sort by raw values, not formatted text. Missing values stay
+  last. Ties preserve input order.
+- Filtering and sorting run on the complete dataset before pagination.
+- Filters, sorting, and page-size changes reset to page one. Shrinking data clamps
+  the current page.
+- Each grid owns local state. No grid state is read from or written to the page URL.
+- Switching templates loads the new schema and its browser preferences.
+  Selection resets, and old responses cannot overwrite newer data.
+- Loading, failures/retry, empty datasets, and no matches have separate states.
+- API validation checks configured fields and unique row IDs. Invalid data fails
+  explicitly, rather than appearing as a successful empty grid.
+
+All three templates support the header's demo scenarios. Retry repeats the same
+request, including the current scenario and server query when applicable.
+
+## Reuse in another page
 
 ```jsx
 "use client";
 
-import DataGrid from "@/components/data-grid/DataGrid";
+import RecordsGrid from "@/components/RecordsGrid/RecordsGrid";
+import settings from "@/config/grid.json";
 
-const columns = [
-  {
-    id: "project",
-    header: "Project",
-    accessor: (row) => row.project,
-    filter: "text",
-    render: (value, row) => <a href={`/projects/${row.key}`}>{value}</a>,
-  },
-  {
-    id: "owner",
-    header: "Owner",
-    accessor: (row) => row.owner,
-    filter: "select",
-    sortable: false,
-  },
-];
-
-const getRowId = (row) => row.key;
-
-export default function ProjectsGrid({ projects }) {
-  return (
-    <DataGrid
-      title="Projects"
-      rows={projects}
-      columns={columns}
-      getRowId={getRowId}
-      initialPageSize={5}
-    />
-  );
+export default function SalesReport() {
+  return <RecordsGrid config={settings.templates.sales} />;
 }
 ```
 
-### Component contract
+Multiple configured grids can coexist without sharing controls or formatting.
+Keep configuration objects stable, such as imported JSON objects.
 
-| Prop | Meaning |
-| --- | --- |
-| `rows` | Complete dataset, already validated by its API adapter |
-| `columns` | Nonempty array with unique `id`, `header`, and `accessor` |
-| `getRowId` | Function returning a unique, stable string or number |
-| `title` | Accessible table caption; defaults to `"Records"` |
-| `initialPageSize` | Positive integer; defaults to `5`, used on initial mount |
-| `state`, `onAction` | Optional controlled-mode pair; omit both for local state |
+For already-loaded data, use `DataGrid` directly with `rows`, `columns`,
+`getRowId`, and optional `title`, `initialPageSize`, `pageSizeOptions`, `locale`,
+and `timeZone`.
+Its column definitions use accessor functions and optional renderers. It has no
+employee-specific fields or API dependency.
+To enable editing, supply column `field`/`editor` definitions and an async
+`onCellSave(row, column, value)` callback. The parent owns `rows`: replace the
+saved field after a successful request, and throw on failure so the draft remains
+available for retry. Without a save callback the grid remains read-only.
+To enable CSV, column settings, and saved grid preferences, pass a unique
+`columnSettingsKey` and optional `exportFileName`. Omit the key for an
+in-memory-only grid. An `onAdd` callback with `addLabel` supplies the third action;
+the parent owns the creation form and API persistence.
 
-Controlled callers provide validated `filters`, ordered `sorting`, `page`, and
-`pageSize`, and handle reducer actions through `onAction`. The caller owns page
-clamping; the employee URL hook provides this. `initialPageSize` configures only
-standalone local state.
-
-Column options:
-
-- `type`: `"text"` (default), `"number"`, or `"date"`.
-- `filter`: `"text"` or `"select"`; omitted means no filter control.
-- `sortable`: defaults to `true`.
-- `render(value, row)`: optional cell renderer, independent of the sort value.
-
-Accessors return text, numbers, or `null`. Numeric columns require finite numbers;
-date columns require valid ISO date strings. Null values display as **Not
-provided**. Keep column definitions and the row-ID function stable, and update
-rows immutably.
-
-[Reuse tests](./components/data-grid/DataGrid.test.jsx) demonstrate a project
-schema, custom cell links, independent grid instances, and shrinking/growing data
-without changing the grid implementation.
-
-## Mock REST API
-
-`GET /api/employees` returns `{ "employees": [...] }` with 100 fictional records.
-Records are generated deterministically, with unique IDs and names.
-
-| Query | Result |
-| --- | --- |
-| No query or `?scenario=success` | HTTP 200 with records |
-| `?scenario=empty` | HTTP 200 with an empty array |
-| `?scenario=error` | HTTP 503 with an error message |
-| Unknown scenario | HTTP 400 |
-
-Employee schema:
-
-```json
-{
-  "id": 1,
-  "name": "Ada Morgan",
-  "department": "Engineering",
-  "salary": 120000,
-  "joinedAt": "2021-02-10",
-  "status": "Active"
-}
-```
-
-IDs must be unique positive integers. Names and departments must be nonempty
-strings. Salary is a nonnegative finite number or `null`; joined date is a valid
-`YYYY-MM-DD` string or `null`. Status is `"Active"` or `"On leave"`.
-
-The API returns the complete dataset, so client-side processing is correct here.
-For large or server-paginated datasets, move filtering, sorting, and pagination
-together to the server, with the API returning filtered totals. Sorting only a
-server-provided page would be incorrect.
-
-## Tests and TDD
+## Tests and checks
 
 ```bash
-npm test                         # Run all tests once
-npm test -- app/page.test.jsx     # Focus on user-visible grid behavior
-npm run test:watch                # Watch during red/green development
-npm run test:coverage             # Tests plus enforced coverage
-npm run check                    # Coverage and ESLint
-npm run build                    # Production build
+npm test
+npm test -- components/RecordsGrid/RecordsGrid.test.jsx services/records-api.test.js
+npm run test:watch
+npm run test:coverage
+npm run check
+npm run build
 ```
 
-Vitest, React Testing Library, and jest-dom provide the test setup. Coverage
-includes the grid, model, reducer, request hook, API adapter, and mock route,
-including untested files. Each source file must achieve at least **80% statements,
-branches, functions, and lines**. Tests, styles, and test infrastructure are
-excluded. Open `coverage/index.html` after a coverage run for details.
+Vitest and React Testing Library cover all three templates, actual mock API
+contracts, currency/timezone changes, sorting/filtering/pagination combinations,
+invalid data, string/numeric IDs, loading/errors/retry, request races, independent
+instances, advanced AND/OR conditions, CSV scopes, and versioned browser
+preferences without URL state.
 
-| Requirement | Evidence |
-| --- | --- |
-| Fetching, loading, failures, and retry | [Page behavior tests](./app/page.test.jsx) |
-| Sorting, filtering, pagination, and combinations | [Page tests](./app/page.test.jsx), [model tests](./components/data-grid/grid-model.test.js) |
-| Reuse and accurate updates | [Grid tests](./components/data-grid/DataGrid.test.jsx) |
-| URL restoration, debounce, and Back/Forward | [Page tests](./app/page.test.jsx), [query tests](./components/data-grid/grid-query.test.js) |
-| Cancellation and out-of-order requests | [Hook tests](./features/records/use-records.test.js) |
-| Response validation | [API adapter tests](./features/records/records-api.test.js) |
-| Actual REST response scenarios | [Route tests](./app/api/employees/route.test.js) |
+Each measured source file must reach 80% statements, branches, functions, and
+lines. `npm run check` enforces coverage and runs ESLint.
+[AGENTS.md](./AGENTS.md) requires red -> green -> refactor for AI-authored behavior
+changes. [CI](./.github/workflows/check.yml) also runs a production build.
 
-[AGENTS.md](./AGENTS.md) requires AI-authored behavior changes and bug fixes to
-follow **red -> green -> refactor**, including an actual failing test before
-implementation. [Copilot instructions](./.github/copilot-instructions.md) point
-to the same workflow.
+## Limits
 
-[CI](./.github/workflows/check.yml) runs coverage, lint, and a production build.
-Configure branch protection to require its `check` job to block failing merges.
-Instructions guide AI agents that load them; CI checks final results, not the
-order in which tests and implementation were written.
+Normal and 10,000-record demos return complete datasets. The million-row demo
+generates rows on demand, scans integer row indices on the server, and only
+materializes a page or a bounded filtering/CSV batch at a time. Sorting keeps
+indices rather than one million row objects. This demonstrates server-side query
+synchronization, not an indexed production query engine; use indexed database
+queries for production-scale workloads.
 
-## Technical walkthrough
-
-1. Load the directory and show the real `/api/employees` request.
-2. Combine department and status filters; demonstrate updated totals.
-3. Sort department, then salary; explain priority, ties, and missing values.
-4. Change page size and filters from a later page; demonstrate synchronization.
-5. Show no matching records, an empty dataset, and API failure/retry.
-6. Share the current URL, refresh, and navigate Back/Forward.
-7. Explain the reducer, URL state, pure model, API boundary, and request cancellation.
-8. Run coverage and the project-schema reuse tests.
-9. Discuss an additional scenario: server-side pagination must move the entire
-   query pipeline to the API, not merely replace the local page slice.
-
-Editing, row selection, exporting, virtualization, and server-side query
-processing are intentionally outside this implementation.
+Nested field paths and virtualization remain outside the current scope.

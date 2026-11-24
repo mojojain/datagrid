@@ -31,9 +31,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: [
-        "components/data-grid/**/*.{js,jsx}",
-        "features/records/**/*.{js,jsx}",
-        "app/api/employees/route.js",
+        "components/**/*.{js,jsx}",
+        "lib/**/*.{js,jsx}",
+        "state/**/*.{js,jsx}",
+        "hooks/**/*.{js,jsx}",
+        "services/**/*.{js,jsx}",
+        "app/api/**/route.js",
       ],
       exclude: ["**/*.test.{js,jsx}"],
       reporter: ["text", "html", "json-summary"],

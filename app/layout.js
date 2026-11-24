@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import placeholders from "@/config/placeholders";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Employee directory | Dynamic Data Grid",
-  description: "A reusable data grid with multi-column sorting, filtering, and pagination.",
+  title: placeholders.app.title,
+  description: placeholders.metadata.description,
 };
 
 export default function RootLayout({ children }) {

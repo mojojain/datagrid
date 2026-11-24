@@ -1,0 +1,655 @@
+.grid {
+  --surface: #fff;
+  --muted-surface: #fff;
+  --border: #ddd;
+  --muted: #000;
+  --accent: #000;
+  color: #000;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.filters,
+.pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.exportMenu {
+  position: relative;
+}
+
+.exportOptions {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px #0002;
+}
+
+.exportOptions button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.exportOptions button:not(:disabled):hover {
+  background: #f0f0f0;
+}
+
+.toolsError {
+  padding: 12px 20px;
+}
+
+.cellValue,
+.cellButton > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filters {
+  align-items: center;
+  background: var(--muted-surface);
+}
+
+.grid .globalSearch {
+  flex: 0 1 260px;
+  width: 260px;
+  min-width: min(180px, 100%);
+  max-width: 100%;
+}
+
+.filters > .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.advancedToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterTag,
+.conditionTags,
+.conditionTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.conditionTags {
+  flex-wrap: wrap;
+}
+
+.filterTag {
+  max-width: min(340px, 100%);
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #f4f4f4;
+  font-size: 13px;
+}
+
+.filterTag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filterTag button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.filterTag button:hover {
+  background: #ddd;
+}
+
+.tagJoin {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.filterBuilder {
+  display: grid;
+  flex-basis: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+
+.filterBuilder label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filterBuilder > label {
+  max-width: 240px;
+}
+
+.filterBuilder > button {
+  justify-self: start;
+}
+
+.condition {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.condition label {
+  flex: 1 1 160px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  min-width: 160px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label,
+.pageControls label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.grid input,
+.grid select,
+.filterPopover input,
+.filterPopover select,
+.button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.grid input,
+.filterPopover input {
+  width: 100%;
+}
+
+.grid button,
+.filterPopover button {
+  cursor: pointer;
+}
+
+.grid button:disabled,
+.filterPopover button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.grid :is(button, input, select, [tabindex]):focus-visible,
+.filterPopover :is(button, input, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.button:not(:disabled):hover {
+  border-color: #000;
+}
+
+.pagination {
+  justify-content: space-between;
+}
+
+.summary {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border-block: 1px solid var(--border);
+}
+
+.lazyScroll {
+  max-height: 65dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lazyControls {
+  position: sticky;
+  left: 0;
+  padding: 16px;
+  text-align: center;
+}
+
+.lazySentinel {
+  height: 1px;
+}
+
+.modeMessage {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.table {
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.table th {
+  position: relative;
+  background: var(--muted-surface);
+  white-space: nowrap;
+}
+
+.table th:not(.selectionCell) + th,
+.table td:not(.selectionCell) + td {
+  border-left: 1px solid var(--border);
+}
+
+.table thead {
+  border-bottom: 1px solid var(--border);
+}
+
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.resizeHandle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-right: 2px solid transparent;
+}
+
+.resizeHandle:hover::after,
+.resizeHandle:focus-visible::after {
+  border-color: #000;
+}
+
+.grid .resizeHandle:focus-visible {
+  outline: none;
+}
+
+.table th,
+.table td {
+  padding: 16px 20px;
+}
+
+.table th button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.table th .sortButton,
+.columnTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.columnTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sortIcon,
+.sortBadge {
+  flex-shrink: 0;
+}
+
+.table th .filterButton {
+  flex: 0 0 28px;
+  justify-content: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.table th .filterButton:hover,
+.table th .filterButton[data-active="true"] {
+  background: #e8e8e8;
+}
+
+.table th .filterButton[data-active="true"] svg {
+  fill: currentColor;
+}
+
+.filterPopover {
+  position: fixed;
+  z-index: 100;
+  display: grid;
+  gap: 12px;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  box-shadow: 0 4px 16px #0002;
+}
+
+.filterPopover .field {
+  min-width: 0;
+}
+
+.sortBadge {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.table tbody tr + tr {
+  border-top: 1px solid var(--border);
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.table .empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.pagination {
+  font-size: 13px;
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.table .selectionCell {
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  padding-inline: 14px;
+}
+
+.grid .rowCheckbox {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+  opacity: 0;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.grid[data-has-selection="true"] .rowCheckbox,
+.table tr:hover .rowCheckbox,
+.table tr:focus-within .rowCheckbox {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .grid .rowCheckbox {
+    opacity: 1;
+  }
+}
+
+.selectionToolbar {
+  display: grid;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+
+.selectionActions,
+.bulkForm,
+.deleteConfirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.bulkForm {
+  align-items: flex-end;
+}
+
+.bulkForm label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.cellButton {
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted #999;
+  text-underline-offset: 4px;
+}
+
+.editableCell {
+  position: relative;
+}
+
+.cellAnchor {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.editor {
+  position: absolute;
+  inset: 4px 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  white-space: normal;
+}
+
+.editor[data-action-position="left"] {
+  flex-direction: row-reverse;
+}
+
+.grid .editor :is(input, select, textarea) {
+  flex: 1;
+  align-self: stretch;
+  width: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.grid .editor :is(input, select, textarea):focus-visible {
+  outline: none;
+}
+
+.editor:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.editActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.editAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.editAction:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.grid .editAction:focus-visible {
+  outline-offset: 0;
+}
+
+.editor[data-action-display="text"] .editAction {
+  width: auto;
+  padding-inline: 6px;
+}
+
+.savingIcon {
+  animation: editSpin 1s linear infinite;
+}
+
+@keyframes editSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .savingIcon {
+    animation: none;
+  }
+}
+
+.editError {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  max-height: 60px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 2px 6px #0002;
+  font-size: 13px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .filters,
+  .sorting,
+  .pagination {
+    padding: 16px;
+  }
+
+  .field {
+    min-width: 100%;
+  }
+}

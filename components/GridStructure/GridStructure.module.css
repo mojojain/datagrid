@@ -1,0 +1,22 @@
+.heading {
+  margin-bottom: 24px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.json {
+  max-height: 75dvh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted-surface);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.json:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

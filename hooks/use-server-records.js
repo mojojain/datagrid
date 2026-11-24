@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect, useReducer, useRef, useState } from "react";
+import { fetchRecordPage } from "@/services/records-api";
+import placeholders from "@/config/placeholders";
+
+export function useServerRecords(server, query, append = false) {
+  const url = server?.url;
+  const config = server?.config;
+  const revision = server?.revision ?? 0;
+  const [attempt, retry] = useReducer((value) => value + 1, 0);
+  const [result, setResult] = useState(null);
+  const cache = useRef(null);
+  const familyQuery = JSON.stringify({ ...JSON.parse(query), page: 1 });
+
+  useEffect(() => {
+    if (!url) return;
+    const controller = new AbortController();
+    const source = { url, config, query, familyQuery, revision, attempt, append };
+    const previous = cache.current;
+    const reusable = append && previous?.append && previous.url === url && previous.config === config &&
+      previous.familyQuery === familyQuery && previous.revision === revision;
+    const requested = JSON.parse(query);
+    const continuing = reusable && previous.pagination.page + 1 === requested.page;
+
+    async function load() {
+      let rows = continuing ? previous.rows : [];
+      let nextPage = continuing || !append ? requested.page : 1;
+      let targetPage = requested.page;
+      let pagination;
+      while (nextPage <= targetPage) {
+        const page = await fetchRecordPage(url, JSON.stringify({ ...requested, page: nextPage }), controller.signal, config);
+        if (controller.signal.aborted) return;
+        if (append && page.pagination.page !== nextPage) {
+          rows = [];
+          nextPage = 1;
+          targetPage = page.pagination.page;
+          continue;
+        }
+        rows = append
+          ? Array.from(new Map([...rows, ...page.rows].map((row) => [row[config.rowId], row])).values())
+          : page.rows;
+        pagination = page.pagination;
+        if (!append) break;
+        targetPage = Math.min(targetPage, pagination.pageCount);
+        nextPage++;
+      }
+      const loaded = {
+        ...source, rows,
+        pagination: append ? { ...pagination, start: rows.length ? 1 : 0, end: rows.length } : pagination,
+      };
+      cache.current = loaded;
+      setResult({ ...loaded, status: "success", error: null });
+    }
+
+    load().catch((error) => {
+      if (!controller.signal.aborted) {
+        setResult({
+          ...source, rows: reusable ? previous.rows : [],
+          pagination: reusable ? previous.pagination : null, status: "error",
+          error: error instanceof Error ? error.message
+            : placeholders.errors.loadRecords(placeholders.templates[config.labelKey].subject),
+        });
+      }
+    });
+    return () => controller.abort();
+  }, [url, config, query, familyQuery, revision, attempt, append]);
+
+  const current = result?.url === url && result?.config === config && result?.query === query &&
+    result?.revision === revision && result?.attempt === attempt && result?.append === append;
+  const related = append && result?.append && result.url === url && result.config === config &&
+    result.familyQuery === familyQuery && result.revision === revision;
+  return {
+    rows: current || related ? result.rows : [],
+    pagination: current || related ? result.pagination : null,
+    status: current ? result.status : "loading",
+    error: current ? result.error : null,
+    retry,
+  };
+}

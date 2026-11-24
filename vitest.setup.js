@@ -1,42 +1,22 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, vi } from "vitest";
 
-vi.mock("next/navigation", async () => {
-  const { useMemo, useSyncExternalStore } = await import("react");
-  const subscribe = (listener) => {
-    window.addEventListener("popstate", listener);
-    return () => window.removeEventListener("popstate", listener);
-  };
+process.env.GRID_DATABASE_PATH = ":memory:";
 
-  return {
-    useSearchParams() {
-      const query = useSyncExternalStore(
-        subscribe,
-        () => window.location.search,
-        () => "",
-      );
-      return useMemo(() => new URLSearchParams(query), [query]);
-    },
-  };
-});
+if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.showModal ??= function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close ??= function () { this.removeAttribute("open"); };
+}
 
-beforeEach(() => {
-  if (typeof window === "undefined") return;
-  window.history.replaceState(null, "", "/");
-
-  // Next.js notifies useSearchParams when native history methods are called.
-  for (const method of ["pushState", "replaceState"]) {
-    const original = window.history[method].bind(window.history);
-    vi.spyOn(window.history, method).mockImplementation((...args) => {
-      original(...args);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-  }
-});
+vi.mock("next/server", async (importOriginal) => ({
+  ...await importOriginal(),
+  connection: vi.fn().mockResolvedValue(undefined),
+}));
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  if (typeof localStorage !== "undefined") localStorage.clear();
   vi.useRealTimers();
 });

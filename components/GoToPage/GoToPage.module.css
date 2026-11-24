@@ -1,0 +1,15 @@
+.form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form .input {
+  width: 90px;
+  min-width: 0;
+}
+
+.error {
+  flex-basis: 100%;
+}
