@@ -92,11 +92,25 @@
   background: var(--muted-surface);
 }
 
-.grid .globalSearch {
+.globalSearchField {
+  position: relative;
   flex: 0 1 260px;
   width: 260px;
   min-width: min(180px, 100%);
   max-width: 100%;
+}
+
+.globalSearchField > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: #666;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.grid .globalSearch {
+  padding-left: 36px;
 }
 
 .filters > .button {
@@ -104,10 +118,15 @@
   white-space: nowrap;
 }
 
+.iconButton,
 .advancedToggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.leadingIcon {
+  order: -1;
 }
 
 .filterTag,
@@ -167,12 +186,26 @@
   flex-basis: 100%;
   min-width: 0;
   gap: 16px;
+  font-size: 14px;
 }
 
 .filterBuilder label {
   display: grid;
   gap: 6px;
   min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.filterDescription,
+.filterHint {
+  color: #626f86;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.filterDescription {
+  margin-bottom: 20px;
 }
 
 .filterBuilder > label {
@@ -188,6 +221,10 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 12px;
+  padding: 16px;
+  border: 1px solid #e3e7ef;
+  border-radius: 6px;
+  background: #fafbfc;
 }
 
 .condition label {
@@ -249,8 +286,46 @@
   border-color: #000;
 }
 
+.grid .primaryButton {
+  border-color: #0c66e4;
+  background: #0c66e4;
+  color: #fff;
+}
+
+.grid .primaryButton:not(:disabled):hover {
+  border-color: #0055cc;
+  background: #0055cc;
+}
+
 .pagination {
   justify-content: space-between;
+}
+
+.pageIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSpinner {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.pageSpinnerIcon {
+  animation: pageSpin 0.8s linear infinite;
+}
+
+@keyframes pageSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageSpinnerIcon {
+    animation: none;
+  }
 }
 
 .summary {
@@ -264,10 +339,48 @@
   border-block: 1px solid var(--border);
 }
 
+.tableScroll[data-loading="true"] tbody {
+  opacity: 0.45;
+}
+
 .lazyScroll {
   max-height: 65dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.stickyGrid {
+  display: flex;
+  flex-direction: column;
+}
+
+.stickyGrid > :not(.tableScroll) {
+  flex-shrink: 0;
+}
+
+.stickyGrid > .tableScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 60dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border-bottom: 0;
+}
+
+.stickyGrid .table th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.stickyGrid > .pagination {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -4px 12px #091e4208;
 }
 
 .lazyControls {
@@ -300,8 +413,8 @@
   white-space: nowrap;
 }
 
-.table th:not(.selectionCell) + th,
-.table td:not(.selectionCell) + td {
+.grid[data-bordered="true"] .table th:not(.selectionCell) + th,
+.grid[data-bordered="true"] .table td:not(.selectionCell) + td {
   border-left: 1px solid var(--border);
 }
 
@@ -341,6 +454,23 @@
 .table th,
 .table td {
   padding: 16px 20px;
+}
+
+.grid[data-striped="true"] .table tbody tr:nth-child(even) {
+  background: #f7f8fa;
+}
+
+.grid[data-hover="true"] .table tbody tr:hover {
+  background: #e9f2ff;
+}
+
+.grid[data-compact="true"] .table th,
+.grid[data-compact="true"] .table td {
+  padding: 10px 12px;
+}
+
+.grid[data-compact="true"] .table .selectionCell {
+  padding-inline: 14px;
 }
 
 .table th button {
@@ -394,11 +524,15 @@
   background: #e8e8e8;
 }
 
-.table th .filterButton[data-active="true"] svg {
-  fill: currentColor;
+.table th .filterButton[data-active="true"] {
+  background: #e9f2ff;
+  color: #0c66e4;
 }
 
 .filterPopover {
+  --surface: #fff;
+  --border: #ddd;
+  --accent: #0c66e4;
   position: fixed;
   z-index: 100;
   display: grid;
@@ -418,6 +552,41 @@
 
 .filterPopover .field {
   min-width: 0;
+}
+
+.advancedPopover {
+  width: 640px;
+}
+
+.popoverHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.popoverHeading h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.filterPopover .popoverClose {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.popoverClose:hover {
+  background: #f1f2f4;
+}
+
+.advancedPopover .filterDescription {
+  margin-bottom: 0;
 }
 
 .sortBadge {

@@ -1,11 +1,17 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import Home from "./page";
-import { GET } from "./api/employees/route";
+import EmployeesLayout from "./layout";
+import EmployeesPage from "./page";
+import { GET } from "../api/employees/route";
 
 vi.mock("@/config/grid", async () => ({
   activeTemplate: (await import("@/config/grid.json")).default.templates.employees,
 }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/employees" }));
+
+function EmployeesScreen() {
+  return <EmployeesLayout><EmployeesPage /></EmployeesLayout>;
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -16,13 +22,13 @@ async function openGrid() {
   vi.stubGlobal("fetch", vi.fn((url) =>
     Promise.resolve(GET(new Request(`http://localhost${url}`))),
   ));
-  const view = render(<Home />);
+  const view = render(<EmployeesScreen />);
   await screen.findByRole("table", { name: "Employees" });
   return view;
 }
 
 test("ignores grid URL parameters and keeps all grid controls local", async () => {
-  const url = "/?name=Ben&department=Sales&sort=salary:desc&page=2&pageSize=20#employees";
+  const url = "/employees?name=Ben&department=Sales&sort=salary:desc&page=2&pageSize=20#employees";
   window.history.replaceState(null, "", url);
   await openGrid();
 

@@ -1,3 +1,20 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(840px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  max-height: 80dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d7dce2;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 16px 48px #091e4233;
+}
+
 .drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -9,12 +26,15 @@
   padding: 0;
   border: 0;
   border-left: 1px solid #ddd;
+  border-radius: 0;
   background: #fff;
   color: #000;
+  overflow: auto;
+  box-shadow: none;
 }
 
-.drawer::backdrop {
-  background: #0004;
+.dialog::backdrop {
+  background: #091e4266;
 }
 
 .header {
@@ -36,12 +56,19 @@
 
 .body {
   padding: 20px;
+  max-height: calc(80dvh - 84px);
+  overflow-y: auto;
 }
 
-.drawer button,
-.drawer input,
-.drawer select,
-.drawer textarea {
+.drawer .body {
+  max-height: none;
+  overflow: visible;
+}
+
+.dialog button,
+.dialog input,
+.dialog select,
+.dialog textarea {
   color: #000;
   background: #fff;
   border: 1px solid #aaa;
@@ -50,16 +77,16 @@
   font: inherit;
 }
 
-.drawer button {
+.dialog button {
   cursor: pointer;
 }
 
-.drawer button:disabled {
+.dialog button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.drawer :is(button, input, select, textarea):focus-visible {
+.dialog :is(button, input, select, textarea):focus-visible {
   outline: 2px solid #000;
   outline-offset: 2px;
 }
@@ -89,7 +116,7 @@
   gap: 8px;
 }
 
-.drawer input[type="checkbox"] {
+.dialog input[type="checkbox"] {
   width: 16px;
   height: 16px;
   min-height: 16px;
@@ -97,7 +124,7 @@
   padding: 0;
 }
 
-.drawer .handle {
+.dialog .handle {
   border: 0;
   background: transparent;
   cursor: grab;
@@ -124,4 +151,19 @@
 
 .error {
   margin-block: 12px;
+}
+
+.dialog .close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #44546f;
+}
+
+.dialog .close:hover {
+  background: #f1f2f4;
 }

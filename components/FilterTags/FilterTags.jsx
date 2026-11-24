@@ -3,16 +3,14 @@
 import { filterOperatorLabel, needsFilterValue } from "@/lib/filter-model";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
+import { CloseIcon } from "@/components/common/Icons/Icons";
 
 function FilterTag({ label, onRemove }) {
   return (
     <span className={styles.filterTag}>
       <span title={label}>{label}</span>
       <button type="button" aria-label={placeholders.filtering.removeTag(label)} onClick={onRemove}>
-        <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12"
-          fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <path d="m3 3 6 6m0-6-6 6" />
-        </svg>
+        <CloseIcon width={12} strokeWidth={3} />
       </button>
     </span>
   );

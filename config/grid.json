@@ -1,8 +1,16 @@
 {
   "activeTemplate": "sales",
+  "table": {
+    "striped": true,
+    "bordered": true,
+    "compact": false,
+    "hover": true,
+    "sticky": true
+  },
   "pagination": {
-    "mode": "lazy",
-    "lazyLoadTrigger": "button"
+    "mode": "pagination",
+    "lazyLoadTrigger": "button",
+    "showNavigationIcons": true
   },
   "demoApi": {
     "defaultScenario": "success",

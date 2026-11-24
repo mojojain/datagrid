@@ -19,16 +19,62 @@ Open [http://localhost:3000](http://localhost:3000).
 Choose Employees, Sales, or Blogs in the sidebar. Switching loads the new
 dataset and restores its saved filters, sorting, pagination, and columns.
 Row selection starts empty when switching templates or reloading.
-Each template opens its **Data Grid** view by default. Choose **Structure** beneath
-the selected template to inspect its JSON configuration, including merged global
-defaults, feature flags, columns, and the active demo scenario.
-The minimalist sidebar uses flat charcoal, simple template icons, and subtle
+Each template has its own page: `/employees`, `/sales`, and `/blogs`. The root
+URL redirects to the configured `activeTemplate`. Sidebar links support direct
+loads, refresh, new tabs, and browser Back/Forward without storing grid state in
+the URL. Each template opens its grid directly, with no child pages.
+**Config**, after Blogs in the sidebar, opens the single `/configuration`
+page for inspecting and copying the complete configuration document.
+The shared root workspace preserves each template's demo selection during navigation.
+Configuration uses an interactive, color-coded JSON tree. Objects and arrays start
+collapsed with property/item counts; click a variable or use Enter/Space on its
+disclosure to expand it. The root starts expanded, and primitive values remain
+visible. Native disclosure controls reuse the shared chevron icon without a
+third-party viewer dependency.
+Below the JSON tree, a pagination reference lists the available modes,
+lazy-loading triggers, page-size settings, and the million-row demo limitation.
+The compact header and minimalist sidebar use dark navy backgrounds, simple template icons, and subtle
 active states, with keyboard focus and reduced-motion support.
 Set the initially selected template in [config/grid.json](./config/grid.json):
 
 ```json
 "activeTemplate": "sales"
 ```
+
+### Live session configuration
+
+The header's **Configs** button opens a live editor with controls for global
+feature flags, table appearance, selection, and navigation, plus a full JSON editor.
+Configs, Column Settings, and Add employee/sale/blog slide in from the right of the content workspace as
+400px push panels. The table resizes into the remaining width, with horizontal
+scrolling when its columns cannot fit. Only one panel is open at a time; opening
+another replaces it, except while an Add form is saving. These panels are nonmodal, so the grid remains usable for
+live previews. Close them with the close button or Escape while focus is inside.
+On screens up to 800px wide, the panel uses the entire content area and the page
+is temporarily hidden without discarding its state. The header and navigation
+stay visible.
+Valid edits apply immediately to the grids and Configuration page. Template
+overrides take precedence over global controls. Invalid JSON or unsupported
+values show an error without replacing the last valid preview; **Restore valid
+JSON** discards that invalid draft.
+
+The preview uses `sessionStorage` in this tab: it survives refresh and internal
+navigation, but ends when the tab closes. It never writes to the configuration
+file, local storage, or server configuration. Storage and clipboard failures are
+shown explicitly. **Reset session** restores the saved defaults. **Copy
+configuration**, in both the editor and Configuration page, copies the full,
+valid document ready to paste into `config/grid.json`.
+
+Supported JSON edits include global and template feature/table/navigation/
+editing/selection options, filter placement, template titles and formatting, and
+column headers, `sortable`, and `width`. Widths still respect saved column
+preferences; use Column Settings' reset to discard those preferences.
+Page-size choices must be a subset of the API's configured sizes, and the default
+must be one of those choices. Server-owned settings (API endpoints, record schemas,
+filter operators, persistence, demo definitions, and the startup template) are
+read-only in the preview. Backend permissions remain enforced; enabling an
+editing control here does not grant an API permission disabled in the saved file.
+Use the saved configuration file for those changes.
 
 Available templates:
 
@@ -83,7 +129,8 @@ control how rows are displayed:
 ```json
 "pagination": {
   "mode": "pagination",
-  "lazyLoadTrigger": "scroll"
+  "lazyLoadTrigger": "scroll",
+  "showNavigationIcons": true
 }
 ```
 
@@ -103,6 +150,18 @@ Each template's existing `pagination` object can override these defaults.
 Direct `DataGrid` consumers can use the `paginationOptions` prop. Invalid modes
 or triggers produce an explicit configuration error.
 
+Previous and Next show chevron icons by default. Set `showNavigationIcons` to
+`false` globally, per template, or in `paginationOptions` for text-only buttons.
+The option must be a boolean and applies only to pagination mode.
+
+While a server-side page request is pending, the previous page's rows and
+pagination metadata stay visible. Rows are dimmed and interaction is disabled;
+a spinner beside the page indicator and a screen-reader announcement signal
+loading without inserting a layout-shifting message. The new page replaces the
+old one only after a successful response. A failed page request retains the
+previous page and shows an explicit error with Retry. Changing search, filters,
+sorting, page size, or dataset does not reuse unrelated results.
+
 Go to page accepts whole numbers from 1 through the last page, using Enter or
 the **Go** button. Invalid values show a field error.
 
@@ -115,6 +174,36 @@ The million-row server demo explicitly rejects `"none"` with an on-screen
 message instead of downloading a million rows or silently showing only one page.
 Use `"pagination"` or `"lazy"` for that dataset. Client-side `"none"` really
 renders every filtered row, which can be expensive for a large dataset.
+
+### Table appearance and sticky layout
+
+Top-level `table` settings are boolean options that can be combined. Templates
+can override individual settings through their own `table` object; direct
+`DataGrid` consumers can pass `tableOptions`.
+
+```json
+"table": {
+  "striped": true,
+  "bordered": true,
+  "compact": false,
+  "hover": true,
+  "sticky": true
+}
+```
+
+- `striped`: alternating row backgrounds.
+- `bordered`: vertical data-column borders. Horizontal row separators remain,
+  and the checkbox placeholder never gets a vertical divider.
+- `compact`: reduced cell padding without changing column minimum widths.
+- `hover`: row highlighting on pointer hover.
+- `sticky`: a scrolling row area capped at 60% of viewport height, sticky column
+  headers, and a full-width footer pinned below the rows inside the grid.
+  The footer stays outside horizontal row scrolling. It is not fixed to the
+  browser viewport. With `mode: "none"` there is still no footer.
+
+Defaults preserve the existing table: only `bordered` is enabled. All settings
+are documented beneath the Configuration JSON; unknown names and nonboolean values
+produce explicit configuration errors.
 
 [config/grid.json](./config/grid.json) holds `activeTemplate` and the `templates`
 object. Each template defines:
@@ -254,8 +343,8 @@ Set top-level `filtering.placement` to `"header"` (default) or `"toolbar"` in
 [config/grid.json](./config/grid.json). A template can override it with its own
 `filtering.placement`; direct `DataGrid` consumers use `filteringOptions`.
 
-Basic column filters combine with AND. **Advanced filters** adds a condition
-builder for any configured column, including hidden columns. Choose
+Basic column filters combine with AND. **Advanced filters** opens an anchored,
+nonmodal dropdown with a condition builder for any configured column, including hidden columns. Choose
 **All conditions (AND)** or **Any condition (OR)** for that group; basic filters
 still apply to the group's results.
 
@@ -412,7 +501,29 @@ Custom APIs must implement equivalent validation and atomicity.
 
 ## Toolbar and drawers
 
+Add actions use a blue primary-button treatment; the other toolbar actions stay
+neutral. Advanced filters open beneath their trigger like the Export to CSV menu,
+without a backdrop or drawer. The popover stays within the viewport, scrolls
+when necessary, and repositions with scrolling, resizing, or added conditions.
+Click outside, tab away, press Escape, or use Close to dismiss it.
+Escape and Close return focus to the trigger. Form controls use normal Tab
+navigation rather than menu-item arrow-key navigation.
+Filter changes apply immediately and remain applied after closing.
+Configs, Column Settings, and Add forms use the shared right-side nonmodal
+PushPanel, sharing the existing form and control styles. Add forms prevent
+closing or replacement while saving; validation and API errors retain the draft.
+All three panels use a soft blue-gray surface, a lightly tinted header, subtle
+borders, and navy accents. Configuration groups stay white for separation, with
+a dark navy JSON editor. Panel styling does not change grid or popover surfaces.
+
+The application shell occupies the viewport. Only the main content, open push
+panel, and navigation's own overflow scroll; the header and sidebar do not move
+with the page. A root PushPanelProvider and outlet allocate the panel space.
+Standalone grids without this shell render column settings inline instead.
+
 The report title and three toolbar actions share a row, wrapping on narrow screens:
+Toolbar actions, advanced filters, and search use shared decorative icons;
+their accessible labels and behavior remain unchanged.
 
 - **Export to CSV:** opens a menu with **Export filtered rows** and
   **Export selected rows**. Filtered export includes all matching pages,
@@ -471,7 +582,11 @@ own unique IDs.
 
 ```text
 app/
-  page.js                     App header, template sidebar, and selected grid
+  page.js                     Redirects to the configured default template
+  employees/                  Employee grid page
+  sales/                      Sales grid page
+  blogs/                      Blog grid page
+  configuration/page.js       Single application-wide configuration page
   api/employees/route.js      Mock employee API
   api/sales/route.js          Mock sales API
   api/blogs/route.js          Mock blog API
@@ -481,6 +596,15 @@ config/
   grid-features.js            Validates and merges global/template feature switches
   placeholders.js             Shared and template-specific text
 components/
+  TemplateWorkspace/
+    TemplateWorkspace.jsx     Shared header, route navigation, and demo context
+    TemplateWorkspace.module.css  Application shell and sidebar styles
+  TemplatePage/
+    TemplatePage.jsx          Renders the current template's configured grid
+  ConfigProvider/
+    ConfigProvider.jsx        Validated tab-session configuration store
+  ConfigEditor/
+    ConfigEditor.jsx          Live controls, JSON editor, copy, and reset
   DataGrid/
     DataGrid.jsx              Reusable table and controls
     DataGrid.test.jsx          Core component tests; related tests live here too
@@ -496,6 +620,8 @@ components/
     ColumnFilter.jsx           Header filter popovers or toolbar inputs
   FilterBuilder/
     FilterBuilder.jsx          Typed AND/OR conditions and individual removal
+  AdvancedFilters/
+    AdvancedFilters.jsx        Trigger and anchored advanced-filter dropdown
   FilterTags/
     FilterTags.jsx             Removable search and filter tags
   ExportMenu/
@@ -513,14 +639,28 @@ components/
   DemoApiSelect/
     DemoApiSelect.jsx          Header scenario and record-count selector
   GridStructure/
-    GridStructure.jsx          Read-only effective JSON configuration
+    GridStructure.jsx          Shared Configuration page and option reference
   common/
+    AnchoredPopover/
+      AnchoredPopover.jsx      Shared viewport-aware column/advanced filter popovers
+    JsonTree/
+      JsonTree.jsx             Color-coded, collapsible JSON objects and arrays
+      JsonTree.module.css      Shared JSON tree styles
+    Icons/
+      Icons.jsx               All application SVGs, imported as named icons
     Grid.module.css           Shared grid and nested-control styles
+    Dialog/
+      Dialog.jsx              Shared native modal and drawer behavior
+      Dialog.module.css       Modal, drawer, and form styles
+    PushPanel/
+      PushPanel.jsx           Shared nonmodal panel, provider, and workspace outlet
+      PushPanel.module.css    Sliding panel and independent scrolling
     Drawer/
-      Drawer.jsx              Shared native modal drawer
-      Drawer.module.css       Shared drawer and form styles
+      Drawer.jsx              Drawer variant of the shared Dialog
       Drawer.test.jsx         Drawer behavior tests
 lib/
+  session-config.js           Session-edit validation and effective template options
+  table-options.js            Validates global/template table appearance settings
   pagination.js               Navigation configuration and client-side row windows
   demo-config.js              Shared scenario lookup and request configuration
   grid-model.js               Pure search -> filter -> sort -> paginate functions

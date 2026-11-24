@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
+import { ExportIcon } from "@/components/common/Icons/Icons";
 
 export default function ExportMenu({ disabled, selectedCount, onExport }) {
   const [open, setOpen] = useState(false);
@@ -54,8 +55,9 @@ export default function ExportMenu({ disabled, selectedCount, onExport }) {
     <div ref={container} className={styles.exportMenu} onKeyDown={keyDown} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <button ref={trigger} type="button" className={styles.button} disabled={disabled}
+      <button ref={trigger} type="button" className={`${styles.button} ${styles.iconButton}`} disabled={disabled}
         aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+        <ExportIcon />
         {labels.export}
       </button>
       {open && (

@@ -14,7 +14,7 @@ import SelectionToolbar from "@/components/SelectionToolbar/SelectionToolbar";
 import ColumnSettingsDrawer from "@/components/ColumnSettingsDrawer/ColumnSettingsDrawer";
 import ColumnResizeHandle from "@/components/ColumnResizeHandle/ColumnResizeHandle";
 import ColumnFilter from "@/components/ColumnFilter/ColumnFilter";
-import FilterBuilder from "@/components/FilterBuilder/FilterBuilder";
+import AdvancedFilters from "@/components/AdvancedFilters/AdvancedFilters";
 import FilterTags from "@/components/FilterTags/FilterTags";
 import ExportMenu from "@/components/ExportMenu/ExportMenu";
 import { useColumnSettings } from "@/hooks/use-column-settings";
@@ -24,6 +24,8 @@ import { useServerRecords } from "@/hooks/use-server-records";
 import { serializeGridPreferences } from "@/state/grid-preferences";
 import GoToPage from "@/components/GoToPage/GoToPage";
 import LazyLoadControl from "@/components/LazyLoadControl/LazyLoadControl";
+import { AddIcon, ChevronLeftIcon, ChevronRightIcon, ColumnsIcon, SearchIcon, SortIcon, SpinnerIcon } from "@/components/common/Icons/Icons";
+import { getTableOptions } from "@/lib/table-options";
 
 /**
  * A client-side table for a complete dataset. Columns and row IDs must be stable.
@@ -35,7 +37,8 @@ import LazyLoadControl from "@/components/LazyLoadControl/LazyLoadControl";
  * @param {string} [props.heading]
  * @param {number} [props.initialPageSize]
  * @param {number[]} [props.pageSizeOptions]
- * @param {{mode?: "pagination" | "none" | "lazy", lazyLoadTrigger?: "scroll" | "button"}} [props.paginationOptions]
+ * @param {object} [props.tableOptions] Global table appearance and sticky-layout overrides.
+ * @param {{mode?: "pagination" | "none" | "lazy", lazyLoadTrigger?: "scroll" | "button", showNavigationIcons?: boolean}} [props.paginationOptions]
  * @param {string} [props.locale]
  * @param {string} [props.timeZone]
  * @param {Partial<import("@/config/grid-features").GridFeatures>} [props.features]
@@ -61,6 +64,7 @@ export default function DataGrid({
   initialPageSize = activeTemplate.pagination.defaultPageSize,
   pageSizeOptions = activeTemplate.pagination.pageSizes,
   paginationOptions = activeTemplate.pagination,
+  tableOptions,
   locale = activeTemplate.formatting.locale,
   timeZone = activeTemplate.formatting.timeZone,
   features: featureOverrides,
@@ -79,6 +83,7 @@ export default function DataGrid({
 }) {
   const features = getGridFeatures(featureOverrides);
   const paging = getPaginationOptions(paginationOptions);
+  const table = getTableOptions(tableOptions);
   const lazy = paging.mode === "lazy";
   const filterPlacement = filteringOptions?.placement ?? gridConfig.filtering.placement;
   if (filterPlacement !== "header" && filterPlacement !== "toolbar") {
@@ -87,7 +92,6 @@ export default function DataGrid({
   const id = useId();
   const [bulkPending, setBulkPending] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [exportError, setExportError] = useState(null);
   const [loadSource, setLoadSource] = useState({
     mode: paging.mode, url: server?.url, revision: server?.revision, config: server?.config,
@@ -124,6 +128,7 @@ export default function DataGrid({
     (features.allowAdvancedFilters && (state.conditions.length || state.match !== gridConfig.filtering.defaultMatch)));
   const toolsError = (features.allowExport ? exportError : null) ?? layout.error;
   const loading = serverSide && remote.status === "loading";
+  const pageUnavailable = serverSide && remote.status !== "success";
   const restartLoading = loadSource.mode !== paging.mode || (lazy &&
     (loadSource.url !== server?.url || loadSource.revision !== server?.revision || loadSource.config !== server?.config));
   const loadMore = useCallback(() => dispatch({ type: "page", value: state.page + 1 }), [dispatch, state.page]);
@@ -206,23 +211,35 @@ export default function DataGrid({
   status : "Active"
    */
   return (
-    <div className={styles.grid} data-has-selection={selectedIds.length > 0 || undefined}>
+    <div className={`${styles.grid}${table.sticky ? ` ${styles.stickyGrid}` : ""}`}
+      data-striped={table.striped || undefined} data-bordered={table.bordered || undefined}
+      data-compact={table.compact || undefined} data-hover={table.hover || undefined}
+      data-has-selection={selectedIds.length > 0 || undefined}>
       {columnSettingsKey && (
         <header className={styles.topActions}>
           <h2 className={styles.title}>{heading}</h2>
           <div className={styles.actionButtons}>
             {features.allowExport && <ExportMenu disabled={bulkPending} selectedCount={selectedIds.length} onExport={exportRows} />}
-            <button type="button" className={styles.button} onClick={() => setSettingsOpen(true)}>
+            <button type="button" className={`${styles.button} ${styles.iconButton}`} onClick={() => setSettingsOpen(true)}>
+              <ColumnsIcon />
               {placeholders.tools.columns}
             </button>
             {features.allowAddRow && onAdd && (
-              <button type="button" className={styles.button} disabled={bulkPending} onClick={onAdd}>{addLabel}</button>
+              <button type="button" className={`${styles.button} ${styles.iconButton} ${styles.primaryButton}`}
+                disabled={bulkPending} onClick={onAdd}>
+                <AddIcon />
+                {addLabel}
+              </button>
             )}
           </div>
         </header>
       )}
       {toolsError && <p role="alert" className={styles.toolsError}>{toolsError}</p>}
-      {serverSide && remote.status === "loading" && <p role="status">{placeholders.records.loadingPage}</p>}
+      {loading && (
+        <p role="status" className={paging.mode === "pagination" ? styles.visuallyHidden : undefined}>
+          {placeholders.records.loadingPage}
+        </p>
+      )}
       {serverSide && remote.error && (
         <div role="alert" className={styles.toolsError}>
           <p>{remote.error}</p>
@@ -247,19 +264,14 @@ export default function DataGrid({
         />
       )}
       <div className={styles.filters}>
-        <input type="search" className={styles.globalSearch} aria-label={placeholders.grid.searchAll}
-          placeholder={placeholders.grid.search} value={state.search}
-          onChange={(event) => dispatch({ type: "search", value: event.target.value })} />
+        <div className={styles.globalSearchField}>
+          <SearchIcon />
+          <input type="search" className={styles.globalSearch} aria-label={placeholders.grid.searchAll}
+            placeholder={placeholders.grid.search} value={state.search}
+            onChange={(event) => dispatch({ type: "search", value: event.target.value })} />
+        </div>
         {features.allowAdvancedFilters && (
-          <button type="button" className={`${styles.button} ${styles.advancedToggle}`} aria-expanded={advancedOpen}
-            aria-controls={advancedOpen ? `${id}-advanced` : undefined} onClick={() => setAdvancedOpen(!advancedOpen)}>
-            {placeholders.filtering.title}
-            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"
-              fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
-              style={{ transform: advancedOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
+          <AdvancedFilters columns={columns} rows={rows} conditions={state.conditions} match={state.match} dispatch={dispatch} />
         )}
         <FilterTags columns={columns}
           state={features.allowAdvancedFilters ? state : { ...state, conditions: [] }} dispatch={dispatch} />
@@ -276,10 +288,6 @@ export default function DataGrid({
             value={state.filters[column.id] ?? ""}
             onChange={(value) => dispatch({ type: "filter", columnId: column.id, value })} />
         ))}
-        {features.allowAdvancedFilters && advancedOpen && (
-          <FilterBuilder id={`${id}-advanced`} columns={columns} rows={rows}
-            conditions={state.conditions} match={state.match} dispatch={dispatch} />
-        )}
       </div>
 
       {selectedIds.length > 0 && (
@@ -297,8 +305,9 @@ export default function DataGrid({
       <div
         ref={scrollRoot}
         className={`${styles.tableScroll}${lazy ? ` ${styles.lazyScroll}` : ""}`}
-        inert={bulkPending || (loading && !rows.length) || undefined}
+        inert={bulkPending || (lazy ? loading && !rows.length : pageUnavailable) || undefined}
         aria-busy={serverSide ? loading : undefined}
+        data-loading={loading && !lazy || undefined}
         tabIndex={0}
         role="region"
         aria-label={placeholders.grid.tableRegion(title)}
@@ -363,12 +372,7 @@ export default function DataGrid({
                           onClick={() => dispatch({ type: "sort", columnId: column.id })}
                         >
                           <span className={styles.columnTitle}>{column.header}</span>
-                          <svg aria-hidden="true" focusable="false" className={styles.sortIcon}
-                            width="16" height="16" viewBox="0 0 16 16" fill="none"
-                            stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d={!sort ? "M5 13V3m-3 3 3-3 3 3M11 3v10m-3-3 3 3 3-3"
-                              : sort.direction === "asc" ? "M8 13V3m-4 4 4-4 4 4" : "M8 3v10m-4-4 4 4 4-4"} />
-                          </svg>
+                          <SortIcon className={styles.sortIcon} direction={sort?.direction} />
                           {sort && state.sorting.length > 1 && (
                             <span aria-hidden="true" className={styles.sortBadge}>{priority + 1}</span>
                           )}
@@ -453,7 +457,7 @@ export default function DataGrid({
               <select
                 id={`${id}-page-size`}
                 value={state.pageSize}
-                disabled={bulkPending || loading}
+                disabled={bulkPending || pageUnavailable}
                 onChange={(event) => dispatch({ type: "pageSize", value: Number(event.target.value) })}
               >
                 {pageSizes.map((size) => (
@@ -462,25 +466,32 @@ export default function DataGrid({
               </select>
               <button
                 type="button"
-                className={styles.button}
+                className={`${styles.button} ${styles.iconButton}`}
                 aria-label={placeholders.grid.previousPage}
-                disabled={bulkPending || loading || result.page === 1}
+                disabled={bulkPending || pageUnavailable || result.page === 1}
                 onClick={() => dispatch({ type: "page", value: result.page - 1 })}
               >
+                {paging.showNavigationIcons && <ChevronLeftIcon />}
                 {placeholders.grid.previous}
               </button>
-              <span>{placeholders.grid.page(result.page, result.pageCount)}</span>
+              <span className={styles.pageIndicator}>
+                <span className={styles.pageSpinner} aria-hidden="true">
+                  {loading && <SpinnerIcon className={styles.pageSpinnerIcon} />}
+                </span>
+                {placeholders.grid.page(result.page, result.pageCount)}
+              </span>
               <button
                 type="button"
-                className={styles.button}
+                className={`${styles.button} ${styles.iconButton}`}
                 aria-label={placeholders.grid.nextPage}
-                disabled={bulkPending || loading || result.page === result.pageCount}
+                disabled={bulkPending || pageUnavailable || result.page === result.pageCount}
                 onClick={() => dispatch({ type: "page", value: result.page + 1 })}
               >
                 {placeholders.grid.next}
+                {paging.showNavigationIcons && <ChevronRightIcon />}
               </button>
               <GoToPage key={`${result.page}:${result.pageCount}`} page={result.page} pageCount={result.pageCount}
-                disabled={bulkPending || loading} onGo={(value) => dispatch({ type: "page", value })} />
+                disabled={bulkPending || pageUnavailable} onGo={(value) => dispatch({ type: "page", value })} />
             </div>
           )}
         </div>

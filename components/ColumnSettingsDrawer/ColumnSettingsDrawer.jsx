@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import placeholders from "@/config/placeholders";
-import Drawer from "@/components/common/Drawer/Drawer";
-import styles from "@/components/common/Drawer/Drawer.module.css";
+import PushPanel from "@/components/common/PushPanel/PushPanel";
+import styles from "@/components/common/Dialog/Dialog.module.css";
+import { DragHandleIcon } from "@/components/common/Icons/Icons";
 
 export default function ColumnSettingsDrawer({ columns, preferences, allowReorder = true, onChange, onReset, onClose, error }) {
   const labels = placeholders.tools;
@@ -19,7 +20,7 @@ export default function ColumnSettingsDrawer({ columns, preferences, allowReorde
   }
 
   return (
-    <Drawer title={labels.columns} onClose={onClose}>
+    <PushPanel title={labels.columns} onClose={onClose}>
       <button type="button" onClick={onReset}>{labels.reset}</button>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <ul className={styles.list}>
@@ -59,9 +60,7 @@ export default function ColumnSettingsDrawer({ columns, preferences, allowReorde
                     if (target) move(column.id, target.id);
                   }}
                 >
-                  <svg aria-hidden="true" width="12" height="20" viewBox="0 0 12 20" fill="currentColor">
-                    <path d="M2 1h2v2H2zM8 1h2v2H8zM2 6h2v2H2zM8 6h2v2H8zM2 11h2v2H2zM8 11h2v2H8zM2 16h2v2H2zM8 16h2v2H8z" />
-                  </svg>
+                  <DragHandleIcon />
                 </button>
               )}
                 <label>
@@ -81,6 +80,6 @@ export default function ColumnSettingsDrawer({ columns, preferences, allowReorde
           );
         })}
       </ul>
-    </Drawer>
+    </PushPanel>
   );
 }

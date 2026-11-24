@@ -1,0 +1,101 @@
+.tree {
+  max-height: 75dvh;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #353535;
+  border-radius: 6px;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 6px;
+  white-space: pre;
+}
+
+.row > span {
+  flex-shrink: 0;
+}
+
+.branch > summary {
+  border-radius: 4px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.branch > summary::-webkit-details-marker {
+  display: none;
+}
+
+.branch > summary:hover {
+  background: #ffffff08;
+}
+
+.chevron {
+  color: #a0a0a0;
+  transform: rotate(-90deg);
+}
+
+.branch[open] > summary > .chevron {
+  transform: rotate(0deg);
+}
+
+.branch[open] > summary > .preview {
+  display: none;
+}
+
+.children {
+  margin-left: 13px;
+  padding-left: 14px;
+  border-left: 1px solid #353535;
+}
+
+.leaf,
+.closing {
+  padding-left: 30px;
+}
+
+.closing {
+  min-height: 32px;
+  padding-block: 4px;
+}
+
+.key {
+  color: #9cdcfe;
+}
+
+.string {
+  color: #ce9178;
+}
+
+.number {
+  color: #b5cea8;
+}
+
+.boolean,
+.null {
+  color: #569cd6;
+}
+
+.punctuation,
+.preview {
+  color: #d4d4d4;
+}
+
+.count {
+  color: #9b9b9b;
+  font-size: 12px;
+}
+
+.tree:focus-visible,
+.branch > summary:focus-visible {
+  outline: 2px solid #9cdcfe;
+  outline-offset: -2px;
+}

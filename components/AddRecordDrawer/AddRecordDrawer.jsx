@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Drawer from "@/components/common/Drawer/Drawer";
+import PushPanel from "@/components/common/PushPanel/PushPanel";
 import { validateNewValues } from "@/services/record-validation";
 import placeholders from "@/config/placeholders";
-import styles from "@/components/common/Drawer/Drawer.module.css";
+import styles from "@/components/common/Dialog/Dialog.module.css";
 
 export default function AddRecordDrawer({ config, columns, onCreate, onClose }) {
   const [draft, setDraft] = useState({});
@@ -42,7 +42,7 @@ export default function AddRecordDrawer({ config, columns, onCreate, onClose }) 
   }
 
   return (
-    <Drawer title={placeholders.templates[config.labelKey].add} onClose={onClose} busy={busy}>
+    <PushPanel title={placeholders.templates[config.labelKey].add} onClose={onClose} busy={busy}>
       <form className={styles.form} onSubmit={submit} noValidate>
         {fields.map((column) => {
           const type = column.editor?.type ?? (column.type === "number" || column.type === "date" ? column.type : "text");
@@ -73,6 +73,6 @@ export default function AddRecordDrawer({ config, columns, onCreate, onClose }) 
         {error && <p role="alert">{error}</p>}
         <button type="submit" disabled={busy}>{busy ? placeholders.create.saving : placeholders.create.submit}</button>
       </form>
-    </Drawer>
+    </PushPanel>
   );
 }

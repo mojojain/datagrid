@@ -18,10 +18,10 @@ export function useServerRecords(server, query, append = false) {
     const controller = new AbortController();
     const source = { url, config, query, familyQuery, revision, attempt, append };
     const previous = cache.current;
-    const reusable = append && previous?.append && previous.url === url && previous.config === config &&
+    const reusable = previous?.append === append && previous.url === url && previous.config === config &&
       previous.familyQuery === familyQuery && previous.revision === revision;
     const requested = JSON.parse(query);
-    const continuing = reusable && previous.pagination.page + 1 === requested.page;
+    const continuing = append && reusable && previous.pagination.page + 1 === requested.page;
 
     async function load() {
       let rows = continuing ? previous.rows : [];
@@ -68,7 +68,7 @@ export function useServerRecords(server, query, append = false) {
 
   const current = result?.url === url && result?.config === config && result?.query === query &&
     result?.revision === revision && result?.attempt === attempt && result?.append === append;
-  const related = append && result?.append && result.url === url && result.config === config &&
+  const related = result?.append === append && result.url === url && result.config === config &&
     result.familyQuery === familyQuery && result.revision === revision;
   return {
     rows: current || related ? result.rows : [],

@@ -15,6 +15,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
               <option value="or">{labels.or}</option>
             </select>
           </label>
+          {!conditions.length && <p className={styles.filterHint}>{labels.emptyConditions}</p>}
           {conditions.map((condition, index) => {
             const column = columns.find((column) => column.id === condition.columnId);
             const type = filterType(column);

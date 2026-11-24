@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckIcon, CloseIcon, SpinnerIcon } from "@/components/common/Icons/Icons";
+
 import { useEffect, useId, useRef, useState } from "react";
 import { validateEdit } from "@/services/record-validation";
 import placeholders from "@/config/placeholders";
@@ -132,20 +134,7 @@ export default function EditableCell({ value, column, onSave, options, children 
               title={saving ? placeholders.edit.saving : placeholders.edit.save}
             >
               {options.actionDisplay === "text" ? (saving ? placeholders.edit.saving : placeholders.edit.save) : (
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={saving ? styles.savingIcon : undefined}
-                >
-                  <path d={saving ? "M20 12a8 8 0 1 1-8-8" : "m5 12 4 4L19 6"} />
-                </svg>
+                saving ? <SpinnerIcon className={styles.savingIcon} /> : <CheckIcon />
               )}
             </button>
             <button
@@ -157,18 +146,7 @@ export default function EditableCell({ value, column, onSave, options, children 
               title={placeholders.edit.cancel}
             >
               {options.actionDisplay === "text" ? placeholders.edit.cancel : (
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <path d="m6 6 12 12M6 18 18 6" />
-                </svg>
+                <CloseIcon />
               )}
             </button>
           </div>

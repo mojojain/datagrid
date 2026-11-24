@@ -47,7 +47,17 @@ export default function RecordsGrid({
 function RecordsView({ config, scenario }) {
   const features = getGridFeatures(config.features);
   const demo = getDemoScenario(scenario);
-  const requestConfig = useMemo(() => scenario === "success" ? config : withDemoScenario(config, scenario), [config, scenario]);
+  // Presentation changes should not reload records or interrupt live previews.
+  const recordSchema = JSON.stringify({
+    api: config.api, labelKey: config.labelKey, rowId: config.rowId, rowIdType: config.rowIdType,
+    columns: config.columns.map((column) => Object.fromEntries(
+      Object.entries(column).filter(([key]) => !["header", "sortable", "width"].includes(key)),
+    )),
+  });
+  const requestConfig = useMemo(() => {
+    const schema = JSON.parse(recordSchema);
+    return scenario === "success" ? schema : withDemoScenario(schema, scenario);
+  }, [recordSchema, scenario]);
   const labels = placeholders.templates[config.labelKey];
   const columns = useMemo(() => createColumns(config), [config]);
   const getRowId = useCallback((row) => row[config.rowId], [config.rowId]);
@@ -82,6 +92,7 @@ function RecordsView({ config, scenario }) {
           initialPageSize={config.pagination.defaultPageSize}
           pageSizeOptions={config.pagination.pageSizes}
           paginationOptions={config.pagination}
+          tableOptions={config.table}
           locale={config.formatting.locale}
           timeZone={config.formatting.timeZone}
           features={config.features}
