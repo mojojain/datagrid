@@ -4,6 +4,7 @@ import { CheckIcon, CloseIcon, SpinnerIcon } from "@/components/common/Icons/Ico
 
 import { useEffect, useId, useRef, useState } from "react";
 import { validateEdit } from "@/services/record-validation";
+import { getColumnOptions } from "@/lib/column-options";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
 
@@ -108,7 +109,7 @@ export default function EditableCell({ value, column, onSave, options, children 
           {type === "select" ? (
             <select {...inputProps}>
               <option value="">{placeholders.edit.chooseOption}</option>
-              {column.editor.options.map((option) => (
+              {getColumnOptions(column).map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>

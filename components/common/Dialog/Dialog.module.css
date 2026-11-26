@@ -106,7 +106,7 @@
 }
 
 .dropTarget {
-  background: #f0f0f0;
+  background: var(--hover, #f0f0f0);
 }
 
 .item label {

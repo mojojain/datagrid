@@ -1,20 +1,28 @@
 // @vitest-environment node
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createRecordResponse, deleteRecordsResponse, recordsResponse, saveRecordResponse } from "./record-handlers";
 import { getRecordStore } from "./record-store";
 import { DELETE as deleteEmployee, PATCH as patchEmployee, POST as postEmployee } from "@/app/api/employees/route";
 import { PATCH as patchSale } from "@/app/api/sales/route";
 import { POST as postBlog } from "@/app/api/blogs/route";
-import settings from "@/config/grid.json";
+import demoApi from "@/config/demo-api.json";
+import settings from "@/config/app";
 
 const request = (body) => new Request("http://localhost/api/blogs", {
   method: "PATCH", body: JSON.stringify(body),
 });
-afterEach(() => vi.restoreAllMocks());
+const permissions = { ...demoApi.permissions };
+beforeEach(() => { demoApi.permissions.editing = true; });
+afterEach(() => {
+  Object.assign(demoApi.permissions, permissions);
+  vi.restoreAllMocks();
+});
 
-test.each([false, true])("allowEditing rejects edits without writing records (bulk: %s)", async (bulk) => {
-  const previous = settings.features;
-  settings.features = { ...previous, allowEditing: false };
+test.each([false, true])("API permission rejects edits even when UI editing is enabled (bulk: %s)", async (bulk) => {
+  const previous = demoApi.permissions.editing;
+  const features = settings.datasets.blogs.features;
+  demoApi.permissions.editing = false;
+  settings.datasets.blogs.features = { ...features, allowEditing: true };
   try {
     const store = getRecordStore();
     const before = store.read("blogs");
@@ -30,7 +38,8 @@ test.each([false, true])("allowEditing rejects edits without writing records (bu
     expect(save).not.toHaveBeenCalled();
     expect(store.read("blogs")).toEqual(before);
   } finally {
-    settings.features = previous;
+    demoApi.permissions.editing = previous;
+    settings.datasets.blogs.features = features;
   }
 });
 
@@ -140,19 +149,18 @@ test("rejects malformed deletion JSON and ambiguous single/bulk edit requests", 
 });
 
 test.each([
-  { enabled: false },
-  { enabled: true, bulkEdit: false, delete: false },
-])("enforces disabled bulk actions on the API as well as the UI: %j", async (selection) => {
-  const config = settings.templates.blogs;
-  const previous = config.selection;
-  config.selection = selection;
+  { editing: false, deletion: false },
+  { bulkEdit: false, deletion: false },
+])("enforces independent API bulk-action permissions: %j", async (overrides) => {
+  const previous = { ...demoApi.permissions };
+  Object.assign(demoApi.permissions, overrides);
   try {
     expect((await saveRecordResponse(request({
       ids: ["post-1"], field: "author", value: "Yuki",
     }), "blogs")).status).toBe(403);
     expect((await deleteRecordsResponse(request({ ids: ["post-1"] }), "blogs")).status).toBe(403);
   } finally {
-    config.selection = previous;
+    Object.assign(demoApi.permissions, previous);
   }
 });
 

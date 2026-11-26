@@ -1,6 +1,11 @@
 // @vitest-environment node
-import { expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import * as route from "./route";
+import demoApi from "@/config/demo-api.json";
+
+const editing = demoApi.permissions.editing;
+beforeEach(() => { demoApi.permissions.editing = true; });
+afterEach(() => { demoApi.permissions.editing = editing; });
 
 const request = (method, body) => new Request("http://localhost/api/sales", {
   method, body: JSON.stringify(body),

@@ -1,4 +1,5 @@
 import placeholders from "@/config/placeholders";
+import { getColumnOptions } from "@/lib/column-options";
 
 function isDate(value) {
   if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) return false;
@@ -11,7 +12,8 @@ function isDate(value) {
 
 export function isFieldValid(value, column) {
   if (value === null) return column.nullable === true;
-  if (column.values && !column.values.includes(value)) return false;
+  const choices = column.options ?? column.values;
+  if (choices && !choices.includes(value)) return false;
 
   switch (column.type ?? "text") {
     case "number":
@@ -56,7 +58,7 @@ export function validateEdit(value, column) {
       return placeholders.edit.invalidUrl;
     }
   }
-  if (editor.type === "select" && !editor.options.includes(value)) {
+  if (editor.type === "select" && !getColumnOptions(column)?.includes(value)) {
     return placeholders.edit.invalidOption;
   }
   if (editor.maxLength !== undefined && String(value).length > editor.maxLength) {

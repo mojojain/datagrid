@@ -1,5 +1,99 @@
 {
-  "activeTemplate": "sales",
+  "$schema": "./grid.schema.json",
+  "rowId": "id",
+  "columns": [
+    {
+      "id": "name",
+      "field": "name",
+      "header": "Name",
+      "filter": "text",
+      "editor": { "type": "text", "maxLength": 100 }
+    },
+    {
+      "id": "email",
+      "field": "email",
+      "header": "Email",
+      "filter": "text",
+      "editor": { "type": "email" }
+    },
+    {
+      "id": "score",
+      "field": "score",
+      "header": "Score",
+      "type": "number",
+      "filter": "text",
+      "min": 0,
+      "max": 100,
+      "editor": { "type": "number", "step": 1 }
+    },
+    {
+      "id": "amount",
+      "field": "amount",
+      "header": "Amount",
+      "type": "number",
+      "format": "currency",
+      "nullable": true,
+      "min": 0,
+      "editor": { "type": "number", "step": 0.01 }
+    },
+    {
+      "id": "joinedAt",
+      "field": "joinedAt",
+      "header": "Joined",
+      "type": "date",
+      "format": "date",
+      "nullable": true,
+      "editor": { "type": "date" }
+    },
+    {
+      "id": "website",
+      "field": "website",
+      "header": "Website",
+      "nullable": true,
+      "editor": { "type": "url" }
+    },
+    {
+      "id": "notes",
+      "field": "notes",
+      "header": "Notes",
+      "nullable": true,
+      "editor": { "type": "textarea", "maxLength": 300 }
+    },
+    {
+      "id": "status",
+      "field": "status",
+      "header": "Status",
+      "filter": "select",
+      "options": ["Active", "Paused", "Draft"],
+      "editor": { "type": "select" },
+      "tag": {
+        "colors": {
+          "Active": { "background": "#e4f4e8", "color": "darkgreen" },
+          "Paused": { "background": "#fff0d6", "color": "#754600" },
+          "Draft": { "background": "lavender", "color": "#59386b" }
+        }
+      }
+    },
+    {
+      "id": "category",
+      "field": "category",
+      "header": "Category",
+      "filter": "select",
+      "options": ["Standard", "Premium", "Enterprise"],
+      "editor": { "type": "select" },
+      "tag": {}
+    },
+    {
+      "id": "reference",
+      "field": "reference",
+      "header": "Reference",
+      "sortable": false
+    }
+  ],
+  "appearance": {
+    "design": "classic",
+    "showDesignSwitcher": true
+  },
   "table": {
     "striped": true,
     "bordered": true,
@@ -10,33 +104,25 @@
   "pagination": {
     "mode": "pagination",
     "lazyLoadTrigger": "button",
-    "showNavigationIcons": true
-  },
-  "demoApi": {
-    "defaultScenario": "success",
-    "scenarios": [
-      { "value": "success" },
-      { "value": "empty" },
-      { "value": "error" },
-      { "value": "10000", "recordCount": 10000 },
-      { "value": "1000000", "recordCount": 1000000, "serverSide": true }
-    ]
+    "showNavigationIcons": true,
+    "defaultPageSize": 10,
+    "pageSizes": [5, 10, 20, 50]
   },
   "features": {
-    "allowEditing": false,
+    "allowEditing": true,
     "allowResize": true,
     "allowColumnReorder": true,
     "allowSelection": true,
     "allowExport": true,
     "allowAddRow": true,
-    "allowAdvancedFilters": true
+    "allowAdvancedFilters": true,
+    "syncUrl": true
   },
   "editing": {
     "actionDisplay": "icons",
     "actionPosition": "right"
   },
   "selection": {
-    "enabled": true,
     "bulkEdit": true,
     "delete": true
   },
@@ -61,74 +147,11 @@
     "maxWidth": 600,
     "widthStep": 10
   },
-  "templates": {
-    "employees": {
-      "labelKey": "employees",
-      "rowId": "id",
-      "rowIdType": "number",
-      "creation": { "idPrefix": "" },
-      "api": {
-        "url": "/api/employees",
-        "dataKey": "employees"
-      },
-      "formatting": {
-        "locale": "en-US",
-        "timeZone": "UTC",
-        "currency": "USD",
-        "maximumFractionDigits": 0,
-        "dateStyle": "medium"
-      },
-      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
-      "columns": [
-        { "id": "name", "field": "name", "filter": "text", "editor": { "type": "text", "maxLength": 100 } },
-        { "id": "department", "field": "department", "filter": "select", "editor": { "type": "select", "options": ["Engineering", "Sales", "Design", "Operations"] } },
-        { "id": "salary", "field": "salary", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
-        { "id": "joinedAt", "field": "joinedAt", "type": "date", "format": "date", "nullable": true, "editor": { "type": "date" } },
-        { "id": "status", "field": "status", "filter": "select", "values": ["Active", "On leave"], "editor": { "type": "select", "options": ["Active", "On leave"] } }
-      ]
-    },
-    "sales": {
-      "labelKey": "sales",
-      "rowId": "orderId",
-      "rowIdType": "string",
-      "creation": { "idPrefix": "ORD-" },
-      "api": { "url": "/api/sales", "dataKey": "sales" },
-      "formatting": {
-        "locale": "en-GB",
-        "timeZone": "Europe/London",
-        "currency": "GBP",
-        "maximumFractionDigits": 2,
-        "dateStyle": "medium"
-      },
-      "pagination": { "defaultPageSize": 10, "pageSizes": [10, 20, 50] },
-      "columns": [
-        { "id": "customer", "field": "customer", "filter": "text", "editor": { "type": "text" } },
-        { "id": "region", "field": "region", "filter": "select", "editor": { "type": "select", "options": ["North", "South", "East", "West"] } },
-        { "id": "revenue", "field": "amount", "type": "number", "format": "currency", "min": 0, "editor": { "type": "number" } },
-        { "id": "soldAt", "field": "soldAt", "type": "date", "format": "date" }
-      ]
-    },
-    "blogs": {
-      "labelKey": "blogs",
-      "rowId": "slug",
-      "rowIdType": "string",
-      "creation": { "idPrefix": "post-" },
-      "api": { "url": "/api/blogs", "dataKey": "posts" },
-      "formatting": {
-        "locale": "en-US",
-        "timeZone": "Asia/Tokyo",
-        "currency": "JPY",
-        "maximumFractionDigits": 0,
-        "dateStyle": "medium"
-      },
-      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
-      "columns": [
-        { "id": "postTitle", "field": "title", "filter": "text", "editor": { "type": "textarea", "maxLength": 200 } },
-        { "id": "author", "field": "author", "filter": "select", "editor": { "type": "select", "options": ["Kai", "Mina", "Ren", "Yuki"] } },
-        { "id": "authorEmail", "field": "authorEmail", "nullable": true, "editor": { "type": "email" } },
-        { "id": "earnings", "field": "earnings", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
-        { "id": "publishedAt", "field": "publishedAt", "type": "date", "format": "date", "nullable": true }
-      ]
-    }
+  "formatting": {
+    "locale": "en-US",
+    "timeZone": "UTC",
+    "currency": "USD",
+    "maximumFractionDigits": 2,
+    "dateStyle": "medium"
   }
 }

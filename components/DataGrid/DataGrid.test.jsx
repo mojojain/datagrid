@@ -48,8 +48,8 @@ test("persists the clamped page when rows shrink and later grow", () => {
 test("uses separate control IDs and independent state for multiple grids", () => {
   render(
     <>
-      <section aria-label="First grid"><DataGrid rows={projects} columns={columns} getRowId={getRowId} /></section>
-      <section aria-label="Second grid"><DataGrid rows={projects} columns={columns} getRowId={getRowId} /></section>
+      <section aria-label="First grid"><DataGrid rows={projects} columns={columns} getRowId={getRowId} filteringOptions={{ placement: "toolbar" }} /></section>
+      <section aria-label="Second grid"><DataGrid rows={projects} columns={columns} getRowId={getRowId} filteringOptions={{ placement: "toolbar" }} /></section>
     </>,
   );
   const first = within(screen.getByRole("region", { name: "First grid" }));
@@ -76,7 +76,7 @@ test("allowEditing disables inline and bulk edits without disabling selection or
     const onCellSave = vi.fn();
     const onBulkEdit = vi.fn();
     render(<DataGrid rows={editableRows} columns={editableColumns} getRowId={getRowId}
-      onCellSave={onCellSave} onBulkEdit={onBulkEdit} onDelete={vi.fn()} selectionOptions={{ enabled: true }} />);
+      onCellSave={onCellSave} onBulkEdit={onBulkEdit} onDelete={vi.fn()} />);
 
     expect(screen.getByRole("cell", { name: "Alpha" })).toBeInTheDocument();
     expect(screen.queryAllByRole("button", { name: /^Edit / })).toHaveLength(0);
@@ -93,7 +93,7 @@ test("allowEditing disables inline and bulk edits without disabling selection or
 test("allowEditing overrides close active inline and bulk editors when disabled", () => {
   const props = {
     rows: editableRows, columns: editableColumns, getRowId,
-    onCellSave: vi.fn(), onBulkEdit: vi.fn(), selectionOptions: { enabled: true },
+    onCellSave: vi.fn(), onBulkEdit: vi.fn(),
   };
   const { rerender } = render(<DataGrid {...props} features={{ allowEditing: true }} />);
   fireEvent.click(screen.getByRole("checkbox", { name: "Select row alpha" }));
@@ -239,11 +239,52 @@ test("allows text edit actions without losing the current draft when options cha
   expect(props.onCellSave).not.toHaveBeenCalled();
 });
 
+test("warns about invalid config fields and keeps valid fields and rows", () => {
+  const config = {
+    rowId: "key",
+    columns: [{ ...editableColumns[0], width: "wide", tag: { background: "not-a-color" } }],
+    features: { allowEditing: "false", allowSelection: false },
+    appearance: { design: "unknown", showDesignSwitcher: false },
+    pagination: { defaultPageSize: 1, pageSizes: [1, 2], mode: "invalid" },
+    filtering: { operators: { text: [] } },
+    formatting: { timeZone: "Not/AZone" },
+  };
+  render(<DataGrid config={config} rows={editableRows} onCellSave={vi.fn()} columnSettingsKey="fallbacks" />);
+  const warning = screen.getByRole("alert");
+  for (const path of ["features.allowEditing", "appearance.design", "pagination.mode", "filtering.operators.text",
+    "formatting.timeZone", "columns[0].width", "columns[0].tag"]) {
+    expect(warning).toHaveTextContent(path);
+  }
+  expect(warning).toHaveTextContent("features.allowEditing: must be true or false. Using false.");
+  expect(warning).toHaveTextContent('formatting.timeZone: must be a supported time zone. Using "UTC".');
+  expect(screen.getByRole("cell", { name: "Alpha" })).toBeVisible();
+  expect(screen.getByRole("combobox", { name: "Rows per page" })).toHaveValue("1");
+  expect(screen.queryByRole("combobox", { name: "Design" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Edit Project" })).not.toBeInTheDocument();
+});
+
 test.each([
   { actionDisplay: "unknown" },
   { actionPosition: "bottom" },
-])("reports invalid edit-action configuration instead of silently substituting defaults: %j", (editingOptions) => {
-  expect(() => render(
-    <DataGrid rows={editableRows} columns={editableColumns} getRowId={getRowId} onCellSave={vi.fn()} editingOptions={editingOptions} />,
-  )).toThrow("Edit actions must use icons/text and left/right.");
+])("reports invalid edit-action configuration and uses its default: %j", (editingOptions) => {
+  render(<DataGrid rows={editableRows} columns={editableColumns} getRowId={getRowId}
+    onCellSave={vi.fn()} editingOptions={editingOptions} />);
+  expect(screen.getByRole("alert")).toHaveTextContent(new RegExp(`editing\\.${Object.keys(editingOptions)[0]}`));
+  fireEvent.click(screen.getByRole("button", { name: "Edit Project" }));
+  expect(screen.getByRole("button", { name: "Save" })).toBeVisible();
+});
+
+test("shows an inline error when a caller does not supply a usable row identity", () => {
+  render(<><h2>Outside the grid</h2><DataGrid rows={editableRows} config={{ rowId: true, columns: editableColumns }} /></>);
+  expect(screen.getByRole("heading", { name: "Outside the grid" })).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent(/rowId/);
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+});
+
+test("keeps a column read-only when its legacy dropdown choices are invalid", () => {
+  const owner = { ...editableColumns[2], filter: "select", editor: { type: "select", options: "Ada" } };
+  render(<DataGrid rows={editableRows} columns={[owner]} getRowId={getRowId} onCellSave={vi.fn()} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("columns[0].editor.options");
+  expect(screen.getByRole("cell", { name: "Ada" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Edit Owner" })).not.toBeInTheDocument();
 });

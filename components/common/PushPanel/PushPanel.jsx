@@ -9,7 +9,7 @@ import styles from "./PushPanel.module.css";
 
 const PanelContext = createContext(null);
 
-export function PushPanelProvider({ children }) {
+export function PushPanelProvider({ children, variant = "workspace" }) {
   const [host, setHost] = useState(null);
   const [activeId, setActiveId] = useState(null);
   const active = useRef(null);
@@ -26,7 +26,7 @@ export function PushPanelProvider({ children }) {
       setActiveId(null);
     };
   }, []);
-  const value = useMemo(() => ({ host, setHost, activeId, activate }), [host, activeId, activate]);
+  const value = useMemo(() => ({ host, setHost, activeId, activate, variant }), [host, activeId, activate, variant]);
   return <PanelContext.Provider value={value}>{children}</PanelContext.Provider>;
 }
 
@@ -70,7 +70,7 @@ export default function PushPanel({ title, onClose, busy = false, children }) {
 
   const panel = (
     <section ref={ref} tabIndex={-1} aria-labelledby={`${id}-title`} aria-busy={busy || undefined}
-      className={`${dialogStyles.dialog} ${styles.panel}${context ? "" : ` ${styles.standalone}`}`}
+      className={`${dialogStyles.dialog} ${styles.panel}${context ? "" : ` ${styles.standalone}`}${context?.variant === "grid" ? ` ${styles.gridPanel}` : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();

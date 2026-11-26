@@ -1,13 +1,20 @@
-import { render } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { redirect } from "next/navigation";
-import settings from "@/config/grid.json";
+import { renderWithApp } from "@/test-utils";
+import { GET } from "./api/default/route";
 import Home from "./page";
 
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-afterEach(() => vi.clearAllMocks());
+afterEach(() => vi.unstubAllGlobals());
 
-test("redirects the root page to the configured default template", () => {
-  render(<Home />);
-  expect(redirect).toHaveBeenCalledWith(`/${settings.activeTemplate}`);
+test("renders the configured Default showcase directly without a redirect", async () => {
+  vi.stubGlobal("fetch", vi.fn((url) => GET(new Request(`http://localhost${url}`))));
+  renderWithApp(<Home />);
+
+  const table = await screen.findByRole("table", { name: "Default grid" });
+  expect(within(table).getByRole("columnheader", { name: /Score/ })).toBeInTheDocument();
+  expect(within(table).getByRole("columnheader", { name: /Reference/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Add record" })).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: "Edit Name" }).length).toBeGreaterThan(0);
+  expect(screen.getByRole("link", { name: "Default", exact: true })).toHaveAttribute("aria-current", "page");
+  expect(fetch).toHaveBeenCalledWith("/api/default", { signal: expect.any(AbortSignal) });
 });

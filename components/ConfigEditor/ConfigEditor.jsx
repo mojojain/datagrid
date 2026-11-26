@@ -4,21 +4,30 @@ import { useState } from "react";
 import PushPanel from "@/components/common/PushPanel/PushPanel";
 import { useConfig } from "@/components/ConfigProvider/ConfigProvider";
 import placeholders from "@/config/placeholders";
+import { gridDesigns } from "@/lib/grid-config";
+import defaults from "@/config/grid";
 import styles from "./ConfigEditor.module.css";
 
 export default function ConfigEditor({ onClose }) {
   const { settings, update, reset } = useConfig();
   const labels = placeholders.configs;
   const [draft, setDraft] = useState(JSON.stringify(settings, null, 2));
+  const [lastSettings, setLastSettings] = useState(settings);
   const [error, setError] = useState(null);
   const [invalidDraft, setInvalidDraft] = useState(false);
   const [message, setMessage] = useState(null);
+  if (lastSettings !== settings) {
+    setLastSettings(settings);
+    if (!invalidDraft) setDraft(JSON.stringify(settings, null, 2));
+  }
 
   function apply(text) {
     setDraft(text);
     setMessage(null);
     try {
-      update(JSON.parse(text));
+      const next = JSON.parse(text);
+      update(next);
+      setLastSettings(next);
       setError(null);
       setInvalidDraft(false);
     } catch (cause) {
@@ -45,10 +54,23 @@ export default function ConfigEditor({ onClose }) {
       <div className={styles.editor}>
         <p>{labels.description}</p>
         <p className={styles.hint}>{labels.overrides}</p>
+        <fieldset disabled={invalidDraft}>
+          <legend>{placeholders.structure.sections.appearance.title}</legend>
+          <label>{placeholders.designs.label}
+            <select value={settings.appearance.design} onChange={(event) => change("appearance", "design", event.target.value)}>
+              {gridDesigns.map((design) => <option key={design} value={design}>{placeholders.designs.names[design]}</option>)}
+            </select>
+          </label>
+          <label className={styles.toggle}>
+            <input type="checkbox" checked={settings.appearance.showDesignSwitcher}
+              onChange={(event) => change("appearance", "showDesignSwitcher", event.target.checked)} />
+            {placeholders.designs.showSwitcher}
+          </label>
+        </fieldset>
         {["features", "table", "selection"].map((group) => (
           <fieldset key={group} disabled={invalidDraft}>
             <legend>{labels.groups[group]}</legend>
-            {Object.entries(settings[group]).map(([key, value]) => (
+            {Object.entries({ ...defaults[group], ...settings[group] }).map(([key, value]) => (
               <label key={key} className={styles.toggle}>
                 <input type="checkbox" checked={value} onChange={(event) => change(group, key, event.target.checked)} />
                 {labels.options[key]}

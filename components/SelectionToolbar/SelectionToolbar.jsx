@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import placeholders from "@/config/placeholders";
 import { validateEdit } from "@/services/record-validation";
+import { getColumnOptions } from "@/lib/column-options";
 import styles from "@/components/common/Grid.module.css";
 
 export default function SelectionToolbar({
@@ -91,7 +92,7 @@ export default function SelectionToolbar({
             {labels.value}
             <select value={value} disabled={busy} onChange={(event) => setValue(event.target.value)}>
               <option value="">{labels.chooseValue}</option>
-              {column.editor.options.map((option) => <option key={option} value={option}>{option}</option>)}
+              {getColumnOptions(column).map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           </label>
           <button type="submit" className={styles.button} disabled={busy || value === ""}>

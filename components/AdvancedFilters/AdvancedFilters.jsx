@@ -7,7 +7,7 @@ import FilterBuilder from "@/components/FilterBuilder/FilterBuilder";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
 
-export default function AdvancedFilters({ columns, rows, conditions, match, dispatch }) {
+export default function AdvancedFilters({ columns, rows, conditions, match, dispatch, operators }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const id = useId();
@@ -37,7 +37,7 @@ export default function AdvancedFilters({ columns, rows, conditions, match, disp
           </div>
           <p className={styles.filterDescription}>{labels.description}</p>
           <FilterBuilder id={`${id}-conditions`} columns={columns} rows={rows}
-            conditions={conditions} match={match} dispatch={dispatch} />
+            conditions={conditions} match={match} dispatch={dispatch} operators={operators} />
         </AnchoredPopover>
       )}
     </>

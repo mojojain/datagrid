@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import AnchoredPopover from "@/components/common/AnchoredPopover/AnchoredPopover";
+import { getColumnOptions } from "@/lib/column-options";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
 import { FilterIcon } from "@/components/common/Icons/Icons";
@@ -19,7 +20,7 @@ export default function ColumnFilter({ column, rows, value, onChange, locale, pl
       {column.filter === "select" ? (
         <select id={`${id}-value`} value={value} onChange={(event) => onChange(event.target.value)}>
           <option value="">{placeholders.grid.all}</option>
-          {[...new Set(column.editor?.options ?? column.values ?? rows.map(column.accessor).filter((item) => item != null))]
+          {[...new Set(getColumnOptions(column) ?? rows.map(column.accessor).filter((item) => item != null))]
             .sort((a, b) => String(a).localeCompare(String(b), locale))
             .map((option) => <option key={option} value={option}>{option}</option>)}
         </select>

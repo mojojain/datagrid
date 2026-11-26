@@ -54,14 +54,15 @@ test("combines conditions with AND/OR before sorting and pagination, and clears 
   fireEvent.click(screen.getByRole("button", { name: "Remove condition 1" }));
   expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
   expect(screen.getByRole("cell", { name: "Ada" })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Advanced filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
   expect(screen.getByText("1-1 of 3 records")).toBeInTheDocument();
   expect(screen.queryByLabelText("Condition 1 field")).not.toBeInTheDocument();
 });
 
 test("exports filtered rows separately from a selection hidden by the filter", () => {
   render(<DataGrid rows={rows} columns={columns} getRowId={(row) => row.id}
-    initialPageSize={3} columnSettingsKey="advanced-export" selectionOptions={{ enabled: true }} />);
+    initialPageSize={3} columnSettingsKey="advanced-export" filteringOptions={{ placement: "toolbar" }} />);
   fireEvent.click(screen.getByRole("checkbox", { name: "Select row 1" }));
   fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Cara" } });
   fireEvent.click(screen.getByRole("button", { name: "Export to CSV" }));

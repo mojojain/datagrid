@@ -14,7 +14,7 @@ const columns = [
 ];
 const props = {
   rows, columns, getRowId: (row) => row.id,
-  initialPageSize: 2, pageSizeOptions: [2, 4], selectionOptions: { enabled: true },
+  initialPageSize: 2, pageSizeOptions: [2, 4], filteringOptions: { placement: "toolbar" },
 };
 
 test("keeps selection across pages, sorting, and filters and selects only the current page with the header", () => {
@@ -31,7 +31,7 @@ test("keeps selection across pages, sorting, and filters and selects only the cu
   fireEvent.change(screen.getByLabelText("Filter Name"), { target: { value: "Beta" } });
   expect(screen.getByText("1 selected")).toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "Select row 2" })).not.toBeChecked();
-  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
   fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
   expect(screen.getByRole("checkbox", { name: "Select row 1" })).toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
@@ -51,7 +51,7 @@ test("bulk edits configured dropdowns in one call and keeps selection and drafts
   expect(screen.getByLabelText("Bulk edit value")).toHaveValue("Paused");
   expect(screen.getByText("2 selected")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-  await waitFor(() => expect(screen.queryByRole("form")).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("form", { name: "Bulk edit selected rows" })).not.toBeInTheDocument());
   expect(onBulkEdit).toHaveBeenLastCalledWith([1, 2], columns[1], "Paused");
   expect(onBulkEdit).toHaveBeenCalledTimes(2);
 });
@@ -129,12 +129,12 @@ test("clamps the page after deleting the last page and supports disabling select
   expect(screen.queryByRole("region", { name: "Selection actions" })).not.toBeInTheDocument();
 
   rerender(<DataGrid {...props} onBulkEdit={onBulkEdit} onDelete={onDelete} selectionOptions={{
-    enabled: true, bulkEdit: false, delete: false,
+    bulkEdit: false, delete: false,
   }} />);
   fireEvent.click(screen.getByRole("checkbox", { name: "Select row 1" }));
   expect(screen.getByText("1 selected")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Bulk edit" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-  rerender(<DataGrid {...props} selectionOptions={{ enabled: false }} />);
+  rerender(<DataGrid {...props} features={{ allowSelection: false }} />);
   expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 });

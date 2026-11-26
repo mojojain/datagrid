@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import PushPanel from "@/components/common/PushPanel/PushPanel";
 import { validateNewValues } from "@/services/record-validation";
+import { getColumnOptions } from "@/lib/column-options";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Dialog/Dialog.module.css";
 
@@ -46,7 +47,7 @@ export default function AddRecordDrawer({ config, columns, onCreate, onClose }) 
       <form className={styles.form} onSubmit={submit} noValidate>
         {fields.map((column) => {
           const type = column.editor?.type ?? (column.type === "number" || column.type === "date" ? column.type : "text");
-          const options = column.editor?.options ?? column.values;
+          const options = getColumnOptions(column);
           const inputProps = {
             id: `${id}-${column.id}`,
             value: draft[column.field] ?? "",

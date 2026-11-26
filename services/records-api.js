@@ -1,10 +1,25 @@
-import { activeTemplate } from "@/config/grid";
 import placeholders from "@/config/placeholders";
 import { isRecordValid } from "./record-validation";
 
-async function fetchPayload(url, signal, config) {
-  const labels = placeholders.templates[config.labelKey];
-  const response = await fetch(url, { signal });
+// Consumer APIs do not need a registered demo label.
+export function recordLabels(config) {
+  return placeholders.templates[config.labelKey] ?? { apiName: "Records", subject: "records" };
+}
+
+// Reject malformed or duplicate rows before handing them to the grid.
+export function validateRecordRows(rows, config) {
+  if (!Array.isArray(rows) || !rows.every((row) => isRecordValid(row, config)) ||
+      new Set(rows.map((row) => row[config.rowId])).size !== rows.length) {
+    throw new Error(placeholders.errors.invalidData(recordLabels(config).apiName));
+  }
+  return rows;
+}
+
+// Fetch records and validate their shape and IDs against the dataset config.
+async function fetchPayload(url, signal, config, options) {
+  if (!config) throw new Error(placeholders.configuration.invalid("config", placeholders.configs.requiredBinding));
+  const labels = recordLabels(config);
+  const response = await fetch(url, { ...options, signal });
   if (!response.ok) {
     throw new Error(placeholders.errors.http(response.status, labels.subject));
   }
@@ -17,20 +32,14 @@ async function fetchPayload(url, signal, config) {
   }
 
   const rows = config.api.dataKey ? payload?.[config.api.dataKey] : payload;
-  if (
-    !Array.isArray(rows) ||
-    !rows.every((row) => isRecordValid(row, config)) ||
-    new Set(rows.map((row) => row[config.rowId])).size !== rows.length
-  ) {
-    throw new Error(placeholders.errors.invalidData(labels.apiName));
-  }
-  return { rows, payload };
+  return { rows: validateRecordRows(rows, config), payload };
 }
 
-export async function fetchRecords(url, signal, config = activeTemplate) {
+export async function fetchRecords(url, signal, config) {
   return (await fetchPayload(url, signal, config)).rows;
 }
 
+// Add grid query parameters to the API URL, not the browser address bar.
 export function recordPageUrl(url, query, parameters = {}) {
   const [path, existing = ""] = url.split("?");
   const params = new URLSearchParams(existing);
@@ -39,6 +48,7 @@ export function recordPageUrl(url, query, parameters = {}) {
   return `${path}?${params}`;
 }
 
+// Verify that the server's page metadata matches the request and returned rows.
 export async function fetchRecordPage(url, query, signal, config) {
   const { rows, payload } = await fetchPayload(recordPageUrl(url, query), signal, config);
   const pagination = payload?.pagination;
@@ -50,7 +60,7 @@ export async function fetchRecordPage(url, query, signal, config) {
       pagination.start !== (pagination.total ? (pagination.page - 1) * pageSize + 1 : 0) ||
       pagination.end !== Math.min(pagination.page * pageSize, pagination.total) ||
       rows.length !== (pagination.total ? pagination.end - pagination.start + 1 : 0)) {
-    throw new Error(placeholders.errors.invalidData(placeholders.templates[config.labelKey].apiName));
+    throw new Error(placeholders.errors.invalidData(recordLabels(config).apiName));
   }
   return { rows, pagination };
 }
@@ -68,7 +78,7 @@ export async function saveRecord(row, column, value, config) {
     payload = await response.json();
   } catch (error) {
     throw new Error(placeholders.errors.invalidJson(
-      placeholders.templates[config.labelKey].apiName,
+      recordLabels(config).apiName,
     ), { cause: error });
   }
   if (!isRecordValid(payload?.record, config) ||
@@ -92,7 +102,7 @@ async function bulkRequest(method, ids, config, changes = {}) {
     return await response.json();
   } catch (error) {
     throw new Error(placeholders.errors.invalidJson(
-      placeholders.templates[config.labelKey].apiName,
+      recordLabels(config).apiName,
     ), { cause: error });
   }
 }
@@ -134,9 +144,66 @@ export async function createRecord(values, config) {
     payload = await response.json();
   } catch (error) {
     throw new Error(placeholders.errors.invalidJson(
-      placeholders.templates[config.labelKey].apiName,
+      recordLabels(config).apiName,
     ), { cause: error });
   }
   if (!isRecordValid(payload?.record, config)) throw new Error(placeholders.create.invalidResponse);
   return payload.record;
+}
+
+// Convert the public API's rows/total response to the grid's internal page metadata.
+export function normalizeRecordPage(result, query, config) {
+  const { rows, total } = result ?? {};
+  const { pageSize } = query;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(query.page, pageCount);
+  const start = total ? (page - 1) * pageSize + 1 : 0;
+  const end = Math.min(page * pageSize, total);
+  if (!Number.isSafeInteger(total) || total < 0 ||
+      validateRecordRows(rows, config).length !== (total ? end - start + 1 : 0)) {
+    throw new Error(placeholders.errors.invalidData(recordLabels(config).apiName));
+  }
+  return { rows, pagination: { total, page, pageCount, start, end } };
+}
+
+// Bind only configured endpoints; omitted operations must not inherit the read URL.
+export function createEndpointAdapter(config) {
+  const api = config.api;
+  const readUrl = api?.mode === "client" ? api.listUrl : api?.mode === "server" ? api.queryUrl : null;
+  if (typeof readUrl !== "string" || !readUrl.trim()) {
+    throw new Error(placeholders.configuration.invalid("api", placeholders.configuration.invalidApiMode));
+  }
+  const requestConfig = { ...config, api: { ...api, dataKey: api.dataKey ?? "rows" } };
+  return {
+    mode: api.mode,
+    list: api.mode === "client" ? (signal) => fetchRecords(readUrl, signal, requestConfig) : undefined,
+    query: api.mode === "server" ? async (query, signal) => {
+      const { rows, payload } = await fetchPayload(readUrl, signal, requestConfig, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(query),
+      });
+      return { rows, total: payload.total };
+    } : undefined,
+    update: api.updateUrl ? ({ id, field, value }) =>
+      saveRecord({ [config.rowId]: id }, { field }, value, requestConfig) : undefined,
+    remove: api.deleteUrl ? (ids) => deleteRecords(ids, requestConfig) : undefined,
+  };
+}
+
+// Adapt the original demo routes without changing their query or mutation contracts.
+export function createDemoRecordsAdapter(config, serverSide) {
+  const url = config.api.url;
+  return {
+    mode: serverSide ? "server" : "client",
+    list: (signal) => fetchRecords(url, signal, config),
+    query: async (query, signal) => {
+      const { rows, pagination } = await fetchRecordPage(url, JSON.stringify(query), signal, config);
+      return { rows, total: pagination.total };
+    },
+    update: ({ id, field, value }) => saveRecord({ [config.rowId]: id }, { field }, value, config),
+    remove: (ids) => deleteRecords(ids, config),
+    bulkUpdate: (ids, column, value) => bulkEditRecords(ids, column, value, config),
+    create: (values) => createRecord(values, config),
+  };
 }

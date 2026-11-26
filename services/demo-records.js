@@ -1,7 +1,6 @@
-import settings from "@/config/grid.json";
+import appSettings from "@/config/app";
 import placeholders from "@/config/placeholders";
-import { getGridFeatures } from "@/config/grid-features";
-import { getDemoScenario } from "@/lib/demo-config";
+import { getDemoPermissions, getDemoScenario } from "@/lib/demo-config";
 import { filterRows, paginateRows, sortRows } from "@/lib/grid-model";
 import { createGridState } from "@/state/grid-state";
 import { restoreGridPreferences } from "@/state/grid-preferences";
@@ -10,13 +9,14 @@ import { recordsResponse } from "./record-handlers";
 import { createCsvLine } from "./csv-export";
 
 function readQuery(params, config) {
-  const parsed = params.has("query") ? JSON.parse(params.get("query")) : createGridState(config.pagination.defaultPageSize);
+  const parsed = params.has("query") ? JSON.parse(params.get("query"))
+    : createGridState(config.pagination.defaultPageSize, config.filtering.defaultMatch);
   const restored = restoreGridPreferences(
-    JSON.stringify({ ...parsed, version: settings.persistence.version }),
+    JSON.stringify({ ...parsed, version: config.persistence.version }),
     config.columns, config.pagination.pageSizes, config.pagination.defaultPageSize,
+    { version: config.persistence.version, filtering: config.filtering },
   );
   if (restored.error) throw new RangeError(placeholders.errors.invalidQuery);
-  if (!getGridFeatures(config.features).allowAdvancedFilters) restored.state.conditions = [];
   return restored.state;
 }
 
@@ -32,7 +32,7 @@ function matchingIndices(source, config, query, selectedIds) {
     for (let offset = 0; offset < indices.length; offset += 10000) {
       const batch = indices.slice(offset, offset + 10000).map((index) => ({ index, row: source.get(index) }));
       matches.push(...filterRows(batch, columns, query.filters, query.conditions, query.match,
-        config.formatting.timeZone, query.search).map((item) => item.index));
+        config.formatting.timeZone, query.search, config.filtering.operators).map((item) => item.index));
     }
     indices = matches;
   }
@@ -76,13 +76,17 @@ function csvResponse(source, indices, columns, template, signal) {
 
 export function demoRecordsResponse(request, template) {
   const params = new URL(request?.url ?? `http://localhost/api/${template}`).searchParams;
-  const config = settings.templates[template];
+  const config = appSettings.datasets[template];
+  const permissions = getDemoPermissions(template);
   let scenario, query, columns, selectedIds;
   try {
     scenario = getDemoScenario(params.get("scenario") ?? undefined);
     query = readQuery(params, config);
+    if (query.conditions.length && !permissions.advancedFilters) {
+      return Response.json({ error: placeholders.errors.advancedFiltersDisabled }, { status: 403 });
+    }
     if (params.get("format") === "csv") {
-      if (!getGridFeatures(config.features).allowExport) {
+      if (!permissions.export) {
         return Response.json({ error: placeholders.errors.exportDisabled }, { status: 403 });
       }
       const ids = JSON.parse(params.get("columns"));

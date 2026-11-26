@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import { fetchRecordPage } from "@/services/records-api";
+import { fetchRecordPage, normalizeRecordPage, recordLabels } from "@/services/records-api";
 import placeholders from "@/config/placeholders";
 
 export function useServerRecords(server, query, append = false) {
   const url = server?.url;
+  const queryRows = server?.queryRows;
   const config = server?.config;
   const revision = server?.revision ?? 0;
   const [attempt, retry] = useReducer((value) => value + 1, 0);
@@ -14,11 +15,11 @@ export function useServerRecords(server, query, append = false) {
   const familyQuery = JSON.stringify({ ...JSON.parse(query), page: 1 });
 
   useEffect(() => {
-    if (!url) return;
+    if (!url && !queryRows) return;
     const controller = new AbortController();
-    const source = { url, config, query, familyQuery, revision, attempt, append };
+    const source = { url, queryRows, config, query, familyQuery, revision, attempt, append };
     const previous = cache.current;
-    const reusable = previous?.append === append && previous.url === url && previous.config === config &&
+    const reusable = previous?.append === append && previous.url === url && previous.queryRows === queryRows && previous.config === config &&
       previous.familyQuery === familyQuery && previous.revision === revision;
     const requested = JSON.parse(query);
     const continuing = append && reusable && previous.pagination.page + 1 === requested.page;
@@ -29,7 +30,10 @@ export function useServerRecords(server, query, append = false) {
       let targetPage = requested.page;
       let pagination;
       while (nextPage <= targetPage) {
-        const page = await fetchRecordPage(url, JSON.stringify({ ...requested, page: nextPage }), controller.signal, config);
+        const request = { ...requested, page: nextPage };
+        const page = queryRows
+          ? normalizeRecordPage(await queryRows(request, controller.signal), request, config)
+          : await fetchRecordPage(url, JSON.stringify(request), controller.signal, config);
         if (controller.signal.aborted) return;
         if (append && page.pagination.page !== nextPage) {
           rows = [];
@@ -59,16 +63,16 @@ export function useServerRecords(server, query, append = false) {
           ...source, rows: reusable ? previous.rows : [],
           pagination: reusable ? previous.pagination : null, status: "error",
           error: error instanceof Error ? error.message
-            : placeholders.errors.loadRecords(placeholders.templates[config.labelKey].subject),
+            : placeholders.errors.loadRecords(recordLabels(config).subject),
         });
       }
     });
     return () => controller.abort();
-  }, [url, config, query, familyQuery, revision, attempt, append]);
+  }, [url, queryRows, config, query, familyQuery, revision, attempt, append]);
 
-  const current = result?.url === url && result?.config === config && result?.query === query &&
+  const current = result?.url === url && result?.queryRows === queryRows && result?.config === config && result?.query === query &&
     result?.revision === revision && result?.attempt === attempt && result?.append === append;
-  const related = result?.append === append && result.url === url && result.config === config &&
+  const related = result?.append === append && result.url === url && result.queryRows === queryRows && result.config === config &&
     result.familyQuery === familyQuery && result.revision === revision;
   return {
     rows: current || related ? result.rows : [],

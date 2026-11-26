@@ -1,5 +1,5 @@
-import settings from "@/config/grid.json";
-import { getGridFeatures } from "@/config/grid-features";
+import settings from "@/config/app";
+import { getDemoPermissions } from "@/lib/demo-config";
 import placeholders from "@/config/placeholders";
 import { getRecordStore } from "./record-store";
 import { isRowIdValid, validateEdit, validateNewValues } from "./record-validation";
@@ -17,7 +17,7 @@ function containsAllRows(store, template, ids, config, size) {
 
 export function recordsResponse(template) {
   try {
-    const config = settings.templates[template];
+    const config = settings.datasets[template];
     return Response.json({ [config.api.dataKey]: getRecordStore().read(template) });
   } catch (error) {
     console.error(placeholders.edit.persistence, error);
@@ -36,9 +36,9 @@ export async function saveRecordResponse(request, template, size = 100) {
       typeof body.field !== "string" || !Object.hasOwn(body, "value")) {
     return Response.json({ error: placeholders.edit.invalidRequest }, { status: 400 });
   }
-  const config = settings.templates[template];
-  const features = getGridFeatures(config.features);
-  if (!features.allowEditing) {
+  const config = settings.datasets[template];
+  const permissions = getDemoPermissions(template);
+  if (!permissions.editing) {
     return Response.json({ error: placeholders.edit.disabled }, { status: 403 });
   }
   const bulk = Object.hasOwn(body, "ids");
@@ -46,8 +46,7 @@ export async function saveRecordResponse(request, template, size = 100) {
   if (!validIds(ids, config) || (bulk && Object.hasOwn(body, "id"))) {
     return Response.json({ error: placeholders.edit.invalidRequest }, { status: 400 });
   }
-  const selection = { ...settings.selection, ...config.selection };
-  if (bulk && (!features.allowSelection || !selection.enabled || !selection.bulkEdit)) {
+  if (bulk && !permissions.bulkEdit) {
     return Response.json({ error: placeholders.selection.disabled }, { status: 403 });
   }
   const column = config.columns.find((item) => item.field === body.field);
@@ -88,12 +87,11 @@ export async function deleteRecordsResponse(request, template, size = 100) {
     return Response.json({ error: placeholders.edit.invalidRequest }, { status: 400 });
   }
 
-  const config = settings.templates[template];
+  const config = settings.datasets[template];
   if (!validIds(body?.ids, config)) {
     return Response.json({ error: placeholders.edit.invalidRequest }, { status: 400 });
   }
-  const selection = { ...settings.selection, ...config.selection };
-  if (!getGridFeatures(config.features).allowSelection || !selection.enabled || !selection.delete) {
+  if (!getDemoPermissions(template).deletion) {
     return Response.json({ error: placeholders.selection.disabled }, { status: 403 });
   }
   try {
@@ -110,8 +108,8 @@ export async function deleteRecordsResponse(request, template, size = 100) {
 }
 
 export async function createRecordResponse(request, template, size = 100) {
-  const config = settings.templates[template];
-  if (!getGridFeatures(config.features).allowAddRow) {
+  const config = settings.datasets[template];
+  if (!getDemoPermissions(template).creation) {
     return Response.json({ error: placeholders.create.disabled }, { status: 403 });
   }
   let body;

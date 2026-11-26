@@ -85,6 +85,74 @@
   border-bottom: 1px solid var(--panel-border);
 }
 
+.panel.gridPanel {
+  --panel-background: var(--muted-surface);
+  --panel-border: var(--border);
+  --panel-text: var(--text);
+  animation: none;
+  color-scheme: inherit;
+  max-height: 75dvh;
+}
+
+.gridPanel > header {
+  padding: 16px;
+  background: var(--header-surface);
+}
+
+.gridPanel > header h2 {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.gridPanel .body {
+  padding: 16px;
+}
+
+.panel.gridPanel :is(input, select, textarea) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  accent-color: var(--accent);
+}
+
+.panel.gridPanel button {
+  background: var(--button-surface);
+  color: var(--button-text);
+  border-color: var(--button-border);
+}
+
+.panel.gridPanel button:not([aria-label]) {
+  background: var(--button-surface);
+  color: var(--button-text);
+}
+
+.panel.gridPanel button:not(:disabled):hover,
+.panel.gridPanel button:not([aria-label]):not(:disabled):hover {
+  background: var(--button-hover);
+  border-color: var(--accent);
+}
+
+.panel.gridPanel button[type="submit"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.panel.gridPanel button[type="submit"]:not(:disabled):hover {
+  background: var(--accent-hover);
+}
+
+.panel.gridPanel button:disabled {
+  background: var(--button-disabled-surface);
+  color: var(--button-disabled-text);
+  border-color: var(--border);
+  opacity: 1;
+}
+
+.panel.gridPanel :is(button, input, select, textarea):focus-visible {
+  outline-color: var(--accent);
+}
+
 @keyframes slideIn {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }

@@ -1,14 +1,132 @@
-.grid {
-  --surface: #fff;
-  --muted-surface: #fff;
-  --border: #ddd;
-  --muted: #000;
-  --accent: #000;
-  color: #000;
+.gridLayout {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  container-type: inline-size;
+  color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--grid-radius);
+  box-shadow: var(--grid-shadow);
   overflow: hidden;
+}
+
+.gridLayout > .grid {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.gridPanelSlot {
+  display: none;
+}
+
+.gridPanelSlot[data-open="true"] {
+  display: block;
+  flex: 0 0 280px;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+}
+
+@container (max-width: 640px) {
+  .gridLayout:has(> .gridPanelSlot[data-open="true"]) > .grid {
+    display: none;
+  }
+
+  .gridPanelSlot[data-open="true"] {
+    flex-basis: 100%;
+    border-left: 0;
+  }
+}
+
+.grid {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--grid-radius);
+  box-shadow: var(--grid-shadow);
+  overflow: hidden;
+}
+
+.cellTag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--cell-tag-background, var(--tag));
+  color: var(--cell-tag-color, var(--text));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gridLayout[data-design="minimalist"] .cellTag {
+  background: var(--tag);
+  color: var(--text);
+}
+
+.pageNumbers {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  gap: 4px;
+}
+
+.grid .pageNumbers .pageNumber,
+.pageGap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 max(36px, var(--page-slot-width));
+  width: max(36px, var(--page-slot-width));
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid .pageNumbers .pageNumber {
+  padding-inline: 8px;
+}
+
+.pageNumbers svg {
+  stroke-width: 2;
+}
+
+.pageSizeControl {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSizeControl select {
+  min-width: 72px;
+}
+
+.pageGap {
+  padding-inline: 4px;
+  color: var(--muted);
+}
+
+.grid .pageNumbers .button:not([aria-current="page"]) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+}
+
+.grid .pageNumbers .button:not([aria-current="page"]):disabled {
+  opacity: 0.45;
+}
+
+.grid .pageNumbers .pageNumber[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .filters,
@@ -40,6 +158,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  align-items: center;
+}
+
+.designSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .exportMenu {
@@ -73,7 +200,7 @@
 }
 
 .exportOptions button:not(:disabled):hover {
-  background: #f0f0f0;
+  background: var(--hover);
 }
 
 .toolsError {
@@ -104,7 +231,7 @@
   position: absolute;
   top: 50%;
   left: 12px;
-  color: #666;
+  color: var(--muted);
   pointer-events: none;
   transform: translateY(-50%);
 }
@@ -148,7 +275,7 @@
   padding: 6px 8px 6px 12px;
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: #f4f4f4;
+  background: var(--tag);
   font-size: 13px;
 }
 
@@ -173,7 +300,7 @@
 }
 
 .filterTag button:hover {
-  background: #ddd;
+  background: var(--hover);
 }
 
 .tagJoin {
@@ -199,7 +326,7 @@
 
 .filterDescription,
 .filterHint {
-  color: #626f86;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -222,9 +349,9 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e3e7ef;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fafbfc;
+  background: var(--muted-surface);
 }
 
 .condition label {
@@ -282,29 +409,48 @@
   outline-offset: 3px;
 }
 
+.button {
+  background: var(--button-surface);
+  border-color: var(--button-border);
+  color: var(--button-text);
+}
+
 .button:not(:disabled):hover {
-  border-color: #000;
+  background: var(--button-hover);
+  border-color: var(--accent);
 }
 
 .grid .primaryButton {
-  border-color: #0c66e4;
-  background: #0c66e4;
-  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .grid .primaryButton:not(:disabled):hover {
-  border-color: #0055cc;
-  background: #0055cc;
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.grid .button:disabled,
+.filterPopover .button:disabled {
+  background: var(--button-disabled-surface);
+  border-color: var(--button-border);
+  color: var(--button-disabled-text);
+  opacity: 1;
 }
 
 .pagination {
+  display: flex;
+  flex-wrap: nowrap;
   justify-content: space-between;
+  gap: 24px;
+  overflow-x: auto;
 }
 
-.pageIndicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.pagination > p {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .pageSpinner {
@@ -359,8 +505,9 @@
 }
 
 .stickyGrid > .tableScroll {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
+  height: 60dvh;
   max-height: 60dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -380,7 +527,7 @@
   z-index: 2;
   border-top: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: 0 -4px 12px #091e4208;
+  box-shadow: 0 -4px 12px #00000008;
 }
 
 .lazyControls {
@@ -395,6 +542,8 @@
 }
 
 .modeMessage {
+  background: var(--surface);
+  color: var(--text);
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -409,7 +558,7 @@
 
 .table th {
   position: relative;
-  background: var(--muted-surface);
+  background: var(--header-surface);
   white-space: nowrap;
 }
 
@@ -444,7 +593,7 @@
 
 .resizeHandle:hover::after,
 .resizeHandle:focus-visible::after {
-  border-color: #000;
+  border-color: var(--accent);
 }
 
 .grid .resizeHandle:focus-visible {
@@ -457,11 +606,11 @@
 }
 
 .grid[data-striped="true"] .table tbody tr:nth-child(even) {
-  background: #f7f8fa;
+  background: var(--stripe);
 }
 
 .grid[data-hover="true"] .table tbody tr:hover {
-  background: #e9f2ff;
+  background: var(--hover);
 }
 
 .grid[data-compact="true"] .table th,
@@ -521,18 +670,15 @@
 
 .table th .filterButton:hover,
 .table th .filterButton[data-active="true"] {
-  background: #e8e8e8;
+  background: var(--hover);
 }
 
 .table th .filterButton[data-active="true"] {
-  background: #e9f2ff;
-  color: #0c66e4;
+  background: var(--hover);
+  color: var(--accent);
 }
 
 .filterPopover {
-  --surface: #fff;
-  --border: #ddd;
-  --accent: #0c66e4;
   position: fixed;
   z-index: 100;
   display: grid;
@@ -542,10 +688,10 @@
   max-height: calc(100dvh - 16px);
   overflow: auto;
   padding: 16px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fff;
-  color: #000;
+  background: var(--surface);
+  color: var(--text);
   font-size: 14px;
   box-shadow: 0 4px 16px #0002;
 }
@@ -582,7 +728,7 @@
 }
 
 .popoverClose:hover {
-  background: #f1f2f4;
+  background: var(--hover);
 }
 
 .advancedPopover .filterDescription {
@@ -614,8 +760,10 @@
 
 .pageControls {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  margin-left: auto;
   gap: 12px;
 }
 

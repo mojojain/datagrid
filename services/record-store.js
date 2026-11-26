@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import settings from "@/config/grid.json";
+import settings from "@/config/app";
 import seedData, { createMockRecord } from "./mock-data";
 
 const scopeFor = (template, size) => size === seedData[template].length ? template : `${template}:${size}`;
@@ -62,7 +62,7 @@ export function createRecordStore(path) {
   }
 
   function getSource(template, size = seedData[template].length) {
-    const config = settings.templates[template];
+    const config = settings.datasets[template];
     const scope = scopeFor(template, size);
     const created = readCreated.all(scope).map((row) => JSON.parse(row.data));
     const createdIndices = new Map(created.map((row, index) => [row[config.rowId], size + index]));
@@ -115,7 +115,7 @@ export function createRecordStore(path) {
     readMany,
     getSource,
     create(template, values, size = seedData[template].length) {
-      const config = settings.templates[template];
+      const config = settings.datasets[template];
       const prefix = config.creation.idPrefix;
       const scope = scopeFor(template, size);
       let record;

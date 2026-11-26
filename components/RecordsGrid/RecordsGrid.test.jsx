@@ -1,14 +1,17 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { renderWithApp as render } from "@/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
 import RecordsGrid from "./RecordsGrid";
-import gridConfig from "@/config/grid.json";
+import gridConfig, { datasetConfigs } from "@/config/app";
 import { GET as getSales } from "@/app/api/sales/route";
 import { GET as getBlogs } from "@/app/api/blogs/route";
+import { GET as getDefault } from "@/app/api/default/route";
 
 const config = {
   labelKey: "employees",
   title: "Team",
   rowId: "id",
+  filtering: { placement: "toolbar" },
   api: {
     url: "/api/team",
     dataKey: "employees",
@@ -38,6 +41,20 @@ const rows = [
 
 afterEach(() => vi.unstubAllGlobals());
 
+test("shows recoverable configuration warnings on API-backed demos without interrupting the read", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    ok: true, json: async () => ({ employees: rows }),
+  }));
+  render(<RecordsGrid config={{
+    ...config,
+    features: { allowEditing: "yes" },
+    columns: [{ ...config.columns[0], nullable: "yes" }],
+  }} />);
+
+  expect(await screen.findByRole("table", { name: "Team" })).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent(/features\.allowEditing.*columns\[0\]\.nullable/);
+});
+
 async function openGrid() {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
     ok: true, json: async () => ({ employees: rows }),
@@ -54,7 +71,7 @@ test("uses configured columns, locale, currency, timezone, and API endpoint", as
   expect(screen.getByLabelText("Filter Person")).toBeInTheDocument();
   expect(within(table).getByText(/^1\.234,50\s\u20ac$/)).toBeInTheDocument();
   expect(within(table).getByText("14.01.24")).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledWith("/api/team?scenario=success", {
+  expect(fetch).toHaveBeenCalledWith("/api/team", {
     signal: expect.any(AbortSignal),
   });
 
@@ -79,6 +96,7 @@ const salesConfig = {
   labelKey: "sales",
   title: "Sales report",
   rowId: "orderId",
+  filtering: { placement: "toolbar" },
   api: { url: "/api/sales", dataKey: "sales", defaultScenario: "success", scenarios: [] },
   formatting: {
     locale: "en-GB", currency: "GBP", maximumFractionDigits: 2,
@@ -171,7 +189,10 @@ test.each([
   template, handler, title, filterLabel, search,
 ) => {
   vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(handler())));
-  render(<RecordsGrid config={gridConfig.templates[template]} />);
+  render(<RecordsGrid config={{
+    ...gridConfig.datasets[template],
+    filtering: { placement: "toolbar" },
+  }} />);
   const table = await screen.findByRole("table", { name: title });
 
   expect(screen.getByText(/of 100 records$/)).toBeInTheDocument();
@@ -179,7 +200,7 @@ test.each([
   expect(within(table).getByText(search)).toBeInTheDocument();
   expect(screen.getByText("1-1 of 1 records")).toBeInTheDocument();
   expect(screen.queryByLabelText("Filter Department")).not.toBeInTheDocument();
-  expect(screen.queryByLabelText("Demo API response")).not.toBeInTheDocument();
+  expect(screen.getAllByLabelText("Demo API response")).toHaveLength(1);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
@@ -198,4 +219,14 @@ test("uses a template's configured edit-action display instead of the global def
   fireEvent.click(within(table).getAllByRole("button", { name: "Edit Person" })[0]);
   expect(screen.getByRole("button", { name: "Save" })).toHaveTextContent("Save");
   expect(screen.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
+});
+
+test("previews grid designs through the app configuration without refetching records", async () => {
+  vi.stubGlobal("fetch", vi.fn(() => getDefault()));
+  render(<RecordsGrid config={datasetConfigs.default} />);
+  const table = await screen.findByRole("table", { name: "Default grid" });
+  fireEvent.change(screen.getByRole("combobox", { name: "Design" }), { target: { value: "minimalist" } });
+  expect(table.closest("[data-design]")).toHaveAttribute("data-design", "minimalist");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(sessionStorage.getItem("datagrid:session-config:v1")).appearance.design).toBe("minimalist");
 });

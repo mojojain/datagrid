@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
-import settings from "@/config/grid.json";
+import settings from "@/config/grid";
 import placeholders from "@/config/placeholders";
 
 const changeEvent = "datagrid-column-settings";
@@ -16,8 +16,7 @@ function subscribe(callback) {
   };
 }
 
-export function useColumnSettings(columns, key) {
-  const limits = settings.columnSettings;
+export function useColumnSettings(columns, key, limits = settings.columnSettings) {
   const storageKey = key ? `${limits.storagePrefix}${key}` : null;
   const [writeError, setWriteError] = useState(null);
   const read = useCallback(() => {

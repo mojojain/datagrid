@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
-import defaults from "@/config/grid.json";
+import { gridConfig as defaults } from "@/config/grid";
 import placeholders from "@/config/placeholders";
 import { validateSessionConfig } from "@/lib/session-config";
 

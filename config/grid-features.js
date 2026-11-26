@@ -1,5 +1,5 @@
-import settings from "./grid.json";
-import placeholders from "./placeholders";
+import settings from "./grid";
+import { resolveGridOptions } from "@/lib/grid-config";
 
 /**
  * @typedef {object} GridFeatures
@@ -10,6 +10,7 @@ import placeholders from "./placeholders";
  * @property {boolean} allowExport
  * @property {boolean} allowAddRow
  * @property {boolean} allowAdvancedFilters
+ * @property {boolean} syncUrl
  */
 
 /**
@@ -17,14 +18,5 @@ import placeholders from "./placeholders";
  * @returns {GridFeatures}
  */
 export function getGridFeatures(overrides = {}) {
-  if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
-    throw new Error(placeholders.errors.invalidFeatures);
-  }
-  const features = { ...settings.features, ...overrides };
-  for (const [name, value] of Object.entries(features)) {
-    if (!Object.hasOwn(settings.features, name) || typeof value !== "boolean") {
-      throw new Error(placeholders.errors.invalidFeature(name));
-    }
-  }
-  return features;
+  return resolveGridOptions("features", overrides, settings.features);
 }

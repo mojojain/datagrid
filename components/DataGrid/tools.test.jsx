@@ -15,19 +15,27 @@ const columns = [
 ];
 const props = {
   rows, columns, getRowId: (row) => row.id, initialPageSize: 1, pageSizeOptions: [1, 3],
-  selectionOptions: { enabled: true }, columnSettingsKey: "test-tools",
+  filteringOptions: { placement: "toolbar" }, columnSettingsKey: "test-tools",
 };
 
-test("keeps independent pixel widths and grows the table only by the resized column's change", () => {
+function mockHeaderWidth(name) {
+  const handle = screen.getByRole("separator", { name: `Resize ${name}` });
+  vi.spyOn(handle.closest("th"), "getBoundingClientRect").mockImplementation(() => ({
+    width: Number(handle.getAttribute("aria-valuenow")),
+  }));
+}
+
+test("keeps independent minimum widths while allowing the table to fill its container", () => {
   render(<DataGrid {...props} />);
+  mockHeaderWidth("Name");
   expect(screen.getByRole("table")).toHaveStyle({
-    width: `${settings.columnSettings.defaultWidth * columns.length + 44}px`,
+    width: "100%", minWidth: `${settings.columnSettings.defaultWidth * columns.length + 44}px`,
   });
   for (let step = 0; step < 8; step += 1) {
     fireEvent.keyDown(screen.getByRole("separator", { name: "Resize Name" }), { key: "ArrowRight" });
   }
   expect(screen.getByRole("table")).toHaveStyle({
-    width: `${settings.columnSettings.defaultWidth * columns.length + 44 + 8 * settings.columnSettings.widthStep}px`,
+    minWidth: `${settings.columnSettings.defaultWidth * columns.length + 44 + 8 * settings.columnSettings.widthStep}px`,
   });
   expect(screen.getByRole("separator", { name: "Resize Status" }))
     .toHaveAttribute("aria-valuenow", String(settings.columnSettings.defaultWidth));
@@ -56,11 +64,13 @@ test("moves a column down to the dropped row and back up", () => {
 
 test("resizes directly from a header using keyboard controls and remembers the width", () => {
   const { unmount } = render(<DataGrid {...props} />);
+  mockHeaderWidth("Name");
   fireEvent.keyDown(screen.getByRole("separator", { name: "Resize Name" }), { key: "ArrowRight" });
   expect(screen.getByRole("separator", { name: "Resize Name" })).toHaveAttribute("aria-valuenow", "260");
   expect(screen.getByRole("button", { name: "Sort by Name" }).closest("th")).not.toHaveAttribute("aria-sort");
   unmount();
   render(<DataGrid {...props} />);
+  mockHeaderWidth("Name");
   const handle = screen.getByRole("separator", { name: "Resize Name" });
   expect(handle).toHaveAttribute("aria-valuenow", "260");
   fireEvent.keyDown(handle, { key: "Home" });
@@ -196,11 +206,12 @@ test("reports a failed CSV download and clears the error after a successful retr
 
 test("remembers hidden columns, drag order, and widths after remounting", () => {
   const { unmount } = render(<DataGrid {...props} />);
+  mockHeaderWidth("Name");
   for (let step = 0; step < 8; step += 1) {
     fireEvent.keyDown(screen.getByRole("separator", { name: "Resize Name" }), { key: "ArrowRight" });
   }
   fireEvent.click(screen.getByRole("button", { name: "Column Settings" }));
-  const drawer = screen.getByRole("dialog", { name: "Column Settings" });
+  const drawer = screen.getByRole("region", { name: "Column Settings" });
   const transfer = new Map();
   const dataTransfer = { setData: (key, value) => transfer.set(key, value), getData: (key) => transfer.get(key) };
   fireEvent.dragStart(within(drawer).getByRole("button", { name: "Drag Status" }), { dataTransfer });
@@ -211,7 +222,7 @@ test("remembers hidden columns, drag order, and widths after remounting", () => 
   unmount();
   render(<DataGrid {...props} />);
   expect(screen.queryByRole("button", { name: "Sort by Status" })).not.toBeInTheDocument();
-  expect(screen.getByRole("separator", { name: "Resize Name" })).toHaveAttribute("aria-valuenow", "260");
+  expect(screen.getByRole("separator", { name: "Resize Name" })).toHaveAttribute("aria-valuenow", "330");
   fireEvent.click(screen.getByRole("button", { name: "Column Settings" }));
   expect(screen.queryByRole("slider")).not.toBeInTheDocument();
   expect(screen.getAllByRole("button", { name: /^Drag / })[0]).toHaveAccessibleName("Drag Status");
@@ -249,7 +260,7 @@ test("reports blocked browser storage instead of silently claiming preferences w
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Blocked"); });
   render(<DataGrid {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "Column Settings" }));
-  const drawer = screen.getByRole("dialog");
+  const drawer = screen.getByRole("region", { name: "Column Settings" });
   fireEvent.click(within(drawer).getByRole("checkbox", { name: "Show Status" }));
   expect(within(drawer).getByRole("alert")).toHaveTextContent("Unable to access saved column settings");
   expect(within(drawer).getByRole("checkbox", { name: "Show Status" })).toBeChecked();

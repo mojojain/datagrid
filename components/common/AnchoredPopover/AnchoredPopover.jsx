@@ -1,11 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
+import { GridDesignContext } from "@/components/common/GridDesign/GridDesign";
+import designStyles from "@/components/common/GridDesign/GridDesign.module.css";
 import { createPortal } from "react-dom";
 import styles from "@/components/common/Grid.module.css";
 
 export default function AnchoredPopover({ id, label, triggerRef, onClose, align = "start", className = "", children }) {
   const ref = useRef(null);
+  const design = useContext(GridDesignContext);
 
   useLayoutEffect(() => {
     const popup = ref.current;
@@ -43,7 +46,8 @@ export default function AnchoredPopover({ id, label, triggerRef, onClose, align 
   }, [triggerRef, onClose, align]);
 
   return createPortal(
-    <div ref={ref} id={id} role="dialog" aria-label={label} className={`${styles.filterPopover} ${className}`}
+    <div ref={ref} id={id} role="dialog" aria-label={label} data-design={design}
+      className={`${designStyles.design} ${styles.filterPopover} ${className}`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();

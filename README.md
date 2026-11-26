@@ -1,7 +1,78 @@
 # Dynamic Data Grid
 
-A reusable React data grid with employee, sales, and blog templates.
+A reusable React data grid with a complete Default showcase and employee, sales,
+and blog demos.
 Built with Next.js, JavaScript, and CSS Modules.
+
+## Start here: data and config
+
+The flow is explicit:
+
+1. A page chooses its dataset: `<RecordsGrid config={datasetConfigs.sales} />`.
+2. `RecordsGrid` fetches the records and applies the live session preview
+   unless the page supplies an independent grid config, as Sales does.
+3. It renders `<DataGrid rows={rows} config={config} />`, plus mutation callbacks.
+4. `DataGrid` reads `config.columns` and `config.rowId`, and handles the table UI.
+
+| What you want to change | Where it lives |
+| --- | --- |
+| Default columns, headers, and row ID | `columns` and `rowId` in [config/grid.json](./config/grid.json) |
+| Sales columns, API binding, and grid settings | The `config` object in [app/sales/page.js](./app/sales/page.js) |
+| Products example with separate API endpoints | The `config` object in [app/products/page.js](./app/products/page.js) |
+| Sales API validation, page-size limits, and server-generated IDs | `datasets.sales` in [config/app.json](./config/app.json) |
+| Employee or blog columns | `datasets.employees.columns` / `datasets.blogs.columns` in the same file |
+| Column headings and other UI text | [config/placeholders.js](./config/placeholders.js) |
+| Shared grid defaults, themes, and feature switches | [config/grid.json](./config/grid.json) |
+| API loading, errors, retries, and mutation wiring | [RecordsGrid](./components/RecordsGrid/RecordsGrid.jsx) |
+| Table rendering and interaction | [DataGrid](./components/DataGrid/DataGrid.jsx) |
+| Demo seed records | [services/mock-data.js](./services/mock-data.js) |
+| App header, navigation, and demo selector | [AppShell](./components/AppShell/AppShell.jsx) |
+
+Open **Documentation** (`/configuration`) for settings, **APIs** (`/apis`)
+for the reusable Products API contract, and **Architecture** (`/architecture`)
+for an annotated folder tree, including the key configuration files.
+
+Dataset pages are normal components that explicitly pass their config. They do
+not forward to a shared template page or rely on the current URL to choose grid
+columns. The home page renders the configured default dataset without redirecting.
+The shell uses the URL only for navigation highlighting and the demo selector.
+`config/app.js` validates the saved app file; its named `datasetConfigs` export
+contains dataset definitions with default columns/row ID filled in when omitted,
+while its default export resolves all grid settings for the demo API handlers.
+
+### Default showcase
+
+Open **Default** in the sidebar (`/default`). The home page also opens this
+dataset by default. Its columns are defined once in
+[config/grid.json](./config/grid.json), not duplicated in the app config.
+
+The 100 sample records demonstrate:
+
+- Text, email, numeric, date, URL, textarea, and select editors.
+- Plain numbers, formatted currency/dates, nullable values, colored tags,
+  theme-based tags, and a read-only, unsortable reference column.
+- Search, basic/advanced filters, multi-sort, pagination, resize/reorder,
+  selection, inline/bulk editing, creation, deletion, and CSV export.
+
+All feature flags are enabled for Default. Alternate designs, compact spacing,
+and pagination/lazy/none modes remain selectable rather than being forced into
+one incompatible combination. Default's mock API permits editing and bulk editing;
+the existing Employees, Sales, and Blogs demos retain their read-only cells and
+previous API permissions. Mutations use the same persistent SQLite store, with
+separate dataset/scenario scopes.
+
+The reusable integration is still:
+
+```jsx
+import config from "@/config/grid";
+import DataGrid from "@/components/DataGrid/DataGrid";
+
+<DataGrid rows={rows} config={config} />
+```
+
+Editing and other write actions also require their save/add/delete callbacks;
+the config never creates API permissions by itself. Use `RecordsGrid` in this
+demo app to supply those callbacks and API states.
 
 ## Run
 
@@ -14,47 +85,54 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Switch templates
+## Switch demo datasets
 
-Choose Employees, Sales, or Blogs in the sidebar. Switching loads the new
+Choose Default, Employees, Sales, or Blogs in the sidebar. Switching loads the new
 dataset and restores its saved filters, sorting, pagination, and columns.
 Row selection starts empty when switching templates or reloading.
-Each template has its own page: `/employees`, `/sales`, and `/blogs`. The root
-URL redirects to the configured `activeTemplate`. Sidebar links support direct
+Each dataset has its own page: `/default`, `/employees`, `/sales`, `/products`, and `/blogs`. The root
+URL renders the app's configured `activeDataset` directly. Sidebar links support direct
 loads, refresh, new tabs, and browser Back/Forward without storing grid state in
 the URL. Each template opens its grid directly, with no child pages.
-**Config**, after Blogs in the sidebar, opens the single `/configuration`
+**Documentation**, under a **Config** eyebrow after Blogs in the sidebar, opens the single `/configuration`
 page for inspecting and copying the complete configuration document.
+The page heading remains **Configuration**. The cell-tag guide
+appears once after the settings references, outside their tables.
+A sticky **On this page** table of contents sits on the right, linking to the
+overview, every settings section, and cell tags. It moves above the content
+when the available documentation width is 900px or less.
 The shared root workspace preserves each template's demo selection during navigation.
 Configuration uses an interactive, color-coded JSON tree. Objects and arrays start
 collapsed with property/item counts; click a variable or use Enter/Space on its
 disclosure to expand it. The root starts expanded, and primitive values remain
 visible. Native disclosure controls reuse the shared chevron icon without a
 third-party viewer dependency.
-Below the JSON tree, a pagination reference lists the available modes,
-lazy-loading triggers, page-size settings, and the million-row demo limitation.
+Below the JSON tree, schema-driven references explain every grid setting,
+including supported values, saved defaults, and practical behavior.
 The compact header and minimalist sidebar use dark navy backgrounds, simple template icons, and subtle
 active states, with keyboard focus and reduced-motion support.
-Set the initially selected template in [config/grid.json](./config/grid.json):
+Set the initially selected dataset in [config/app.json](./config/app.json):
 
 ```json
-"activeTemplate": "sales"
+"activeDataset": "default"
 ```
 
 ### Live session configuration
 
 The header's **Configs** button opens a live editor with controls for global
 feature flags, table appearance, selection, and navigation, plus a full JSON editor.
-Configs, Column Settings, and Add employee/sale/blog slide in from the right of the content workspace as
-400px push panels. The table resizes into the remaining width, with horizontal
-scrolling when its columns cannot fit. Only one panel is open at a time; opening
-another replaces it, except while an Add form is saving. These panels are nonmodal, so the grid remains usable for
-live previews. Close them with the close button or Escape while focus is inside.
-On screens up to 800px wide, the panel uses the entire content area and the page
-is temporarily hidden without discarding its state. The header and navigation
-stay visible.
-Valid edits apply immediately to the grids and Configuration page. Template
-overrides take precedence over global controls. Invalid JSON or unsupported
+Configs remains an app-owned, 400px sliding workspace panel.
+Column Settings and Add employee/sale/blog belong to each grid: they open a
+280px panel beside its table, taking space rather than overlaying rows, and
+follow the grid theme. Each grid has its own panel host; opening another grid
+panel replaces the current one unless its Add form is saving. These panels
+are nonmodal. Close with the close button or Escape while focus is inside.
+When the grid is at most 640px wide, its panel takes the full grid width and
+temporarily hides the table without discarding its state. The app Configs
+panel uses the full workspace on screens up to 800px. Header and navigation
+stay visible in both cases.
+Valid edits apply immediately to the grids and Configuration page. App dataset
+bindings override generic formatting and page-size defaults. Invalid JSON or unsupported
 values show an error without replacing the last valid preview; **Restore valid
 JSON** discards that invalid draft.
 
@@ -65,21 +143,25 @@ shown explicitly. **Reset session** restores the saved defaults. **Copy
 configuration**, in both the editor and Configuration page, copies the full,
 valid document ready to paste into `config/grid.json`.
 
-Supported JSON edits include global and template feature/table/navigation/
-editing/selection options, filter placement, template titles and formatting, and
-column headers, `sortable`, and `width`. Widths still respect saved column
-preferences; use Column Settings' reset to discard those preferences.
-Page-size choices must be a subset of the API's configured sizes, and the default
-must be one of those choices. Server-owned settings (API endpoints, record schemas,
-filter operators, persistence, demo definitions, and the startup template) are
-read-only in the preview. Backend permissions remain enforced; enabling an
-editing control here does not grant an API permission disabled in the saved file.
-Use the saved configuration file for those changes.
+Supported JSON edits include design, feature/table/navigation/editing/selection
+options, filter placement, and formatting defaults. Page-size choices must be a
+subset of the saved choices, and the default must be included.
+Default columns, row ID, filter operators, default match, persistence, and column
+sizing limits are read-only in the preview. Change saved default definitions in
+[config/grid.json](./config/grid.json). API endpoints, app startup selection,
+and dataset-specific column/settings overrides are in
+[config/app.json](./config/app.json). Backend permissions remain enforced; enabling an
+editing control here does not grant an API permission. Demo definitions and API
+permissions live in [config/demo-api.json](./config/demo-api.json), outside the
+preview document. Use the saved files for changes to read-only settings.
+Session documents saved in the previous format are rejected with an explicit
+restore error; use **Reset session** and reapply any preview changes.
 
-Available templates:
+Available demo datasets:
 
 | Template | Data | Row ID | Currency | Timezone |
 | --- | --- | --- | --- | --- |
+| `default` | 100 showcase records | `id` | USD | UTC |
 | `employees` | 100 employees | `id` | USD | UTC |
 | `sales` | 100 sales records | `orderId` | GBP | Europe/London |
 | `blogs` | 100 blog posts | `slug` | JPY | Asia/Tokyo |
@@ -97,11 +179,12 @@ works for every template:
 | Option | Processing |
 | --- | --- |
 | Normal data | Complete local dataset; client-side filtering, sorting, and pagination |
-| Empty dataset / API failure | Explicit empty or HTTP 503 response |
+| Empty dataset / API failure | Explicit empty or HTTP 503 response. Retry in the simulated failure switches to Normal data; real failures retry the same request. |
 | 10,000 records | All 10,000 records loaded once; client-side processing |
 | 1 million records | Only the requested page is downloaded; API-side processing |
 
-Options are defined under `demoApi` in [config/grid.json](./config/grid.json).
+Options are defined in [config/demo-api.json](./config/demo-api.json), separate
+from the reusable grid configuration.
 Only the million-row option has `serverSide: true`. Changing scenarios clears
 selection. Large scenarios have separate saved query state and SQLite edits,
 deletions, creations, and ID sequences; column preferences remain shared within
@@ -121,6 +204,76 @@ column order rather than exporting only the current page.
 
 ## Configuration and text
 
+### Reusable settings versus demo integration
+
+[config/grid.json](./config/grid.json) is a complete default config:
+`rowId`, `columns`, appearance, features, table, pagination, editing, selection,
+filtering, persistence, column sizing, and formatting. Consumers do not need a template
+collection or the demo app.
+
+[config/app.json](./config/app.json) owns the demo's `activeDataset`, dataset
+collection, API bindings, ID types/creation rules, and optional dataset-specific
+row IDs, columns, and settings. Default omits columns and row ID to inherit
+them from the grid config. Other datasets retain their own definitions.
+[config/app.schema.json](./config/app.schema.json) validates that app-only
+document and reuses the grid schema's option and column definitions.
+
+The [Sales page](./app/sales/page.js) declares its complete grid config in the
+page file and passes it directly to `RecordsGrid`. It does not inherit shared
+grid defaults or live Configs previews. Its design dropdown still works and
+saves its own tab preference. The mock Sales API keeps its own contract in
+`datasets.sales` and does not import the page. If you change field names, row
+IDs, or server page sizes, keep the page compatible with that API contract.
+
+### Schema, validation, and overrides
+
+[config/grid.json](./config/grid.json) references
+[config/grid.schema.json](./config/grid.schema.json) through `$schema`. VS Code
+uses the local schema for completion, descriptions, allowed values, and structural
+errors. No editor extension or remote schema is required.
+
+The same schema is used at runtime through Ajv. Invalid optional grid settings
+show a warning above the grid with the affected path and fallback. Valid sibling
+settings still apply. In particular, invalid values never enable editing, adding,
+exporting, deleting, or URL sharing by accident. Invalid optional column settings
+such as width, editor, or tag fall back to their normal omitted behavior.
+If a caller supplies no usable row ID or column identity, the grid shows an
+inline error rather than guessing how to identify records.
+Live Configs edits are stricter: invalid edits are not saved and the last valid
+preview remains active.
+Additional semantic checks reject duplicate column IDs or record fields, unknown
+active datasets, defaults outside `pageSizes`, invalid Intl formatting,
+out-of-range widths, missing select choices, and incompatible column formats.
+Cross-field checks run at runtime; JSON Schema alone cannot express all of them.
+Errors identify the relevant configuration path.
+
+[lib/grid-config.js](./lib/grid-config.js) owns reusable validation and resolution.
+[config/grid.js](./config/grid.js) exports the validated complete default config,
+both as `gridConfig` and its default export. [config/app.js](./config/app.js)
+validates the demo datasets and exports `datasetConfigs` and `activeDatasetName`.
+For datasets that inherit shared defaults, the app's UI and server APIs start
+from the same dataset definition:
+
+1. Start with the global option sections.
+2. Override individual settings from the app dataset.
+3. Replace arrays as a whole; do not concatenate choices or page sizes.
+
+An omitted dataset `columns` array or `rowId` inherits the default from the grid
+config. This keeps the Default example and the reusable default config in sync.
+
+Mergeable sections are `appearance`, `features`, `table`, `pagination`, `editing`,
+`selection`, `filtering`, and `formatting`. The app JSON allows dataset-specific
+filter placement. A complete grid config, such as Sales, can also specify its
+own filter operators and default AND/OR match.
+
+The format changes are intentional: remove `selection.enabled` and use
+`features.allowSelection`; replace `values`/`editor.options` in configuration
+columns with one `options` array; move `demoApi` into the separate demo file.
+Move `activeTemplate`/`templates` out of grid settings into the demo app's
+`activeDataset`/`datasets` fields.
+Legacy `values` and `editor.options` remain supported for programmatic columns
+passed directly to the reusable grid, but not in the validated JSON document.
+
 ### Record navigation
 
 The top-level `pagination` defaults in [config/grid.json](./config/grid.json)
@@ -136,7 +289,7 @@ control how rows are displayed:
 
 | `mode` | Behavior |
 | --- | --- |
-| `"pagination"` | Previous/Next, page size, and a Go to page input; the default |
+| `"pagination"` | Previous, numbered pages, ellipses, last page, Next, and page-size selection; the default |
 | `"none"` | All filtered client-side rows, with no pagination footer |
 | `"lazy"` | Progressively append batches without numbered-page controls |
 
@@ -150,9 +303,12 @@ Each template's existing `pagination` object can override these defaults.
 Direct `DataGrid` consumers can use the `paginationOptions` prop. Invalid modes
 or triggers produce an explicit configuration error.
 
-Previous and Next show chevron icons by default. Set `showNavigationIcons` to
-`false` globally, per template, or in `paginationOptions` for text-only buttons.
+Previous and Next are icon-only chevron buttons with accessible labels.
+Set `showNavigationIcons` to `false` globally, per dataset, or in
+`paginationOptions` to hide these buttons and navigate with page numbers only.
 The option must be a boolean and applies only to pagination mode.
+Only the current page has a filled background; other page numbers and chevrons
+have transparent backgrounds in every theme, including Minimalist.
 
 While a server-side page request is pending, the previous page's rows and
 pagination metadata stay visible. Rows are dimmed and interaction is disabled;
@@ -162,8 +318,22 @@ old one only after a successful response. A failed page request retains the
 previous page and shows an explicit error with Retry. Changing search, filters,
 sorting, page size, or dataset does not reuse unrelated results.
 
-Go to page accepts whole numbers from 1 through the last page, using Enter or
-the **Go** button. Invalid values show a field error.
+Numbered pagination always includes the first and last pages and a small range
+near the current page, with ellipses for skipped ranges. Grids with more than
+seven pages always reserve seven equal-width number/ellipsis slots; smaller
+grids show all pages. Slot widths accommodate the last page's digit count.
+The record count stays left and the pagination controls stay right on one line.
+The footer scrolls horizontally on narrow grids instead of wrapping controls.
+Fixed-width page slots keep the controls stable as the current page changes.
+Sticky grids keep a fixed 60dvh row viewport, preventing shorter last pages from
+moving the pagination footer vertically.
+Chevrons use a slightly heavier stroke. It does not construct
+one button per page, even for the million-row dataset. The current page uses
+`aria-current="page"`; all page buttons have accessible labels. Previous/Next
+and page buttons are disabled while a server request is pending.
+Go to page and its Go button are available alongside the numbered controls.
+Enter or click Go to navigate to a whole-number page from 1 through the last page;
+invalid values show a field error. These controls are disabled during page requests.
 
 Lazy mode resets to the first batch after reloading or changing search, filters,
 sorting, or the server dataset revision. Other query preferences still persist.
@@ -176,6 +346,47 @@ Use `"pagination"` or `"lazy"` for that dataset. Client-side `"none"` really
 renders every filtered row, which can be expensive for a large dataset.
 
 ### Table appearance and sticky layout
+
+The **Design** dropdown in the grid's own header offers seven designs:
+
+| Design | Treatment |
+| --- | --- |
+| Classic | Crisp neutral surfaces and blue actions |
+| Ocean | Soft blue headers, cool accents, rounded surface |
+| Forest | Warm cream surfaces and green accents |
+| Plum | Blush surfaces, purple accents, softer corners |
+| Graphite | Dark slate surfaces with light text and controls |
+| Amber | Warm ivory surfaces, honey headers, and bronze actions |
+| Minimalist | Classic's button hierarchy in grayscale; primary actions use black |
+
+Minimalist follows Classic's shared button hierarchy rather than highlighting
+every button: secondary controls (including Export, Column Settings, Advanced
+filters, and Go) use light-gray backgrounds, dark text, and subtle borders.
+Primary actions such as Add and form submission use black backgrounds.
+The current page remains black; other pagination buttons stay transparent.
+
+Each design coordinates primary actions, tinted secondary buttons (including
+Export, Column Settings, and pagination), hover, focus, and disabled states.
+Grid-owned Column Settings and Add panels follow the theme too.
+Only the app header and Configs panel retain independent styling.
+
+```json
+"appearance": {
+  "design": "classic",
+  "showDesignSwitcher": true
+}
+```
+
+Changing designs preserves records, query state, selection, and column settings.
+The demo stores the choice in the existing tab-session configuration, so copied
+JSON includes the chosen design. Standalone grids use a separate session key
+derived from `stateKey`, `columnSettingsKey`, or `"default"`; provide distinct
+keys for independent grids. Pass `appearanceOptions` to set the initial design
+or hide the selector. To control it yourself, provide `onDesignChange` and feed
+the chosen design back through `appearanceOptions.design`.
+Grid filter popovers and grid-owned panels follow the chosen design; the app
+shell and Configs panel keep their independent styling. Closing the tab ends
+the preview. Minimalist also renders configured colored cell tags in grayscale.
 
 Top-level `table` settings are boolean options that can be combined. Templates
 can override individual settings through their own `table` object; direct
@@ -196,17 +407,18 @@ can override individual settings through their own `table` object; direct
   and the checkbox placeholder never gets a vertical divider.
 - `compact`: reduced cell padding without changing column minimum widths.
 - `hover`: row highlighting on pointer hover.
-- `sticky`: a scrolling row area capped at 60% of viewport height, sticky column
+- `sticky`: a scrolling row area fixed at 60% of viewport height, sticky column
   headers, and a full-width footer pinned below the rows inside the grid.
   The footer stays outside horizontal row scrolling. It is not fixed to the
   browser viewport. With `mode: "none"` there is still no footer.
 
-Defaults preserve the existing table: only `bordered` is enabled. All settings
+The saved demo enables striped, bordered, hover, and sticky; compact is disabled. All settings
 are documented beneath the Configuration JSON; unknown names and nonboolean values
 produce explicit configuration errors.
 
-[config/grid.json](./config/grid.json) holds `activeTemplate` and the `templates`
-object. Each template defines:
+[config/app.json](./config/app.json) holds `activeDataset` and the app-only
+`datasets` object. Datasets can define the following settings (Sales keeps
+grid settings in its own complete config):
 
 | Setting | Meaning |
 | --- | --- |
@@ -234,35 +446,95 @@ Set these top-level defaults in [config/grid.json](./config/grid.json):
   "allowSelection": true,
   "allowExport": true,
   "allowAddRow": true,
-  "allowAdvancedFilters": true
+  "allowAdvancedFilters": true,
+  "syncUrl": false
 }
 ```
 
 Set a flag to `false` to disable its feature. A template's `features` object can
 override any subset, for example `"features": { "allowExport": false }` under
-`templates.blogs`. Direct `DataGrid` consumers can pass the same `features` prop.
-Unknown flags and nonboolean values produce an explicit configuration error.
+`datasets.blogs` in the app document. Direct `DataGrid` consumers can pass the same `features` prop.
+At render time, unknown flags are ignored with a warning and nonboolean values
+are replaced with a stated default. The Configs editor rejects both.
 
-- `allowEditing`: enables inline and bulk editing of columns with an `editor`.
+- `allowEditing`: shows inline and bulk editing controls for columns with an `editor`.
   Set it to `false` to display read-only cells without removing their editor
   configuration. Selection, deletion, and row creation use their own switches.
 - `allowResize`: shows or hides header resize handles.
 - `allowColumnReorder`: enables drag grips, dropping, and keyboard reordering in
   Column Settings. Show/hide controls remain available.
-- `allowSelection`: enables the selection column and bulk actions, subject to
-  the existing `selection` settings.
+- `allowSelection`: the single switch for the selection column. `selection`
+  configures its bulk-edit and delete actions; there is no second `enabled` switch.
 - `allowExport`: shows or hides the CSV menu.
 - `allowAddRow`: shows or hides Add and its creation drawer.
 - `allowAdvancedFilters`: shows or hides the advanced builder and its tags.
   The toggle's chevron points up when open and down when closed.
   Saved advanced conditions do not filter rows while this feature is disabled;
   search and basic column filters remain available.
+- `syncUrl`: off by default. Turn on **Sync grid state with URL** in Configs
+  to share the current search, filters, sorting, page, and page size. Row
+  selection is not shared. Only enable this for views where search and filter
+  values are safe to include in a URL.
 
-Existing saved column widths and order remain in effect until reset. The demo
-APIs also reject edits when editing is disabled, reject row creation when adding
-is disabled, and reject bulk edits or deletes when selection is disabled.
-These feature switches are not a replacement
-for authentication or authorization in a production API.
+A valid shared URL initializes the grid ahead of locally saved preferences.
+After that, the grid reducer owns the live state and mirrors its changes to
+the current URL without adding history entries or reloading the route.
+Invalid links fall back to saved preferences or defaults with a warning.
+Turning sync off removes the grid's parameters without resetting the grid.
+Other parameters and the hash are preserved.
+
+Example: `/employees?page=2&search=Morgan&filter.department=Sales&sort=salary.desc`.
+Only active, non-default query settings are written:
+
+| Parameter | What it shares |
+| --- | --- |
+| `page`, `pageSize` | Current numbered page and a non-default page size. Page 1 is omitted. Lazy links start with the first batch. |
+| `search` | The global search text. |
+| `filter.<columnId>` | A basic column filter, such as `filter.department=Sales`. |
+| `sort` | A column ID and direction, such as `sort=salary.desc`. Repeat `sort` in priority order for multi-column sorting. |
+| `rule.<columnId>.<operator>`, `match` | Active advanced rules, such as `rule.salary.greaterThan=90000`. Repeat rules as needed; `match=or` groups them with OR when the default is AND. |
+
+Themes, column settings, feature flags, row selection, and record data are not
+shared. Old JSON links are still accepted and rewritten in the readable format.
+App dataset pages use unprefixed keys. For multiple standalone grids, use
+distinct `stateKey` values (or `columnSettingsKey` as a fallback) to prefix each
+grid's keys. Use the `urlPrefix` prop to override the prefix independently.
+The backend API still receives a separate query; these browser parameters do not
+change its request format.
+
+Existing saved column widths and order remain in effect until reset.
+Feature switches control the UI only. Demo API permissions are independently
+defined in [config/demo-api.json](./config/demo-api.json):
+
+```json
+"permissions": {
+  "editing": false,
+  "bulkEdit": true,
+  "deletion": true,
+  "creation": true,
+  "export": true,
+  "advancedFilters": true
+}
+```
+
+Editing requires the API's `editing` permission, and bulk editing also requires
+`bulkEdit`. Disabled API operations return HTTP 403 even if the corresponding UI
+flag is enabled in a session. Hiding a UI action does not revoke API permission.
+Base permissions keep editing disabled for the existing datasets, while
+creation, deletion, export, and advanced filtering remain available. The Default
+showcase has an explicit per-dataset override:
+
+```json
+"datasetPermissions": {
+  "default": { "editing": true }
+}
+```
+
+Dataset permissions merge over base permissions; unknown options and nonboolean
+values are rejected. Default's UI inherits enabled feature flags from the grid
+config; Employees, Sales, and Blogs explicitly keep `features.allowEditing: false`.
+These demo permissions are not a replacement for authentication or per-user
+authorization in a production API.
 
 Column example:
 
@@ -286,7 +558,37 @@ Column example:
 - `nullable`: set to `true` to accept `null`; absent fields remain invalid.
 - `min`: optional minimum for numeric fields.
 - `max`: optional maximum for numeric fields.
-- `values`: optional list of permitted values, such as employee statuses.
+- `options`: one optional list of permitted values, reused for select filters,
+  select editors, bulk editing, creation, and record validation.
+
+### Cell tags
+
+Set `tag` on a column to display its existing value as a label with no remove
+button. `tag: {}` uses the current theme. Default colors can be overridden by
+exact raw values:
+
+```json
+{
+  "id": "status",
+  "field": "status",
+  "tag": {
+    "background": "#eeeeee",
+    "color": "black",
+    "colors": {
+      "Active": { "background": "#e4f4e8", "color": "darkgreen" },
+      "On leave": { "background": "#fff0d6", "color": "#754600" }
+    }
+  }
+}
+```
+
+Colors accept lowercase CSS named colors or 3/4/6/8-digit hex values.
+Set both background and text colors for readable contrast. Invalid colors
+produce a configuration error. Missing overrides fall back to column defaults,
+then theme colors. Minimalist deliberately ignores custom tag colors.
+Tags do not change record values, filtering, sorting, CSV output, or existing
+cell-editing behavior. The Config page includes this example below the settings
+reference. This is a column option, not a global setting.
 
 [config/placeholders.js](./config/placeholders.js) contains text, including
 `templates.employees`, `templates.sales`, and `templates.blogs`.
@@ -297,10 +599,10 @@ Dynamic messages use small functions rather than a template engine.
 
 To add another dataset:
 
-1. Add its template under `templates` in the JSON file.
+1. Add its binding under `datasets` in the app JSON file.
 2. Add its text group in the placeholders file.
 3. Supply an API returning flat records with the configured fields.
-4. Set `activeTemplate` to the new template name.
+4. Add its route and optionally set `activeDataset` to the new dataset name.
 
 For example, the sales API returns:
 
@@ -377,20 +679,22 @@ Read/write failures are reported without disabling local grid controls.
 
 ## Cell editing
 
-Add an `editor` to a column in [config/grid.json](./config/grid.json):
+Add an `editor` to a default column in [config/grid.json](./config/grid.json),
+a dataset override in [config/app.json](./config/app.json), or your own column definitions:
 
 ```json
 { "id": "authorEmail", "field": "authorEmail", "editor": { "type": "email" } }
 ```
 
 Supported editor types are `text`, `email`, `number`, `date`, `url`, `textarea`,
-and `select`. Dropdowns define their allowed values in `editor.options`:
+and `select`. Dropdowns define their shared allowed values once in `options`:
 
 ```json
 {
   "id": "region",
   "field": "region",
-  "editor": { "type": "select", "options": ["North", "South"] }
+  "options": ["North", "South"],
+  "editor": { "type": "select" }
 }
 ```
 
@@ -473,14 +777,14 @@ Configure defaults in [config/grid.json](./config/grid.json):
 
 ```json
 "selection": {
-  "enabled": true,
   "bulkEdit": true,
   "delete": true
 }
 ```
 
-Each template can override `selection`. The included APIs enforce disabled bulk
-actions too. Direct `DataGrid` consumers opt in with `selectionOptions`, provide
+Each template can override `selection`. Enable selection with
+`features.allowSelection`; the API separately enforces demo permissions.
+Direct `DataGrid` consumers configure actions with `selectionOptions`, provide
 async `onBulkEdit(ids, column, value)` / `onDelete(ids)` callbacks for the actions
 they support, and update their parent-owned `rows` after success.
 
@@ -501,7 +805,7 @@ Custom APIs must implement equivalent validation and atomicity.
 
 ## Toolbar and drawers
 
-Add actions use a blue primary-button treatment; the other toolbar actions stay
+Add actions use the selected design's primary-button treatment; the other toolbar actions stay
 neutral. Advanced filters open beneath their trigger like the Export to CSV menu,
 without a backdrop or drawer. The popover stays within the viewport, scrolls
 when necessary, and repositions with scrolling, resizing, or added conditions.
@@ -509,17 +813,19 @@ Click outside, tab away, press Escape, or use Close to dismiss it.
 Escape and Close return focus to the trigger. Form controls use normal Tab
 navigation rather than menu-item arrow-key navigation.
 Filter changes apply immediately and remain applied after closing.
-Configs, Column Settings, and Add forms use the shared right-side nonmodal
-PushPanel, sharing the existing form and control styles. Add forms prevent
-closing or replacement while saving; validation and API errors retain the draft.
-All three panels use a soft blue-gray surface, a lightly tinted header, subtle
-borders, and navy accents. Configuration groups stay white for separation, with
-a dark navy JSON editor. Panel styling does not change grid or popover surfaces.
+Column Settings and Add forms use the grid's own nested PushPanelProvider and
+a fixed 280px right-side panel, with no slide animation. Surfaces, text, controls,
+and focus follow the grid theme. The table takes the remaining width and scrolls
+horizontally when needed. Add forms prevent closing or replacement while saving;
+validation and API errors retain the draft. Configs stays in the app workspace,
+using its original sliding interaction, soft blue-gray surface, white groups,
+and dark navy JSON editor.
 
 The application shell occupies the viewport. Only the main content, open push
 panel, and navigation's own overflow scroll; the header and sidebar do not move
 with the page. A root PushPanelProvider and outlet allocate the panel space.
-Standalone grids without this shell render column settings inline instead.
+Standalone grids have the same contained Column Settings panel without requiring
+the application shell. At grid widths up to 640px, the panel takes its full width.
 
 The report title and three toolbar actions share a row, wrapping on narrow screens:
 Toolbar actions, advanced filters, and search use shared decorative icons;
@@ -582,25 +888,30 @@ own unique IDs.
 
 ```text
 app/
-  page.js                     Redirects to the configured default template
+  page.js                     Renders the configured default dataset directly
+  default/                    Default grid showcase page
   employees/                  Employee grid page
   sales/                      Sales grid page
   blogs/                      Blog grid page
   configuration/page.js       Single application-wide configuration page
   api/employees/route.js      Mock employee API
+  api/default/route.js        Default showcase API with dataset-scoped editing
   api/sales/route.js          Mock sales API
   api/blogs/route.js          Mock blog API
 config/
-  grid.json                   Active template and dataset settings
-  grid.js                     Resolves the selected template
+  grid.json                   Complete default grid: columns, row ID, and settings
+  grid.schema.json            Shared editor/runtime JSON Schema
+  app.json                    Demo datasets, columns, bindings, and startup selection
+  app.schema.json             App-only metadata schema using shared grid definitions
+  app.js                      Validated app metadata and resolved datasets
+  demo-api.json               Demo scenarios and independent API permissions
+  grid.js                     Validated reusable settings only
   grid-features.js            Validates and merges global/template feature switches
   placeholders.js             Shared and template-specific text
 components/
-  TemplateWorkspace/
-    TemplateWorkspace.jsx     Shared header, route navigation, and demo context
-    TemplateWorkspace.module.css  Application shell and sidebar styles
-  TemplatePage/
-    TemplatePage.jsx          Renders the current template's configured grid
+  AppShell/
+    AppShell.jsx              Header, navigation, and demo scenario context only
+    AppShell.module.css       Application shell and sidebar styles
   ConfigProvider/
     ConfigProvider.jsx        Validated tab-session configuration store
   ConfigEditor/
@@ -627,12 +938,13 @@ components/
   ExportMenu/
     ExportMenu.jsx             Filtered/selected CSV choices
   GoToPage/
-    GoToPage.jsx               Validated direct-page navigation
+    GoToPage.jsx               Validated direct-page input beside numbered pagination
+  CellTag/
+    CellTag.jsx                Non-removable value tags with configured colors
   LazyLoadControl/
     LazyLoadControl.jsx        Scroll-triggered or button-triggered row loading
   RecordsGrid/
-    RecordsGrid.jsx           Config-to-columns mapping and API states
-    RecordsGrid.module.css    Loading/error styles
+    RecordsGrid.jsx           Explicit dataset config, session preview, and API states
     RecordsGrid.test.jsx      API-backed UI tests; related tests live here too
   AddRecordDrawer/
     AddRecordDrawer.jsx        Configured add-row form
@@ -641,6 +953,9 @@ components/
   GridStructure/
     GridStructure.jsx          Shared Configuration page and option reference
   common/
+    GridDesign/
+      GridDesign.jsx           Grid-local design context for portaled popovers
+      GridDesign.module.css    Seven scoped design token sets and shared button tokens
     AnchoredPopover/
       AnchoredPopover.jsx      Shared viewport-aware column/advanced filter popovers
     JsonTree/
@@ -659,7 +974,9 @@ components/
       Drawer.jsx              Drawer variant of the shared Dialog
       Drawer.test.jsx         Drawer behavior tests
 lib/
-  session-config.js           Session-edit validation and effective template options
+  grid-config.js              Shared schema validation and grid option resolution
+  column-options.js           Shared choices, including legacy programmatic columns
+  session-config.js           Additional read-only restrictions for session edits
   table-options.js            Validates global/template table appearance settings
   pagination.js               Navigation configuration and client-side row windows
   demo-config.js              Shared scenario lookup and request configuration
@@ -712,38 +1029,120 @@ the `@/` alias; imports within a component folder stay relative.
 - API validation checks configured fields and unique row IDs. Invalid data fails
   explicitly, rather than appearing as a successful empty grid.
 
-All three templates support the header's demo scenarios. Retry repeats the same
+Default, Employees, Sales, and Blogs support the header's demo scenarios. Products
+demonstrates the client API contract instead. Retry repeats the same
 request, including the current scenario and server query when applicable.
 
 ## Reuse in another page
 
+Consumers can use the grid directly without the demo app or its datasets:
+
 ```jsx
 "use client";
 
-import RecordsGrid from "@/components/RecordsGrid/RecordsGrid";
-import settings from "@/config/grid.json";
+import DataGrid from "@/components/DataGrid/DataGrid";
 
-export default function SalesReport() {
-  return <RecordsGrid config={settings.templates.sales} />;
+const config = {
+  title: "Report",
+  rowId: "id",
+  columns: [
+    { id: "name", field: "name", header: "Name", filter: "text" },
+    { id: "amount", field: "amount", header: "Amount", type: "number" },
+  ],
+  appearance: { design: "ocean", showDesignSwitcher: true },
+};
+
+export default function Report({ rows }) {
+  return <DataGrid rows={rows} config={config}
+    stateKey="report" columnSettingsKey="report" />;
 }
 ```
 
 Multiple configured grids can coexist without sharing controls or formatting.
-Keep configuration objects stable, such as imported JSON objects.
+Keep column definitions and configuration objects stable.
+`RecordsGrid` adapts the app's original demo endpoints to the reusable `ApiGrid`.
+It is not a requirement for using either `ApiGrid` or `DataGrid`.
+For an API-backed page inside this app, copy the pattern from
+[app/sales/page.js](./app/sales/page.js): declare `config` in the page file and
+return `<RecordsGrid config={config} useSessionConfig={false} />`. The config
+provides the API URL, response key, row ID, and columns; the page does not
+fetch rows or write grid event handlers. Use an existing demo `labelKey` for
+UI text and a compatible API endpoint. Register the route only if it should
+appear in the app's dataset navigation and demo selector.
 
-For already-loaded data, use `DataGrid` directly with `rows`, `columns`,
-`getRowId`, and optional `title`, `initialPageSize`, `pageSizeOptions`, `locale`,
-and `timeZone`.
-Its column definitions use accessor functions and optional renderers. It has no
-employee-specific fields or API dependency.
+For a standalone page or a different app, use `<DataGrid rows={rows}
+config={config} />` as above. It needs no app providers, demo labels, or
+registration. Your app supplies the rows.
+
+For already-loaded data, pass `rows` and a config containing `columns` and
+`rowId`. Each column's `field` names the record property; `format: "currency"`
+or `format: "date"` uses `config.formatting`. An optional `accessor` or `render`
+function supports custom programmatic columns. The core has no employee fields
+or implicit demo API binding.
+Existing explicit props such as `columns`, `getRowId`, `paginationOptions`,
+and `appearanceOptions` remain optional overrides; they are not required for
+the normal config-based integration.
+
+### Integrating your own API
+
+Copy [app/products/page.js](./app/products/page.js): declare the columns, unique
+`rowId` field, and `api` endpoints, then render `<ApiGrid config={config} />`.
+`ApiGrid` does not need the demo providers, labels, or dataset registration.
+The [standalone Products API contract](./app/api/products/README.md) includes
+complete sample requests, responses, field types, and error statuses. Its
+routes use only the Products directory and platform APIs, not the shared demo
+handlers or store.
+
+| Config key | Request | Successful response |
+| --- | --- | --- |
+| `listUrl` (`mode: "client"`) | `GET` with no grid query | `{ "rows": [...] }` containing the full dataset |
+| `queryUrl` (`mode: "server"`) | `POST` with the grid query as JSON | `{ "rows": [...], "total": 42 }` containing only the page and the count after filtering, before pagination |
+| `updateUrl` (optional) | `PATCH` with `{ "id": "SKU-1", "field": "price", "value": 12.5 }` | `{ "record": {...} }` with the complete saved row and the same ID |
+| `deleteUrl` (optional) | `DELETE` with `{ "ids": ["SKU-1"] }` | `{ "deletedIds": ["SKU-1"] }`; delete all requested IDs together or return an error |
+
+Supply only the read endpoint for the chosen mode. The Products example provides
+both and uses server mode; change `mode` to `"client"` to use its list endpoint.
+Set `api.dataKey` if your read responses use a key other than `rows`.
+Buttons for unconfigured mutations are not shown. In server mode, successful
+mutations reload the current query. Full server CSV export is not part of this
+contract; client mode can export the rows it has already loaded.
+
+A server query contains one-based `page`, `pageSize`, `search`, basic `filters`
+keyed by column ID, ordered `sorting` entries (`columnId`, `direction`), and
+advanced `conditions` (`id`, `columnId`, `operator`, `value`) with a `match`
+of `and` or `or`. Use the IDs declared in the config, not the visible column
+headings. Apply the filters and sort to the entire dataset before slicing the
+page. If the requested page is too high, return the last valid page. An empty
+result is `{ "rows": [], "total": 0 }`. Return non-2xx statuses for failures.
+
+If your API already uses another contract, provide an `adapter` prop instead
+of `config.api`. Define the adapter in a Client Component so it can use your
+own authentication and request/response mapping:
+
+| Adapter property | Contract |
+| --- | --- |
+| `mode` | `"client"` or `"server"` |
+| `list(signal)` | Client mode: resolve to a row array |
+| `query(query, signal)` | Server mode: resolve to `{ rows, total }` |
+| `update({ id, field, value })` | Optional: resolve to the saved row |
+| `remove(ids)` | Optional: resolve to the confirmed deleted IDs |
+
+Forward the read `AbortSignal` to your HTTP client and throw or reject on
+failure. Keep the adapter and config stable across renders. If one page has
+multiple grids, give them distinct `gridKey` and `urlPrefix` props.
 To enable editing, supply column `field`/`editor` definitions and an async
 `onCellSave(row, column, value)` callback. The parent owns `rows`: replace the
 saved field after a successful request, and throw on failure so the draft remains
 available for retry. Without a save callback the grid remains read-only.
 To enable CSV, column settings, and saved grid preferences, pass a unique
-`columnSettingsKey` and optional `exportFileName`. Omit the key for an
-in-memory-only grid. An `onAdd` callback with `addLabel` supplies the third action;
-the parent owns the creation form and API persistence.
+`columnSettingsKey` and optional `exportFileName`. Omit preference keys for
+in-memory query/column state; design previews still use tab-session storage.
+Provide `addLabel` and `renderAddForm={({ onClose }) => ...}` to render an
+`AddRecordDrawer` or another `PushPanel` inside the grid-owned panel host.
+The grid owns opening/closing state and panel placement; the integrating app
+supplies the form fields, validation, and persistence callback. An optional
+`onAdd` callback remains available for integrations that manage a custom action
+instead of a contained form.
 
 ## Tests and checks
 
@@ -756,11 +1155,30 @@ npm run check
 npm run build
 ```
 
-Vitest and React Testing Library cover all three templates, actual mock API
+Vitest and React Testing Library cover the demo datasets and Products, actual mock API
 contracts, currency/timezone changes, sorting/filtering/pagination combinations,
 invalid data, string/numeric IDs, loading/errors/retry, request races, independent
 instances, advanced AND/OR conditions, CSV scopes, and versioned browser
-preferences without URL state.
+preferences with URL sync both off and on. Architecture tests also cover inherited Default
+columns, separate UI/API permissions, session configuration validation and
+recovery, grid designs, numbered/Go-to-page navigation, lazy loading, stable
+server-page loading, grid-owned panels, and shared documentation.
+
+API-backed component and route tests use [test-utils.jsx](./test-utils.jsx) to
+render the real `ConfigProvider` and `AppShell`; standalone `DataGrid` tests need
+neither provider. Frontend routes pass the saved `datasetConfigs` from
+[config/app.js](./config/app.js), while API tests use its fully resolved
+`datasets`. Mutation tests explicitly enable API editing when needed, rather
+than treating a UI feature switch as permission.
+
+Optional live-server tests verify direct dataset routes and server-rendered
+documentation against an already-running app:
+
+```bash
+GRID_TEST_URL=http://localhost:3000 npm test -- app/documentation-rendering.test.jsx
+```
+
+These integration tests are skipped when `GRID_TEST_URL` is unset.
 
 Each measured source file must reach 80% statements, branches, functions, and
 lines. `npm run check` enforces coverage and runs ESLint.

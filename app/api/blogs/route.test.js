@@ -1,8 +1,13 @@
 // @vitest-environment node
 import { connection } from "next/server";
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as route from "./route";
 import { getRecordStore } from "@/services/record-store";
+import demoApi from "@/config/demo-api.json";
+
+const editing = demoApi.permissions.editing;
+beforeEach(() => { demoApi.permissions.editing = true; });
+afterEach(() => { demoApi.permissions.editing = editing; });
 
 test("saves a cell through PATCH and returns it on a later GET", async () => {
   expect(route.PATCH).toBeTypeOf("function");

@@ -1,0 +1,86 @@
+{
+  "$schema": "./app.schema.json",
+  "activeDataset": "default",
+  "datasets": {
+    "default": {
+      "labelKey": "default",
+      "rowIdType": "number",
+      "creation": { "idPrefix": "" },
+      "api": { "url": "/api/default", "dataKey": "records" }
+    },
+    "employees": {
+      "labelKey": "employees",
+      "features": { "allowEditing": false },
+      "rowId": "id",
+      "rowIdType": "number",
+      "creation": { "idPrefix": "" },
+      "api": { "url": "/api/employees", "dataKey": "employees" },
+      "formatting": {
+        "locale": "en-US", "timeZone": "UTC", "currency": "USD",
+        "maximumFractionDigits": 0, "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
+      "columns": [
+        { "id": "name", "field": "name", "filter": "text", "editor": { "type": "text", "maxLength": 100 } },
+        { "id": "department", "field": "department", "filter": "select", "options": ["Engineering", "Sales", "Design", "Operations"], "editor": { "type": "select" } },
+        { "id": "salary", "field": "salary", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
+        { "id": "joinedAt", "field": "joinedAt", "type": "date", "format": "date", "nullable": true, "editor": { "type": "date" } },
+        { "id": "status", "field": "status", "filter": "select", "options": ["Active", "On leave"], "editor": { "type": "select" }, "tag": { "colors": { "Active": { "background": "#e4f4e8", "color": "darkgreen" }, "On leave": { "background": "#fff0d6", "color": "#754600" } } } }
+      ]
+    },
+    "sales": {
+      "labelKey": "sales",
+      "features": { "allowEditing": false },
+      "rowId": "orderId",
+      "rowIdType": "string",
+      "creation": { "idPrefix": "ORD-" },
+      "api": { "url": "/api/sales", "dataKey": "sales" },
+      "formatting": {
+        "locale": "en-GB", "timeZone": "Europe/London", "currency": "GBP",
+        "maximumFractionDigits": 2, "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 10, "pageSizes": [10, 20, 50] },
+      "columns": [
+        { "id": "customer", "field": "customer", "header": "Customer", "filter": "text", "editor": { "type": "text" } },
+        { "id": "region", "field": "region", "header": "Region", "filter": "select", "options": ["North", "South", "East", "West"], "editor": { "type": "select" } },
+        { "id": "revenue", "field": "amount", "header": "Revenue", "type": "number", "min": 0, "editor": { "type": "number" } },
+        { "id": "soldAt", "field": "soldAt", "header": "Sold", "type": "date" }
+      ]
+    },
+    "products": {
+      "labelKey": "products",
+      "demoScenarios": false,
+      "rowId": "sku",
+      "rowIdType": "string",
+      "creation": { "idPrefix": "SKU-" },
+      "api": { "url": "/api/products", "dataKey": "rows" },
+      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
+      "columns": [
+        { "id": "name", "field": "name", "header": "Name", "filter": "text", "editor": { "type": "text", "maxLength": 100 } },
+        { "id": "category", "field": "category", "header": "Category", "filter": "select", "options": ["Office", "Electronics", "Home"], "editor": { "type": "select" } },
+        { "id": "price", "field": "price", "header": "Price", "type": "number", "min": 0, "editor": { "type": "number" } },
+        { "id": "stock", "field": "stock", "header": "Stock", "type": "number", "min": 0, "editor": { "type": "number" } }
+      ]
+    },
+    "blogs": {
+      "labelKey": "blogs",
+      "features": { "allowEditing": false },
+      "rowId": "slug",
+      "rowIdType": "string",
+      "creation": { "idPrefix": "post-" },
+      "api": { "url": "/api/blogs", "dataKey": "posts" },
+      "formatting": {
+        "locale": "en-US", "timeZone": "Asia/Tokyo", "currency": "JPY",
+        "maximumFractionDigits": 0, "dateStyle": "medium"
+      },
+      "pagination": { "defaultPageSize": 5, "pageSizes": [5, 10, 20] },
+      "columns": [
+        { "id": "postTitle", "field": "title", "filter": "text", "editor": { "type": "textarea", "maxLength": 200 } },
+        { "id": "author", "field": "author", "filter": "select", "options": ["Kai", "Mina", "Ren", "Yuki"], "editor": { "type": "select" } },
+        { "id": "authorEmail", "field": "authorEmail", "nullable": true, "editor": { "type": "email" } },
+        { "id": "earnings", "field": "earnings", "type": "number", "format": "currency", "nullable": true, "min": 0, "editor": { "type": "number" } },
+        { "id": "publishedAt", "field": "publishedAt", "type": "date", "format": "date", "nullable": true }
+      ]
+    }
+  }
+}

@@ -1,11 +1,12 @@
 import placeholders from "@/config/placeholders";
-import settings from "@/config/grid.json";
+import settings from "@/config/grid";
 
-export function createGridState(pageSize) {
-  return { search: "", filters: {}, conditions: [], match: settings.filtering.defaultMatch, sorting: [], page: 1, pageSize, selectedIds: [] };
+export function createGridState(pageSize, defaultMatch = settings.filtering.defaultMatch) {
+  return { search: "", filters: {}, conditions: [], match: defaultMatch, sorting: [], page: 1, pageSize, selectedIds: [] };
 }
 
-export function gridReducer(state, action) {
+// Update grid state and return to page one when the result set or page size changes.
+export function gridReducer(state, action, defaultMatch = settings.filtering.defaultMatch) {
   switch (action.type) {
     case "search":
       return { ...state, search: action.value, page: 1 };
@@ -32,11 +33,11 @@ export function gridReducer(state, action) {
       return { ...state, sorting, page: 1 };
     }
     case "clearFilters":
-      return { ...state, search: "", filters: {}, conditions: [], match: settings.filtering.defaultMatch, page: 1 };
+      return { ...state, search: "", filters: {}, conditions: [], match: defaultMatch, page: 1 };
     case "clearAll":
       return {
         ...state, search: "", filters: {}, conditions: [],
-        match: settings.filtering.defaultMatch, sorting: [], page: 1,
+        match: defaultMatch, sorting: [], page: 1,
       };
     case "addCondition":
       return {
@@ -57,7 +58,7 @@ export function gridReducer(state, action) {
     case "restore":
       return { ...action.state, selectedIds: state.selectedIds };
     case "reset":
-      return createGridState(action.pageSize);
+      return createGridState(action.pageSize, defaultMatch);
     case "clearSorting":
       return { ...state, sorting: [], page: 1 };
     case "pageSize":

@@ -1,11 +1,9 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { useRecords } from "./use-records";
-import settings from "@/config/grid.json";
+import settings from "@/config/app";
 
-vi.mock("@/config/grid", async () => ({
-  activeTemplate: (await import("@/config/grid.json")).default.templates.employees,
-}));
+const config = settings.datasets.employees;
 
 const employee = {
   id: 1, name: "Ada", department: "Engineering",
@@ -30,7 +28,7 @@ test("ignores an old response even when the network does not honor cancellation"
   vi.stubGlobal("fetch", vi.fn()
     .mockReturnValueOnce(oldRequest.promise)
     .mockResolvedValueOnce(response([])));
-  const { result, rerender } = renderHook(({ url }) => useRecords(url), {
+  const { result, rerender } = renderHook(({ url }) => useRecords(url, config), {
     initialProps: { url: "/old" },
   });
   const oldSignal = fetch.mock.calls[0][1].signal;
@@ -48,7 +46,7 @@ test("ignores an old failure instead of replacing a newer successful result", as
   vi.stubGlobal("fetch", vi.fn()
     .mockReturnValueOnce(oldRequest.promise)
     .mockResolvedValueOnce(response([employee])));
-  const { result, rerender } = renderHook(({ url }) => useRecords(url), {
+  const { result, rerender } = renderHook(({ url }) => useRecords(url, config), {
     initialProps: { url: "/old" },
   });
 
@@ -63,7 +61,7 @@ test("hides stale data immediately when the URL changes", async () => {
   vi.stubGlobal("fetch", vi.fn()
     .mockResolvedValueOnce(response([employee]))
     .mockReturnValueOnce(new Promise(() => {})));
-  const { result, rerender } = renderHook(({ url }) => useRecords(url), {
+  const { result, rerender } = renderHook(({ url }) => useRecords(url, config), {
     initialProps: { url: "/old" },
   });
   await waitFor(() => expect(result.current.status).toBe("success"));
@@ -80,7 +78,6 @@ test("merges independent cell saves even when their full-record responses arrive
     .mockResolvedValueOnce(response([employee]))
     .mockReturnValueOnce(firstSave.promise)
     .mockReturnValueOnce(secondSave.promise));
-  const config = settings.templates.employees;
   const { result } = renderHook(() => useRecords("/api/employees", config));
   await waitFor(() => expect(result.current.status).toBe("success"));
 
@@ -106,7 +103,6 @@ test("does not apply a late save to a newer dataset", async () => {
     .mockResolvedValueOnce(response([employee]))
     .mockReturnValueOnce(save.promise)
     .mockResolvedValueOnce(response([{ ...employee, name: "New dataset" }])));
-  const config = settings.templates.employees;
   const { result, rerender } = renderHook(({ url }) => useRecords(url, config), {
     initialProps: { url: "/old" },
   });
@@ -129,7 +125,6 @@ test("ignores an old save even after navigating away and back to the same endpoi
     .mockReturnValueOnce(save.promise)
     .mockResolvedValueOnce(response([]))
     .mockResolvedValueOnce(response([{ ...employee, name: "Reloaded record" }])));
-  const config = settings.templates.employees;
   const { result, rerender } = renderHook(({ url }) => useRecords(url, config), {
     initialProps: { url: "/original" },
   });

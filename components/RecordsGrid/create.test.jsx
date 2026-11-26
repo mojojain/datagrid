@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { renderWithApp as render } from "@/test-utils";
 import { afterEach, expect, test, vi } from "vitest";
 import RecordsGrid from "./RecordsGrid";
-import settings from "@/config/grid.json";
+import settings from "@/config/app";
 import * as route from "@/app/api/sales/route";
 import * as blogs from "@/app/api/blogs/route";
 
@@ -18,10 +19,10 @@ test("validates an add form, retains it on API failure, and inserts the saved ro
     if (attempts === 1) return Promise.resolve({ ok: false, status: 503 });
     return route.POST(new Request(`http://localhost${url}`, options));
   }));
-  render(<RecordsGrid config={settings.templates.sales} />);
+  render(<RecordsGrid config={settings.datasets.sales} />);
   await screen.findByRole("table", { name: "Sales report" });
   fireEvent.click(screen.getByRole("button", { name: "Add sale" }));
-  const drawer = screen.getByRole("dialog", { name: "Add sale" });
+  const drawer = screen.getByRole("region", { name: "Add sale" });
   fireEvent.click(within(drawer).getByRole("button", { name: "Create" }));
   expect(within(drawer).getByRole("alert")).toHaveTextContent("Customer");
   fireEvent.change(within(drawer).getByLabelText("Customer"), { target: { value: "New shop" } });
@@ -33,7 +34,7 @@ test("validates an add form, retains it on API failure, and inserts the saved ro
   expect(within(drawer).getByLabelText("Customer")).toHaveValue("New shop");
   fireEvent.click(within(drawer).getByRole("button", { name: "Create" }));
   await screen.findByText("1-10 of 101 records");
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Add sale" })).not.toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "Select row ORD-101" })).toBeInTheDocument();
 });
 
@@ -42,16 +43,19 @@ test("prevents duplicate submissions and closing while creation is pending", asy
   const pending = new Promise((resolve) => { finish = resolve; });
   const fetch = vi.fn((url, options) => options?.method === "POST" ? pending : route.GET());
   vi.stubGlobal("fetch", fetch);
-  render(<RecordsGrid config={settings.templates.sales} />);
+  render(<RecordsGrid config={settings.datasets.sales} />);
   await screen.findByRole("table", { name: "Sales report" });
   fireEvent.click(screen.getByRole("button", { name: "Add sale" }));
-  const drawer = screen.getByRole("dialog");
+  const drawer = screen.getByRole("region", { name: "Add sale" });
   for (const [label, value] of Object.entries({ Customer: "New shop", Region: "West", Revenue: "0", Sold: "2026-11-24" })) {
     fireEvent.change(within(drawer).getByLabelText(label), { target: { value } });
   }
   fireEvent.click(within(drawer).getByRole("button", { name: "Create" }));
   fireEvent.submit(drawer.querySelector("form"));
-  fireEvent(drawer, new Event("cancel", { cancelable: true }));
+  fireEvent.keyDown(drawer, { key: "Escape" });
+  fireEvent.click(screen.getByRole("button", { name: "Column Settings" }));
+  expect(screen.queryByRole("region", { name: "Column Settings" })).not.toBeInTheDocument();
+  expect(drawer).toBeInTheDocument();
   expect(within(drawer).getByRole("button", { name: "Close" })).toBeDisabled();
   expect(within(drawer).getByRole("button", { name: "Creating..." })).toBeDisabled();
   expect(fetch.mock.calls.filter(([, options]) => options?.method === "POST")).toHaveLength(1);
@@ -59,7 +63,7 @@ test("prevents duplicate submissions and closing while creation is pending", asy
   await within(drawer).findByRole("alert");
   expect(within(drawer).getByRole("button", { name: "Close" })).toBeEnabled();
   fireEvent.click(within(drawer).getByRole("button", { name: "Close" }));
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Add sale" })).not.toBeInTheDocument();
 });
 
 test("creates a blog using textarea/email inputs and nullable number/date fields", async () => {
@@ -69,13 +73,13 @@ test("creates a blog using textarea/email inputs and nullable number/date fields
     submitted = JSON.parse(options.body);
     return blogs.POST(new Request(`http://localhost${url}`, options));
   }));
-  render(<RecordsGrid config={settings.templates.blogs} />);
+  render(<RecordsGrid config={settings.datasets.blogs} />);
   await screen.findByRole("table");
   fireEvent.click(screen.getByRole("button", { name: "Add blog post" }));
-  const drawer = screen.getByRole("dialog");
+  const drawer = screen.getByRole("region", { name: "Add blog post" });
   fireEvent.change(within(drawer).getByLabelText("Title"), { target: { value: "New post\nSecond line" } });
   fireEvent.change(within(drawer).getByLabelText("Author"), {
-    target: { value: settings.templates.blogs.columns.find((column) => column.id === "author").editor.options[0] },
+    target: { value: settings.datasets.blogs.columns.find((column) => column.id === "author").options[0] },
   });
   fireEvent.change(within(drawer).getByLabelText("Author email"), { target: { value: "writer@example.com" } });
   fireEvent.click(within(drawer).getByRole("button", { name: "Create" }));
@@ -83,5 +87,5 @@ test("creates a blog using textarea/email inputs and nullable number/date fields
   expect(submitted.values).toMatchObject({
     title: "New post\nSecond line", authorEmail: "writer@example.com", earnings: null, publishedAt: null,
   });
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Add blog post" })).not.toBeInTheDocument();
 });

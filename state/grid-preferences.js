@@ -1,4 +1,5 @@
-import settings from "@/config/grid.json";
+import settings from "@/config/grid";
+import { getColumnOptions } from "@/lib/column-options";
 import placeholders from "@/config/placeholders";
 import { validCondition } from "@/lib/filter-model";
 import { createGridState } from "./grid-state";
@@ -6,9 +7,10 @@ import { createGridState } from "./grid-state";
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const positiveInteger = (value) => Number.isSafeInteger(value) && value > 0;
 
-export function serializeGridPreferences(state) {
+// Serialize query state for storage or API requests, excluding temporary row selection.
+export function serializeGridPreferences(state, version = settings.persistence.version) {
   return JSON.stringify({
-    version: settings.persistence.version,
+    version,
     search: state.search,
     filters: state.filters,
     conditions: state.conditions,
@@ -19,13 +21,16 @@ export function serializeGridPreferences(state) {
   });
 }
 
-export function restoreGridPreferences(snapshot, columns, pageSizes, initialPageSize) {
-  const defaults = createGridState(initialPageSize);
+// Validate the saved snapshot and keep only preferences supported by the current grid.
+export function restoreGridPreferences(snapshot, columns, pageSizes, initialPageSize, {
+  version = settings.persistence.version, filtering = settings.filtering,
+} = {}) {
+  const defaults = createGridState(initialPageSize, filtering.defaultMatch);
   if (!snapshot) return { state: defaults, error: null };
   try {
     const saved = JSON.parse(snapshot);
     if (saved?.storageError) throw new Error(placeholders.persistence.readError);
-    if (!isObject(saved) || saved.version !== settings.persistence.version ||
+    if (!isObject(saved) || saved.version !== version ||
         (saved.search !== undefined && typeof saved.search !== "string") ||
         !isObject(saved.filters) || !Object.values(saved.filters).every((value) => typeof value === "string") ||
         !Array.isArray(saved.sorting) || !saved.sorting.every((sort) => isObject(sort) &&
@@ -44,13 +49,13 @@ export function restoreGridPreferences(snapshot, columns, pageSizes, initialPage
       const column = columns.find((column) => column.id === id);
       if (!column?.filter) return false;
       if (column.filter !== "select" || !value.trim()) return true;
-      const choices = column.editor?.options ?? column.values;
+      const choices = getColumnOptions(column);
       return !choices || choices.some((choice) => String(choice) === value);
     }));
     const sorting = saved.sorting.filter((sort) => columns.some((column) =>
       column.id === sort.columnId && column.sortable !== false));
     const conditions = saved.conditions.filter((condition) =>
-      validCondition(condition, columns.find((column) => column.id === condition.columnId)));
+      validCondition(condition, columns.find((column) => column.id === condition.columnId), filtering.operators));
     const pageSize = pageSizes.includes(saved.pageSize) ? saved.pageSize : initialPageSize;
     const outdated = Object.keys(filters).length !== Object.keys(saved.filters).length ||
       sorting.length !== saved.sorting.length || conditions.length !== saved.conditions.length || pageSize !== saved.pageSize;

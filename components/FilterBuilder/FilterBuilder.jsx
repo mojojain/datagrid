@@ -1,10 +1,11 @@
 "use client";
 
 import { filterOperatorLabel, filterOperators, filterType, needsFilterValue } from "@/lib/filter-model";
+import { getColumnOptions } from "@/lib/column-options";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
 
-export default function FilterBuilder({ id, columns, rows, conditions, match, dispatch }) {
+export default function FilterBuilder({ id, columns, rows, conditions, match, dispatch, operators }) {
   const labels = placeholders.filtering;
   return (
     <div id={id} role="group" aria-label={labels.title} className={styles.filterBuilder}>
@@ -20,7 +21,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
             const column = columns.find((column) => column.id === condition.columnId);
             const type = filterType(column);
             const update = (changes) => dispatch({ type: "updateCondition", id: condition.id, changes });
-            const options = column.editor?.options ?? column.values ??
+            const options = getColumnOptions(column) ??
               [...new Set(rows.map(column.accessor).filter((value) => value != null))];
             return (
               <div key={condition.id} role="group" aria-label={labels.condition(index + 1)} className={styles.condition}>
@@ -28,7 +29,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
                   {labels.field}
                   <select aria-label={labels.fieldAt(index + 1)} value={column.id} onChange={(event) => {
                     const next = columns.find((column) => column.id === event.target.value);
-                    update({ columnId: next.id, operator: filterOperators(next)[0], value: "" });
+                    update({ columnId: next.id, operator: filterOperators(next, operators)[0], value: "" });
                   }}>
                     {columns.map((column) => <option key={column.id} value={column.id}>{column.header}</option>)}
                   </select>
@@ -37,7 +38,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
                   {labels.operator}
                   <select aria-label={labels.operatorAt(index + 1)} value={condition.operator}
                     onChange={(event) => update({ operator: event.target.value })}>
-                    {filterOperators(column).map((operator) => (
+                    {filterOperators(column, operators).map((operator) => (
                       <option key={operator} value={operator}>
                         {filterOperatorLabel(column, operator)}
                       </option>
@@ -66,7 +67,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
             );
           })}
           <button type="button" className={styles.button} disabled={!columns.length} onClick={() => dispatch({
-            type: "addCondition", columnId: columns[0].id, operator: filterOperators(columns[0])[0],
+            type: "addCondition", columnId: columns[0].id, operator: filterOperators(columns[0], operators)[0],
           })}>{labels.add}</button>
     </div>
   );

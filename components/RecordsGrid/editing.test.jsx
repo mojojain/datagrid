@@ -1,16 +1,28 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderWithApp as render } from "@/test-utils";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import RecordsGrid from "./RecordsGrid";
-import settings from "@/config/grid.json";
+import settings from "@/config/app";
+import demoApi from "@/config/demo-api.json";
 import { GET, PATCH } from "@/app/api/blogs/route";
 
-afterEach(() => vi.unstubAllGlobals());
+const config = {
+  ...settings.datasets.blogs,
+  features: { ...settings.datasets.blogs.features, allowEditing: true },
+  filtering: { placement: "toolbar" },
+};
+const editing = demoApi.permissions.editing;
+beforeEach(() => { demoApi.permissions.editing = true; });
+afterEach(() => {
+  demoApi.permissions.editing = editing;
+  vi.unstubAllGlobals();
+});
 
 test("persists a configured edit and recomputes filtering, sorting, and pagination", async () => {
   vi.stubGlobal("fetch", vi.fn((url, options) => options?.method === "PATCH"
     ? PATCH(new Request(`http://localhost${url}`, options))
     : Promise.resolve(GET())));
-  const { unmount } = render(<RecordsGrid config={settings.templates.blogs} />);
+  const { unmount } = render(<RecordsGrid config={config} />);
   const table = await screen.findByRole("table", { name: "Blog posts" });
   fireEvent.change(screen.getByLabelText("Filter Title"), { target: { value: "Article 1" } });
   fireEvent.click(screen.getByRole("button", { name: "Sort by Title" }));
@@ -28,6 +40,6 @@ test("persists a configured edit and recomputes filtering, sorting, and paginati
   expect(screen.queryByRole("button", { name: "Edit Published" })).not.toBeInTheDocument();
   unmount();
 
-  render(<RecordsGrid config={settings.templates.blogs} />);
+  render(<RecordsGrid config={config} />);
   expect(await screen.findByText("Revised article")).toBeInTheDocument();
 });

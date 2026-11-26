@@ -1,12 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import EmployeesLayout from "./layout";
+import { AppTestProviders as EmployeesLayout } from "@/test-utils";
 import EmployeesPage from "./page";
 import { GET } from "@/app/api/employees/route";
 
-vi.mock("@/config/grid", async () => ({
-  activeTemplate: (await import("@/config/grid.json")).default.templates.employees,
-}));
 vi.mock("next/navigation", () => ({ usePathname: () => "/employees" }));
 
 function EmployeesScreen() {
@@ -46,7 +43,7 @@ function visibleNames() {
   return within(table)
     .getAllByRole("row")
     .slice(1)
-    .map((row) => within(row).getByRole("button", { name: "Edit Name" }).textContent);
+    .map((row) => within(row).getAllByRole("cell")[1].textContent);
 }
 
 function showAllRows() {
@@ -59,7 +56,7 @@ test("loads employee data from the local API and displays the first page", async
   await openGrid();
 
   expect(screen.getByRole("heading", { name: "Employee directory" })).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledWith("/api/employees?scenario=success", {
+  expect(fetch).toHaveBeenCalledWith("/api/employees", {
     signal: expect.any(AbortSignal),
   });
   expect(visibleNames()).toEqual(["Zoe", "Ada", "Ben", "Mia", "Leo"]);
@@ -104,7 +101,8 @@ test("shows loading while the request is pending", () => {
 
 test("filters text without case or surrounding whitespace affecting results", async () => {
   await openGrid();
-  fireEvent.change(screen.getByLabelText("Filter Name"), {
+  fireEvent.click(screen.getByRole("button", { name: "Filter options for Name" }));
+  fireEvent.change(screen.getByRole("searchbox", { name: "Filter Name" }), {
     target: { value: " ADA " },
   });
 
@@ -113,10 +111,12 @@ test("filters text without case or surrounding whitespace affecting results", as
 
 test("combines filters across columns", async () => {
   await openGrid();
-  fireEvent.change(screen.getByLabelText("Filter Department"), {
+  fireEvent.click(screen.getByRole("button", { name: "Filter options for Department" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Filter Department" }), {
     target: { value: "Engineering" },
   });
-  fireEvent.change(screen.getByLabelText("Filter Status"), {
+  fireEvent.click(screen.getByRole("button", { name: "Filter options for Status" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Filter Status" }), {
     target: { value: "Active" },
   });
 
@@ -176,15 +176,17 @@ test("uses sort priority across columns, preserving the order of tied rows", asy
   fireEvent.click(screen.getByRole("button", { name: "Sort by Salary" }));
 
   expect(visibleNames()).toEqual(["Sam", "Mia", "Zoe", "Leo", "Nia", "Ada", "Ben", "Ivy"]);
-  expect(screen.getByText("Sorted by Department ascending (1), Salary ascending (2).")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Clear sorting" }));
+  expect(screen.getByRole("button", { name: "Sort by Department" })).toHaveAccessibleDescription("Department ascending (1)");
+  expect(screen.getByRole("button", { name: "Sort by Salary" })).toHaveAccessibleDescription("Salary ascending (2)");
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
   expect(visibleNames()).toEqual(employees.map((employee) => employee.name));
 });
 
 test("filters and sorts the complete dataset before paginating", async () => {
   await openGrid();
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-  fireEvent.change(screen.getByLabelText("Filter Status"), {
+  fireEvent.click(screen.getByRole("button", { name: "Filter options for Status" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Filter Status" }), {
     target: { value: "Active" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Sort by Salary" }));
@@ -208,14 +210,16 @@ test("returns to page one when sorting or page size changes", async () => {
 
 test("distinguishes no matches from an empty API result and can clear filters", async () => {
   await openGrid();
-  fireEvent.change(screen.getByLabelText("Filter Name"), {
+  fireEvent.click(screen.getByRole("button", { name: "Filter options for Name" }));
+  fireEvent.change(screen.getByRole("searchbox", { name: "Filter Name" }), {
     target: { value: "nobody" },
   });
+  fireEvent.keyDown(screen.getByRole("searchbox", { name: "Filter Name" }), { key: "Escape" });
   expect(screen.getByText("No matching records.")).toBeInTheDocument();
   expect(screen.getByText("0-0 of 0 records")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
-  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
   expect(visibleNames()).toEqual(["Zoe", "Ada", "Ben", "Mia", "Leo"]);
 });
 
@@ -281,6 +285,21 @@ test("allows empty and failed API scenarios to be demonstrated", async () => {
     target: { value: "error" },
   });
   expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 503");
+});
+
+test("Retry exits the simulated API failure and loads normal records", async () => {
+  fetch.mockImplementation((url) => GET(new Request(`http://localhost${url}`)));
+  await openGrid();
+  const demo = screen.getByRole("combobox", { name: "Demo API response" });
+  fireEvent.change(demo, { target: { value: "error" } });
+  expect(await screen.findByRole("alert")).toHaveTextContent("HTTP 503");
+  expect(fetch).toHaveBeenLastCalledWith("/api/employees?scenario=error", { signal: expect.any(AbortSignal) });
+
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(demo).toHaveValue("success");
+  await screen.findByText("1-5 of 100 records");
+  expect(fetch).toHaveBeenLastCalledWith("/api/employees", { signal: expect.any(AbortSignal) });
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("aborts the request when the page unmounts", async () => {

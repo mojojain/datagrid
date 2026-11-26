@@ -10,9 +10,39 @@ const columns = [
 ];
 const props = {
   rows, columns, getRowId: (row) => row.id, initialPageSize: 2, pageSizeOptions: [2, 3],
-  columnSettingsKey: "state-test", selectionOptions: { enabled: true },
+  columnSettingsKey: "state-test", filteringOptions: { placement: "toolbar" },
 };
 afterEach(() => localStorage.clear());
+
+test("uses the supplied config for preferences, column sizing, and advanced filter defaults", () => {
+  const custom = {
+    rowId: "id",
+    columns,
+    persistence: { storagePrefix: "custom:query:", version: 2 },
+    columnSettings: { ...settings.columnSettings, storagePrefix: "custom:columns:", defaultWidth: 280, minWidth: 180 },
+    filtering: { ...settings.filtering, defaultMatch: "or", operators: { ...settings.filtering.operators, text: ["equals"] } },
+  };
+  const view = render(<DataGrid config={custom} rows={rows} stateKey="query" columnSettingsKey="layout" />);
+  expect(screen.getByRole("separator", { name: "Resize Name" })).toHaveAttribute("aria-valuenow", "280");
+  const handle = screen.getByRole("separator", { name: "Resize Score" });
+  fireEvent.keyDown(handle, { key: "Home" });
+  expect(handle).toHaveAttribute("aria-valuenow", "180");
+  expect(JSON.parse(localStorage.getItem("custom:columns:layout")).widths.score).toBe(180);
+
+  fireEvent.click(screen.getByRole("button", { name: "Advanced filters" }));
+  expect(screen.getByLabelText("Combine conditions")).toHaveValue("or");
+  fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+  expect(screen.getByLabelText("Condition 1 operator")).toHaveValue("equals");
+  expect(screen.queryByRole("option", { name: "Contains" })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Condition 1 value"), { target: { value: "Ada" } });
+  expect(JSON.parse(localStorage.getItem("custom:query:query"))).toMatchObject({
+    version: 2, match: "or", conditions: [{ operator: "equals", value: "Ada" }],
+  });
+  view.unmount();
+  render(<DataGrid config={custom} rows={rows} stateKey="query" columnSettingsKey="layout" />);
+  expect(screen.getByText("1-1 of 1 records")).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "Ada" })).toBeVisible();
+});
 
 test("restores filters, multi-column sorting, page, and page size without restoring selection", () => {
   const { unmount } = render(<DataGrid {...props} />);
@@ -30,7 +60,8 @@ test("restores filters, multi-column sorting, page, and page size without restor
   expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
   expect(screen.getByRole("cell", { name: "Ada" })).toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "Select row 0" })).not.toBeChecked();
-  expect(screen.getByText(/Score descending \(1\), Name ascending \(2\)/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Sort by Score" })).toHaveAccessibleDescription("Score descending (1)");
+  expect(screen.getByRole("button", { name: "Sort by Name" })).toHaveAccessibleDescription("Name ascending (2)");
 });
 
 test("keeps saved query settings isolated between templates", () => {
@@ -97,7 +128,7 @@ test("discards outdated fields and page sizes without losing compatible saved fi
   expect(screen.getByLabelText("Filter Name")).toHaveValue("a");
   expect(screen.getByLabelText("Rows per page")).toHaveValue("2");
   expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
-  expect(screen.getByText(/Score descending \(1\)/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Sort by Score" })).toHaveAccessibleDescription("Score descending (1)");
   expect(screen.getByRole("cell", { name: "Fay" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Reset grid preferences" }));
   expect(screen.getByLabelText("Filter Name")).toHaveValue("");

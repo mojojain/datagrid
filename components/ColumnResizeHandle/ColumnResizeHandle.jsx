@@ -1,13 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import settings from "@/config/grid.json";
 import placeholders from "@/config/placeholders";
 import styles from "@/components/common/Grid.module.css";
 
-export default function ColumnResizeHandle({ column, width, onResize }) {
+export default function ColumnResizeHandle({ column, width, onResize, limits }) {
   const drag = useRef(null);
-  const limits = settings.columnSettings;
 
   function resize(value) {
     onResize(Math.round(Math.min(limits.maxWidth, Math.max(limits.minWidth, value))));

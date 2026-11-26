@@ -1,0 +1,21 @@
+{
+  "defaultScenario": "success",
+  "scenarios": [
+    { "value": "success" },
+    { "value": "empty" },
+    { "value": "error" },
+    { "value": "10000", "recordCount": 10000 },
+    { "value": "1000000", "recordCount": 1000000, "serverSide": true }
+  ],
+  "permissions": {
+    "editing": false,
+    "bulkEdit": true,
+    "deletion": true,
+    "creation": true,
+    "export": true,
+    "advancedFilters": true
+  },
+  "datasetPermissions": {
+    "default": { "editing": true }
+  }
+}
