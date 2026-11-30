@@ -31,8 +31,8 @@ export function PushPanelProvider({ children, variant = "workspace" }) {
 }
 
 export function PushPanelOutlet({ className }) {
-  const { setHost, activeId } = useContext(PanelContext);
-  return <div ref={setHost} className={className} data-open={Boolean(activeId)} />;
+  const { setHost, activeId, variant } = useContext(PanelContext);
+  return <div ref={setHost} className={className} data-panel={variant} data-open={Boolean(activeId)} />;
 }
 
 export default function PushPanel({ title, onClose, busy = false, children }) {
@@ -40,6 +40,8 @@ export default function PushPanel({ title, onClose, busy = false, children }) {
   const activate = context?.activate;
   const host = context?.host;
   const id = useId();
+  const isReady = !context || context.activeId === id;
+  const isGrid = context?.variant === "grid";
   const ref = useRef(null);
   const close = useRef(onClose);
   const pending = useRef(busy);
@@ -57,20 +59,20 @@ export default function PushPanel({ title, onClose, busy = false, children }) {
 
   useEffect(() => {
     const panel = ref.current;
-    if (!panel) return;
+    if (!panel || !isReady) return;
     const trigger = document.activeElement;
-    panel.focus();
+    panel.focus({ preventScroll: isGrid });
     return () => {
       requestAnimationFrame(() => {
         if (!panel.isConnected && trigger instanceof HTMLElement && trigger.isConnected &&
-            document.activeElement === document.body) trigger.focus();
+            document.activeElement === document.body) trigger.focus({ preventScroll: isGrid });
       });
     };
-  }, [host]);
+  }, [host, isReady, isGrid]);
 
   const panel = (
     <section ref={ref} tabIndex={-1} aria-labelledby={`${id}-title`} aria-busy={busy || undefined}
-      className={`${dialogStyles.dialog} ${styles.panel}${context ? "" : ` ${styles.standalone}`}${context?.variant === "grid" ? ` ${styles.gridPanel}` : ""}`}
+      className={`${dialogStyles.dialog} ${styles.panel}${context ? "" : ` ${styles.standalone}`}${isGrid ? ` ${styles.gridPanel}` : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.defaultPrevented) {
           event.preventDefault();

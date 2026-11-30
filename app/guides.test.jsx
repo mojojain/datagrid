@@ -27,14 +27,18 @@ test("documents the Products contract without listing built-in demo endpoints", 
   expect(screen.queryByText(/\/api\/sales/)).not.toBeInTheDocument();
 });
 
-test("keeps only the folder structure and explains the key config files", () => {
+test("explains the key config files and shows how the grid works after the folder tree", () => {
   usePathname.mockReturnValue("/architecture");
   renderWithApp(<ArchitecturePage />);
   expect(screen.getByRole("link", { name: "Architecture", exact: true })).toHaveAttribute("aria-current", "page");
   const contents = within(screen.getByRole("navigation", { name: "On this page" }));
   expect(contents.getByRole("link", { name: "Folder structure" })).toHaveAttribute("href", "#folder-structure");
-  expect(contents.getAllByRole("link")).toHaveLength(1);
-  expect(within(screen.getByRole("main")).getAllByRole("figure")).toHaveLength(1);
+  expect(contents.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+    "#folder-structure", "#datagrid-flow",
+  ]);
+  expect(within(screen.getByRole("main")).getAllByRole("figure").map((figure) => figure.getAttribute("aria-labelledby"))).toEqual([
+    "folder-tree-caption", "datagrid-flow-caption",
+  ]);
   const tree = screen.getByRole("figure", { name: "Repository layout (selected files)" });
   expect(tree).toHaveTextContent(/app\/.*Next\.js pages/);
   expect(tree).toHaveTextContent(/app\.js.*resolves dataset configs/);
@@ -43,6 +47,9 @@ test("keeps only the folder structure and explains the key config files", () => 
   expect(tree).toHaveTextContent(/demo-api\.json.*permissions/);
   expect(tree).toHaveTextContent(/grid-state\.js.*Reducer/);
   expect(tree).toHaveTextContent(/record-store\.js.*SQLite/);
+  const diagram = within(screen.getByRole("figure", { name: "From configuration to visible rows" }));
+  expect(diagram.getByRole("img", { name: /DataGrid reads in client or server mode/i })).toBeVisible();
+  expect(diagram.getByText(/Client mode filters, sorts, and paginates locally/i)).toBeVisible();
 });
 
 test("links the configuration reference to the integration guides", () => {

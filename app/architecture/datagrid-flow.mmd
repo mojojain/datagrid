@@ -1,0 +1,33 @@
+---
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: "system-ui, sans-serif"
+    primaryColor: "#eaf2ff"
+    primaryTextColor: "#142a46"
+    primaryBorderColor: "#759bc7"
+    lineColor: "#46688e"
+  flowchart:
+    nodeSpacing: 30
+    rankSpacing: 34
+---
+flowchart TD
+    accTitle: How DataGrid works
+    accDescr: Page config reaches DataGrid. Grid controls update the reducer. In client mode the grid processes loaded rows; in server mode it sends the query and receives a page. Both render visible rows and the total.
+
+    Page["Dataset page<br/>Columns, row ID, grid options"] --> Adapter["ApiGrid<br/>Connects to endpoints or an adapter"]
+    Adapter --> Grid["DataGrid<br/>Build columns and render controls"]
+    Grid -->|"Filter, sort, or change page"| State["useGridState → gridReducer<br/>Update the active query"]
+    State --> Mode{"Read mode"}
+    Mode -->|"Client"| Client["Load all rows once<br/>Filter → sort → paginate locally"]
+    Mode -->|"Server"| Server["Send query to API<br/>Receive requested rows and total"]
+    Client --> Result["Render visible rows and record count"]
+    Server --> Result
+
+    classDef client fill:#eaf7f0,stroke:#569373,color:#14412e
+    classDef server fill:#fff4e2,stroke:#b88848,color:#5a3b13
+    classDef result fill:#223e61,stroke:#223e61,color:#ffffff
+    class Client client
+    class Server server
+    class Result result

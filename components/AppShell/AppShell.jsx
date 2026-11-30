@@ -1,12 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import placeholders from "@/config/placeholders";
 import styles from "./AppShell.module.css";
 import DemoApiSelect from "@/components/DemoApiSelect/DemoApiSelect";
-import { BlogsIcon, ColumnsIcon, EmployeesIcon, GridIcon, SalesIcon } from "@/components/common/Icons/Icons";
+import { BlogsIcon, CloseIcon, ColumnsIcon, EmployeesIcon, GridIcon, MenuIcon, SalesIcon } from "@/components/common/Icons/Icons";
 import { useConfig } from "@/components/ConfigProvider/ConfigProvider";
 import ConfigEditor from "@/components/ConfigEditor/ConfigEditor";
 import { activeDatasetName, datasetConfigs } from "@/config/app";
@@ -57,7 +57,48 @@ function WorkspaceContent({ children }) {
   const datasetConfig = datasetConfigs[dataset];
   const [scenarios, setScenarios] = useState({});
   const [configsOpen, setConfigsOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(null);
+  const menuOpen = menuPath !== null && menuPath === pathname;
+  const menuId = useId();
+  const toggleRef = useRef(null);
+  const sidebarRef = useRef(null);
   const scenario = datasetConfig ? scenarios[scenarioKey(datasetConfig)] ?? demoApi.defaultScenario : demoApi.defaultScenario;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const sidebar = sidebarRef.current;
+    const toggle = toggleRef.current;
+    sidebar.querySelector("a")?.focus();
+
+    // Close the overlay without blocking the clicked control.
+    function dismissOutside(event) {
+      if (sidebar.contains(event.target) || toggle.contains(event.target)) return;
+      if (sidebar.contains(document.activeElement)) toggle.focus();
+      setMenuPath(null);
+    }
+
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [menuOpen]);
+
+  // Return keyboard focus before the sidebar becomes hidden.
+  function closeMenu() {
+    setMenuPath(null);
+    toggleRef.current.focus();
+  }
+
+  // Support Escape from either the toggle or a navigation link.
+  function dismissWithEscape(event) {
+    if (menuOpen && event.key === "Escape") {
+      event.preventDefault();
+      closeMenu();
+    }
+  }
+
+  // Keep the current menu open when a link is opened in another tab.
+  function followLink(event) {
+    if (menuOpen && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu();
+  }
 
   // Change only this dataset so other demo selections survive navigation.
   function setScenario(config, value) {
@@ -68,7 +109,14 @@ function WorkspaceContent({ children }) {
     <DemoContext.Provider value={{ scenarios, setScenario }}>
       <div className={styles.shell}>
         <header className={styles.header}>
-          <h1>{placeholders.app.title}</h1>
+          <div className={styles.brand}>
+            <button type="button" ref={toggleRef} className={styles.menuButton}
+              aria-label={placeholders.app.navigationMenu} aria-controls={menuId} aria-expanded={menuOpen}
+              onClick={() => menuOpen ? closeMenu() : setMenuPath(pathname)} onKeyDown={dismissWithEscape}>
+              {menuOpen ? <CloseIcon width={20} /> : <MenuIcon />}
+            </button>
+            <h1>{placeholders.app.title}</h1>
+          </div>
           <div className={styles.headerActions}>
             {datasetConfig && datasetConfig.demoScenarios !== false && (
               <DemoApiSelect value={scenario} onChange={(value) => setScenario(datasetConfig, value)} />
@@ -79,7 +127,12 @@ function WorkspaceContent({ children }) {
             </button>
           </div>
         </header>
-        <nav className={styles.sidebar} aria-label={placeholders.app.templates}>
+        <nav id={menuId} ref={sidebarRef} className={styles.sidebar} aria-label={placeholders.app.templates}
+          data-open={menuOpen} onKeyDown={dismissWithEscape}
+          onBlur={(event) => {
+            if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) &&
+                event.relatedTarget !== toggleRef.current) setMenuPath(null);
+          }}>
           <div className={styles.sidebarHeading}>
             <span>{placeholders.app.templates}</span>
           </div>
@@ -91,7 +144,7 @@ function WorkspaceContent({ children }) {
               return (
                 <div key={name} className={styles.templateGroup}>
                   <Link href={`/${name}`} className={styles.templateLink} data-active={active || undefined}
-                    aria-current={active ? "page" : undefined}>
+                    aria-current={active ? "page" : undefined} onClick={followLink}>
                     <DatasetIcon className={styles.templateIcon} />
                     <span className={styles.navLabel}>{label}</span>
                   </Link>
@@ -103,7 +156,7 @@ function WorkspaceContent({ children }) {
               {guideLinks.map(({ href, label, Icon }) => (
                 <Link key={href} href={href} className={styles.templateLink}
                   data-active={pathname === href || undefined}
-                  aria-current={pathname === href ? "page" : undefined}>
+                  aria-current={pathname === href ? "page" : undefined} onClick={followLink}>
                   <Icon />
                   <span className={styles.navLabel}>{label}</span>
                 </Link>

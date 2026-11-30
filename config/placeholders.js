@@ -6,6 +6,7 @@ const placeholders = {
     apis: "APIs",
     architecture: "Architecture",
     config: "Config",
+    navigationMenu: "Navigation menu",
   },
   configs: {
     open: "Configs",

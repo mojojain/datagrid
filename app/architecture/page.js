@@ -1,8 +1,13 @@
+import Image from "next/image";
 import DocsPage from "@/components/DocsPage/DocsPage";
 import styles from "@/components/GridStructure/GridStructure.module.css";
 import placeholders from "@/config/placeholders";
+import architectureStyles from "./Architecture.module.css";
 
-const sections = [["folder-structure", "Folder structure"]];
+const sections = [
+  ["folder-structure", "Folder structure"],
+  ["datagrid-flow", "How DataGrid works"],
+];
 
 const folderTree = `datagrid/
 ├── app/                    # Next.js pages, layout, and API routes
@@ -36,7 +41,7 @@ const folderTree = `datagrid/
 export default function ArchitecturePage() {
   return (
     <DocsPage title={placeholders.app.architecture} sections={sections}
-      introduction="See where routes, grid settings, state, and backend code live.">
+      introduction="See where the code lives, then follow how configuration, state, and data come together in the grid.">
       <section id="folder-structure" className={styles.reference} tabIndex={-1}>
         <h3>Folder structure</h3>
         <p className={styles.introduction}>
@@ -47,6 +52,21 @@ export default function ArchitecturePage() {
         <figure className={styles.diagram} aria-labelledby="folder-tree-caption">
           <figcaption id="folder-tree-caption">Repository layout (selected files)</figcaption>
           <pre className={styles.sample} tabIndex={0}><code>{folderTree}</code></pre>
+        </figure>
+      </section>
+      <section id="datagrid-flow" className={styles.reference} tabIndex={-1}>
+        <h3>How DataGrid works</h3>
+        <figure className={styles.diagram} aria-labelledby="datagrid-flow-caption">
+          <figcaption id="datagrid-flow-caption">From configuration to visible rows</figcaption>
+          <div className={architectureStyles.flowFrame} role="region" aria-label="Scrollable DataGrid flowchart" tabIndex={0}>
+            <Image src="/datagrid-flow.svg" width={516} height={882} unoptimized
+              alt="DataGrid reads in client or server mode after page configuration and grid controls update the query." />
+          </div>
+          <p className={styles.introduction}>
+            Client mode filters, sorts, and paginates locally after loading all rows.
+            Server mode sends the active query and receives only the requested rows and total.
+            If rows are already loaded, pass them and the config directly to <code>DataGrid</code> and skip <code>ApiGrid</code>.
+          </p>
         </figure>
       </section>
     </DocsPage>

@@ -30,7 +30,15 @@ The flow is explicit:
 
 Open **Documentation** (`/configuration`) for settings, **APIs** (`/apis`)
 for the reusable Products API contract, and **Architecture** (`/architecture`)
-for an annotated folder tree, including the key configuration files.
+for an annotated folder tree and a flowchart of the grid's client and server paths.
+The [Mermaid source](./app/architecture/datagrid-flow.mmd) is checked in alongside
+the [rendered SVG](./public/datagrid-flow.svg), so the page needs no Mermaid runtime.
+To regenerate the SVG, run the following with a Puppeteer-compatible browser:
+
+```bash
+npx --yes --package=@mermaid-js/mermaid-cli@11.12.0 mmdc \
+  -i app/architecture/datagrid-flow.mmd -o public/datagrid-flow.svg -b transparent
+```
 
 Dataset pages are normal components that explicitly pass their config. They do
 not forward to a shared template page or rely on the current URL to choose grid
@@ -111,6 +119,10 @@ Below the JSON tree, schema-driven references explain every grid setting,
 including supported values, saved defaults, and practical behavior.
 The compact header and minimalist sidebar use dark navy backgrounds, simple template icons, and subtle
 active states, with keyboard focus and reduced-motion support.
+At tablet and mobile widths (1024px or less), the header hamburger opens the
+sidebar over the page and pauses workspace scrolling until the sidebar closes.
+The sidebar itself scrolls only when its links do not fit. Select a link, click
+outside, or press Escape to close it.
 Set the initially selected dataset in [config/app.json](./config/app.json):
 
 ```json
@@ -131,6 +143,11 @@ When the grid is at most 640px wide, its panel takes the full grid width and
 temporarily hides the table without discarding its state. The app Configs
 panel uses the full workspace on screens up to 800px. Header and navigation
 stay visible in both cases.
+Grid panels fill the available workspace height. While one is open, the table,
+pagination, and main workspace do not scroll; only the panel scrolls, keeping
+its header and close button visible. On tablet and desktop, the grid behind
+the panel is shown at half contrast. Closing the panel restores normal contrast
+and scrolling.
 Valid edits apply immediately to the grids and Configuration page. App dataset
 bindings override generic formatting and page-size defaults. Invalid JSON or unsupported
 values show an error without replacing the last valid preview; **Restore valid
@@ -821,9 +838,11 @@ validation and API errors retain the draft. Configs stays in the app workspace,
 using its original sliding interaction, soft blue-gray surface, white groups,
 and dark navy JSON editor.
 
-The application shell occupies the viewport. Only the main content, open push
-panel, and navigation's own overflow scroll; the header and sidebar do not move
-with the page. A root PushPanelProvider and outlet allocate the panel space.
+The application shell occupies the viewport; the document itself does not scroll.
+The main content, open push panel, and navigation can scroll independently, so
+the header and sidebar stay in place. The main workspace scrollbar is hidden
+without disabling scrolling.
+A root PushPanelProvider and outlet allocate the panel space.
 Standalone grids have the same contained Column Settings panel without requiring
 the application shell. At grid widths up to 640px, the panel takes its full width.
 
@@ -1146,6 +1165,12 @@ instead of a contained form.
 
 ## Tests and checks
 
+Install the browser used by responsive layout regressions after `npm ci`:
+
+```bash
+npx playwright install chromium
+```
+
 ```bash
 npm test
 npm test -- components/RecordsGrid/RecordsGrid.test.jsx services/records-api.test.js
@@ -1163,6 +1188,8 @@ preferences with URL sync both off and on. Architecture tests also cover inherit
 columns, separate UI/API permissions, session configuration validation and
 recovery, grid designs, numbered/Go-to-page navigation, lazy loading, stable
 server-page loading, grid-owned panels, and shared documentation.
+The Chromium browser project exercises native scroll locking, keyboard
+navigation, and narrow/short viewport layouts using the real grid and shell styles.
 
 API-backed component and route tests use [test-utils.jsx](./test-utils.jsx) to
 render the real `ConfigProvider` and `AppShell`; standalone `DataGrid` tests need

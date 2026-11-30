@@ -5,6 +5,7 @@
   --shell-active: #264467;
   --shell-text: #e7eef8;
   --shell-muted: #adbed3;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 208px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -34,11 +35,17 @@
 
 .main {
   flex: 1;
+  container-type: size;
   min-width: 0;
   min-height: 0;
   padding: 32px;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.main:has([data-panel="grid"][data-open="true"]) {
+  overflow: hidden;
 }
 
 .header {
@@ -57,6 +64,24 @@
 .header h1 {
   font-size: 20px;
   font-weight: 600;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.menuButton {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #3d5574;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .headerActions {
@@ -81,11 +106,13 @@
   cursor: pointer;
 }
 
-.configButton:hover {
+.configButton:hover,
+.menuButton:hover {
   background: var(--shell-hover);
 }
 
-.configButton:focus-visible {
+.configButton:focus-visible,
+.menuButton:focus-visible {
   outline: 2px solid #b8d5ff;
   outline-offset: 2px;
 }
@@ -183,34 +210,39 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1024px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .menuButton {
+    display: grid;
+  }
+
+  .workspace,
+  .sidebar {
+    grid-area: 2 / 1;
   }
 
   .sidebar {
-    max-height: 25dvh;
-    padding: 18px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--shell-border);
+    z-index: 110;
+    display: none;
+    justify-self: start;
+    width: min(280px, 100%);
+    overscroll-behavior: contain;
+    box-shadow: 8px 0 24px #14263d33;
   }
 
-  .sidebarHeading {
-    margin-bottom: 14px;
+  .sidebar[data-open="true"] {
+    display: block;
   }
 
-  .sidebarNav {
-    flex-direction: row;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 8px;
+  .sidebar[data-open="true"] + .workspace > .main {
+    overflow: hidden;
   }
+}
 
-  .templateGroup {
-    flex: 1 1 150px;
-  }
-
+@media (max-width: 800px) {
   .main {
     padding: 24px 16px;
   }

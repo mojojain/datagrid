@@ -1,0 +1,17 @@
+.flowFrame {
+  overflow: auto;
+  margin-bottom: 12px;
+  padding: clamp(12px, 2cqi, 24px);
+  border: 1px solid #dce5ef;
+  border-radius: 6px;
+  background: #f5f8fc;
+}
+
+.flowFrame img {
+  display: block;
+  width: 100%;
+  min-width: 420px;
+  max-width: 516px;
+  height: auto;
+  margin-inline: auto;
+}

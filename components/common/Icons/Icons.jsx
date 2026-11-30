@@ -19,6 +19,11 @@ export function ColumnsIcon() {
   return <Icon path="M4 4h16v16H4zM9 4v16M15 4v16" />;
 }
 
+// Show the collapsed navigation control.
+export function MenuIcon() {
+  return <Icon width={20} strokeWidth={2} path="M4 6h16M4 12h16M4 18h16" />;
+}
+
 export function AddIcon() {
   return <Icon path="M12 5v14M5 12h14" />;
 }

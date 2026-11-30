@@ -91,7 +91,8 @@
   --panel-text: var(--text);
   animation: none;
   color-scheme: inherit;
-  max-height: 75dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .gridPanel > header {
@@ -105,6 +106,8 @@
 }
 
 .gridPanel .body {
+  flex: 1 0 auto;
+  overflow: visible;
   padding: 16px;
 }
 

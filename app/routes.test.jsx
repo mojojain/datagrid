@@ -22,6 +22,39 @@ test("links to each dataset and to the configuration, API, and architecture guid
   expect(screen.queryByRole("link", { name: /Structure/ })).not.toBeInTheDocument();
 });
 
+test("opens navigation from the hamburger and closes it with Escape, returning focus", () => {
+  renderWithApp(<p>Page contents</p>);
+  const toggle = screen.getByRole("button", { name: "Navigation menu" });
+  const navigation = screen.getByRole("navigation", { name: "Datasets" });
+  expect(toggle).toHaveAttribute("aria-controls", navigation.id);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const firstLink = within(navigation).getByRole("link", { name: "Default" });
+  expect(firstLink).toHaveFocus();
+
+  fireEvent.keyDown(firstLink, { key: "Escape" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(toggle).toHaveFocus();
+});
+
+test("closes expanded navigation after following a link or clicking outside it", () => {
+  renderWithApp(<p>Page contents</p>);
+  const toggle = screen.getByRole("button", { name: "Navigation menu" });
+
+  fireEvent.click(toggle);
+  const link = screen.getByRole("link", { name: "Sales", exact: true });
+  // jsdom cannot follow a link to another document.
+  link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  fireEvent.click(link);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(toggle);
+  fireEvent.pointerDown(screen.getByRole("main"));
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
 test("Sales keeps its own filters and theme when shared Configs changes", async () => {
   vi.stubGlobal("fetch", vi.fn((url) => getSales(new Request(`http://localhost${url}`))));
   renderWithApp(<SalesPage />);

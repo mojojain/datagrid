@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { transformWithOxc } from "vite";
 import { defineConfig } from "vitest/config";
+import { playwright } from "@vitest/browser-playwright";
 
 export default defineConfig({
   plugins: [
@@ -26,8 +27,36 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "jsdom",
-    setupFiles: ["./vitest.setup.js"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          setupFiles: ["./vitest.setup.js"],
+          exclude: ["**/*.browser.test.jsx", "**/node_modules/**", "**/.git/**"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "browser",
+          include: ["**/*.browser.test.jsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+            commands: {
+              async wheel({ page }, x, y, deltaY, deltaX = 0) {
+                await page.mouse.move(x, y);
+                await page.mouse.wheel(deltaX, deltaY);
+              },
+            },
+          },
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       include: [

@@ -23,8 +23,26 @@
   display: none;
 }
 
+.gridLayout:has(> .gridPanelSlot[data-open="true"]) {
+  overflow: clip;
+}
+
+.gridLayout:has(> .gridPanelSlot[data-open="true"]) > .grid :is(.tableScroll, .pagination, .pageNumbers) {
+  overflow: hidden;
+}
+
+@media (width > 640px) {
+  .gridLayout:has(> .gridPanelSlot[data-open="true"]) > .grid {
+    filter: contrast(0.5);
+  }
+}
+
 .gridPanelSlot[data-open="true"] {
   display: block;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: calc(100cqh - 2px);
   flex: 0 0 280px;
   min-width: 0;
   border-left: 1px solid var(--border);
