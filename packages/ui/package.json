@@ -1,0 +1,36 @@
+{
+  "name": "@datagrid/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./icons": "./src/components/Icons/Icons.jsx",
+    "./dialog": "./src/components/Dialog/Dialog.jsx",
+    "./styles/dialog.css": "./src/components/Dialog/Dialog.module.css",
+    "./push-panel": "./src/components/PushPanel/PushPanel.jsx",
+    "./drawer": "./src/components/Drawer/Drawer.jsx",
+    "./popover": "./src/components/AnchoredPopover/AnchoredPopover.jsx",
+    "./select": "./src/components/Select/Select.jsx",
+    "./settings-list": "./src/components/SettingsList/SettingsList.jsx",
+    "./scroll-area": "./src/components/ScrollArea/ScrollArea.jsx",
+    "./scroll-activity": "./src/components/ScrollArea/scroll-activity.js",
+    "./styles/scrollbar.css": "./src/components/ScrollArea/Scrollbar.module.css",
+    "./theme": "./src/theme/GridDesign.jsx",
+    "./styles/design.css": "./src/theme/GridDesign.module.css",
+    "./styles/grid.css": "./src/theme/Grid.module.css",
+    "./messages": "./src/locales/en.js",
+    "./messages/ar": "./src/locales/ar.js",
+    "./messages/de": "./src/locales/de.js"
+  },
+  "dependencies": {
+    "@datagrid/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

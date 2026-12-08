@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:datagrid:charts",
+  "title": "Charts configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Chart behavior and presentation. features.allowCharts remains the single enable switch. Omitted values retain automatic compatible recommendations.",
+  "properties": {
+    "items": {
+      "type": "array", "items": { "$ref": "urn:datagrid:charts#/definitions/chartDefinition" },
+      "description": "Charts displayed above the table. Copy a chart definition from the builder and paste it here. IDs must be unique; no row data, filters or selected record IDs are saved."
+    },
+    "persistence": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "description": "Save chart definitions in browser storage when a stable key is available. Defaults to true." },
+        "key": { "anyOf": [{ "type": "null" }, { "type": "string", "minLength": 1, "pattern": "\\S" }], "description": "Optional chart namespace. Otherwise inherit the grid's state/column-settings key. Without a key, runtime pins are temporary and reported as such." }
+      }
+    },
+    "allowedTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:datagrid:charts#/definitions/chartType"
+      },
+      "description": "Chart types offered by the picker. Compatibility rules still apply. Defaults to all built-in types."
+    },
+    "allowedAggregations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "sum",
+          "avg",
+          "count"
+        ]
+      },
+      "description": "Allowed data aggregations. Sum and average require chartable numeric fields; Count does not."
+    },
+    "defaultScope": {
+      "enum": [
+        "auto",
+        "selected",
+        "filtered"
+      ],
+      "description": "auto chooses selected rows when available, otherwise all filtered records across pages. Explicit selected requires a nonempty selection."
+    },
+    "defaultType": {
+      "anyOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "$ref": "urn:datagrid:charts#/definitions/chartType"
+        }
+      ],
+      "description": "Preferred initial chart type, which must be allowed. If incompatible, choose an allowed compatible type and explain the change."
+    },
+    "defaultAggregation": {
+      "enum": [
+        "auto",
+        "sum",
+        "avg",
+        "count"
+      ],
+      "description": "Preferred allowed aggregation. auto chooses the first allowed aggregation compatible with the columns. An unavailable numeric preference falls back with a visible explanation."
+    },
+    "showLegend": {
+      "type": "boolean",
+      "description": "Show the chart legend. Defaults to true."
+    },
+    "showDataTable": {
+      "type": "boolean",
+      "description": "Show the expandable exact-value table. Defaults to true. When hidden visually, the table remains available to assistive technology."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxCategories": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum category groups. Defaults to 50. Exceeding the limit produces an error; groups are never silently truncated."
+        },
+        "maxSeries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Maximum numeric fields. Defaults to 12. Configuration may lower but never raise the engine ceiling."
+        }
+      }
+    }
+  },
+  "definitions": {
+    "chartDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "fields", "aggregation"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "title": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "type": { "$ref": "urn:datagrid:charts#/definitions/chartType" },
+        "scope": { "enum": ["filtered", "selected"], "description": "Follow current filters or selection. Selected scope waits when the current selection is empty." },
+        "mode": { "enum": ["aggregate", "sets"] },
+        "category": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "fields": { "type": "array", "uniqueItems": true, "maxItems": 12, "items": { "type": "string", "minLength": 1, "pattern": "\\S" } },
+        "aggregation": { "enum": ["sum", "avg", "count"] },
+        "showLegend": { "type": "boolean" },
+        "showDataTable": { "type": "boolean" },
+        "dividers": {
+          "type": "object", "additionalProperties": false, "required": ["x", "y"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "venn" } } },
+          "then": {
+            "properties": { "mode": { "const": "sets" }, "aggregation": { "const": "count" }, "fields": { "type": "array", "minItems": 2, "maxItems": 3 } },
+            "not": { "required": ["category"] }
+          },
+          "else": { "required": ["category"], "properties": { "mode": { "const": "aggregate" } } }
+        },
+        { "if": { "required": ["dividers"] }, "then": { "properties": { "type": { "const": "quadrant" } } } }
+      ]
+    },
+    "chartType": {
+      "enum": [
+        "bar",
+        "horizontalBar",
+        "stackedBar",
+        "line",
+        "area",
+        "scatter",
+        "bubble",
+        "pie",
+        "donut",
+        "radar",
+        "heatmap",
+        "waterfall",
+        "venn",
+        "quadrant",
+        "nightingale",
+        "slope"
+      ]
+    }
+  }
+}

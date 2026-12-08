@@ -1,0 +1,133 @@
+.scrollArea {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollArea[data-scrolling="true"] {
+  scrollbar-color: var(--muted, #667085) transparent;
+}
+
+.scrollArea::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollArea::-webkit-scrollbar-track,
+.scrollArea::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scrollArea::-webkit-scrollbar-button {
+  display: none;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+
+.scrollArea[data-scrolling="true"]::-webkit-scrollbar-thumb {
+  background: var(--muted, #667085);
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: inherit;
+  scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  position: absolute;
+  z-index: 20;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.track[hidden] {
+  display: none;
+}
+
+.frame:has(> .viewport[data-scrolling="true"]) > .track,
+.frame[data-dragging="true"] > .track,
+.track:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vertical {
+  inset-block: 2px;
+  inset-inline-end: 0;
+  width: 12px;
+}
+
+.horizontal {
+  inset-inline: 2px;
+  bottom: 0;
+  height: 12px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.frame[data-overflow-x="true"] > .vertical {
+  bottom: 12px;
+}
+
+.frame[data-overflow-y="true"] > .horizontal {
+  inset-inline-end: 12px;
+}
+
+.thumb {
+  position: absolute;
+  border-radius: 999px;
+  background: var(--muted, #667085);
+  cursor: grab;
+}
+
+.vertical > .thumb {
+  top: 0;
+  left: 3px;
+  width: 6px;
+  height: min(50px, 100%);
+}
+
+.horizontal > .thumb {
+  top: 3px;
+  left: 0;
+  width: min(50px, 100%);
+  height: 6px;
+}
+
+.frame[data-dragging="true"] .thumb {
+  cursor: grabbing;
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .thumb {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}

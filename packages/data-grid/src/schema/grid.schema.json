@@ -1,0 +1,1125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Data grid configuration",
+  "description": "Behavioral grid settings and parent row identity. Rows and all scalar/child-table column definitions are separate component props; API bindings and datasets belong to the integrating app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rowId",
+    "appearance",
+    "features",
+    "table",
+    "pagination",
+    "editing",
+    "selection",
+    "filtering",
+    "persistence",
+    "columnSettings",
+    "formatting"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Local JSON Schema used by editors for completion and validation. Not an API endpoint."
+    },
+    "rowId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Record field containing a stable unique row ID. The default records use id; other datasets may override it."
+    },
+    "rowDetails": {
+      "$ref": "#/definitions/rowDetails"
+    },
+    "charts": {
+      "$ref": "#/definitions/charts"
+    },
+    "toolbar": {
+      "$ref": "#/definitions/toolbar"
+    },
+    "appearance": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/appearance"
+        },
+        {
+          "type": "object",
+          "required": [
+            "design"
+          ]
+        }
+      ]
+    },
+    "features": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/features"
+        },
+        {
+          "type": "object",
+          "required": [
+            "allowEditing",
+            "allowResize",
+            "allowColumnReorder",
+            "allowSelection",
+            "allowExport",
+            "allowAddRow",
+            "allowAdvancedFilters"
+          ]
+        }
+      ]
+    },
+    "table": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/table"
+        },
+        {
+          "type": "object",
+          "required": [
+            "striped",
+            "bordered",
+            "compact",
+            "hover",
+            "sticky"
+          ]
+        }
+      ]
+    },
+    "pagination": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/pagination"
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "lazyLoadTrigger",
+            "showNavigationIcons",
+            "defaultPageSize",
+            "pageSizes"
+          ]
+        }
+      ]
+    },
+    "editing": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/editing"
+        },
+        {
+          "type": "object",
+          "required": [
+            "actionDisplay",
+            "actionPosition"
+          ]
+        }
+      ]
+    },
+    "selection": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/selection"
+        },
+        {
+          "type": "object",
+          "required": [
+            "bulkEdit",
+            "delete"
+          ]
+        }
+      ]
+    },
+    "filtering": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/filtering"
+        },
+        {
+          "type": "object",
+          "required": [
+            "placement",
+            "defaultMatch",
+            "operators"
+          ]
+        }
+      ]
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storagePrefix",
+        "version"
+      ],
+      "properties": {
+        "storagePrefix": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Browser storage namespace for saved search, filters, sorting, and page preferences; supply a distinct stateKey per grid."
+        },
+        "version": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Saved query-state format version. Increment when changing incompatible stored preferences."
+        }
+      }
+    },
+    "columnSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storagePrefix",
+        "defaultWidth",
+        "minWidth",
+        "maxWidth",
+        "widthStep"
+      ],
+      "properties": {
+        "storagePrefix": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Browser storage namespace for column visibility, order, and widths; supply a distinct columnSettingsKey per grid."
+        },
+        "defaultWidth": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Initial column width in pixels when a column has no width; must be between minWidth and maxWidth."
+        },
+        "minWidth": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Minimum allowed column width in pixels."
+        },
+        "maxWidth": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Maximum allowed column width in pixels."
+        },
+        "widthStep": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Pixels added or removed by each keyboard resize step. Home and End select the minimum and maximum."
+        }
+      }
+    },
+    "formatting": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/formatting"
+        },
+        {
+          "type": "object",
+          "required": [
+            "locale",
+            "timeZone",
+            "currency",
+            "maximumFractionDigits",
+            "dateStyle"
+          ]
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "toolbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional reusable rows below the main toolbar. Both are disabled by default; column definitions and aggregation operations remain in the columns model.",
+      "properties": {
+        "showColumnVisibility": {
+          "type": "boolean",
+          "description": "Defaults to false. Show a horizontally scrollable row of column visibility chips, sharing Column Settings preferences and undo/redo. At least one scalar column remains visible. Detail definitions are excluded."
+        },
+        "showAggregateSummary": {
+          "type": "boolean",
+          "description": "Defaults to false. Show filtered row count and configured aggregate values above the table when any aggregation is active. Uses all matching client rows or server-provided full-query totals, never the current page alone. renderSummary can replace its presentation. Table/group totals are independent."
+        }
+      }
+    },
+    "chartType": {
+      "$ref": "urn:datagrid:charts#/definitions/chartType"
+    },
+    "charts": {
+      "$ref": "urn:datagrid:charts"
+    },
+    "rowDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Behavior-only controls for expandable row details. Child fields, headings, row IDs and child columns belong in detail-column definitions passed through the columns prop.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Defaults to true. Set false to hide the row-expansion control and its nested tables or custom renderRowDetails content without removing their model definitions."
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "design": {
+          "enum": [
+            "inherit",
+            "graphite",
+            "contrast",
+            "light",
+            "dark",
+            "minimalist"
+          ],
+          "description": "Configuration-only design; no grid toolbar selector. Inherit follows app appearance; Light and Dark force their color modes; Graphite is a slate palette; Contrast is white/yellow on black; Minimalist is grayscale. Buttons and grid popovers follow the configured design."
+        },
+        "showDesignSwitcher": {
+          "type": "boolean",
+          "description": "Deprecated and ignored. Design is configuration-only; this legacy setting never shows a grid toolbar selector."
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ],
+          "description": "Optional override for locale-derived text/layout direction. Arabic defaults to rtl; English and German default to ltr. There is no UI selector. Pin sides remain physical left/right; utility columns follow the reading direction."
+        }
+      }
+    },
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "choices": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "UI switches. allowSelection is the single selection enable/disable switch. The server independently enforces API permissions.",
+      "properties": {
+        "allowEditing": {
+          "type": "boolean",
+          "description": "Enable configured non-ID cell editors. Client grids save locally without onCellSave; provided callbacks own persistence, and null disables local fallback. Does not grant API write permission."
+        },
+        "allowResize": {
+          "type": "boolean",
+          "description": "Show pointer and keyboard column resize handles when a columnSettingsKey is provided."
+        },
+        "allowColumnReorder": {
+          "type": "boolean",
+          "description": "Allow drag and keyboard reordering in Column Settings; show/hide remains available."
+        },
+        "allowSelection": {
+          "type": "boolean",
+          "description": "Show row selection and its enabled actions."
+        },
+        "allowExport": {
+          "type": "boolean",
+          "description": "Offer filtered and selected CSV exports in the grid toolbar."
+        },
+        "allowCharts": {
+          "type": "boolean",
+          "description": "Show a data-first chart builder with 16 compatibility-aware types, including exact-membership Venn, editable Quadrant, area-correct Nightingale, Slope, Bubble, Heatmap and Waterfall. Selected or all filtered records; server grids require a chartData adapter, with no current-page substitution."
+        },
+        "allowAddRow": {
+          "type": "boolean",
+          "description": "Offer the built-in Add Row form with local client-side creation by default. onCreate handles persisted creation; null disables local fallback. Custom renderAddForm/onAdd integrations take precedence. Does not grant API permission."
+        },
+        "allowAdvancedFilters": {
+          "type": "boolean",
+          "description": "Enable the advanced AND/OR rule builder. Search and basic filters remain available independently."
+        },
+        "syncUrl": {
+          "type": "boolean",
+          "description": "Off by default. Share active search, filters, sorting, and pagination as readable URL parameters such as page=2, filter.department=Sales, and sort=salary.desc. A valid link restores the initial query; grid state controls later changes."
+        },
+        "allowGrouping": {
+          "type": "boolean",
+          "description": "Off by default. Offer collapsible grouping by one column, applied to current-page or loaded rows only, not the entire API dataset. Group state is local to this mounted grid."
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "striped": {
+          "type": "boolean",
+          "description": "Alternate row backgrounds."
+        },
+        "bordered": {
+          "type": "boolean",
+          "description": "Show vertical data-column separators."
+        },
+        "compact": {
+          "type": "boolean",
+          "description": "Reduce cell padding for a denser table without changing column width limits."
+        },
+        "hover": {
+          "type": "boolean",
+          "description": "Highlight the row under the pointer using the selected design."
+        },
+        "sticky": {
+          "type": "boolean",
+          "description": "Bound the row scroller; keep headers and footer visible inside the grid."
+        }
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "pagination",
+            "none",
+            "lazy"
+          ],
+          "description": "pagination: labeled rows-per-page selection followed by Previous, a plain current-page number button, and Next. Click the number for a scrollable page menu with up to 10 visible values and no dropdown caret. All pages remain accessible; long lists are windowed. none: all filtered client rows, no footer; lazy: append batches. The million-row server demo does not support none."
+        },
+        "lazyLoadTrigger": {
+          "enum": [
+            "scroll",
+            "button"
+          ],
+          "description": "In lazy mode, scroll loads near the bottom (with a button fallback); button loads only on click."
+        },
+        "showNavigationIcons": {
+          "type": "boolean",
+          "description": "Show icon-only Previous/Next buttons in pagination mode. When false, navigate by clicking the current page number and choosing a page from its scrollable menu."
+        },
+        "defaultPageSize": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Initial page size or lazy-loading batch size. Must be included in pageSizes."
+        },
+        "pageSizes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Positive whole-number choices offered by the page-size selector. Coordinate server-side choices with your API.",
+          "items": {
+            "$ref": "#/definitions/positiveInteger"
+          }
+        }
+      }
+    },
+    "editing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actionDisplay": {
+          "enum": [
+            "icons",
+            "text"
+          ],
+          "description": "Display cell Save/Cancel actions as accessible icons or text when editing is enabled."
+        },
+        "actionPosition": {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "description": "Place Save/Cancel actions before or after the inline editor."
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Selection actions. Enable selection through features.allowSelection, not a second enabled flag.",
+      "properties": {
+        "bulkEdit": {
+          "type": "boolean",
+          "description": "Show bulk editing when cell editing and selection are enabled."
+        },
+        "bulkEditAllFields": {
+          "type": "boolean",
+          "description": "Opt in to bulk updates of all configured editable field types, not only dropdowns. The adapter must support typed values and may return successful records plus per-row failures."
+        },
+        "delete": {
+          "type": "boolean",
+          "description": "Offer confirmed deletion when selection is enabled and an onDelete callback is supplied."
+        }
+      }
+    },
+    "textOperators": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "contains",
+          "equals",
+          "notEquals",
+          "startsWith",
+          "endsWith",
+          "isEmpty",
+          "isNotEmpty"
+        ]
+      }
+    },
+    "selectOperators": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "equals",
+          "notEquals",
+          "isEmpty",
+          "isNotEmpty"
+        ]
+      }
+    },
+    "orderedOperators": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "equals",
+          "notEquals",
+          "greaterThan",
+          "greaterOrEqual",
+          "lessThan",
+          "lessOrEqual",
+          "isEmpty",
+          "isNotEmpty"
+        ]
+      }
+    },
+    "filtering": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "searchMode": {
+          "enum": [
+            "substring",
+            "fuzzy"
+          ],
+          "description": "Initial global-search matching. Fuzzy tolerates one edit for words of 4-8 characters and two for longer words. Column filters remain exact/substring as configured."
+        },
+        "placement": {
+          "enum": [
+            "header",
+            "toolbar"
+          ],
+          "description": "Show basic column filters in header popovers or the toolbar."
+        },
+        "defaultMatch": {
+          "enum": [
+            "and",
+            "or"
+          ],
+          "description": "Initial advanced-rule joiner: all rules (and) or any rule (or). Search and basic filters always combine with the group using AND."
+        },
+        "operators": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "select",
+            "number",
+            "date"
+          ],
+          "properties": {
+            "text": {
+              "$ref": "#/definitions/textOperators",
+              "description": "Allowed advanced text operations. List order determines dropdown order."
+            },
+            "select": {
+              "$ref": "#/definitions/selectOperators",
+              "description": "Allowed advanced operations for columns with a fixed set of choices."
+            },
+            "number": {
+              "$ref": "#/definitions/orderedOperators",
+              "description": "Allowed advanced numeric comparisons, including empty/not-empty checks."
+            },
+            "date": {
+              "$ref": "#/definitions/orderedOperators",
+              "description": "Allowed advanced date comparisons, interpreted in the grid's configured time zone."
+            }
+          }
+        }
+      }
+    },
+    "formatting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Intl locale for formatting, text comparison and built-in component messages. English (en), Arabic (ar, automatic RTL) and German (de) UI catalogs include regional variants such as ar-SA and de-DE. Other valid locales use English UI text with their requested Intl formatting. Apps may override it per dataset."
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Intl time zone (for example UTC or Europe/London) used for date display and filtering."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Three-letter currency code for currency-formatted columns, such as USD or GBP."
+        },
+        "maximumFractionDigits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Maximum decimal digits shown in formatted currency values; record values are not changed."
+        },
+        "dateStyle": {
+          "enum": [
+            "full",
+            "long",
+            "medium",
+            "short"
+          ],
+          "description": "Intl date detail level used by date-formatted columns."
+        }
+      }
+    },
+    "editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "email",
+            "number",
+            "date",
+            "url",
+            "textarea",
+            "select"
+          ],
+          "description": "Input control used for inline editing and the demo Add form. select uses column.options; email and url validate their respective formats, and URLs must use HTTP or HTTPS. Omitting editor makes the column read-only. Inline editing also requires features.allowEditing and a save callback."
+        },
+        "maxLength": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Maximum allowed string length for text-like editors, including textarea. Omit for no configured length limit."
+        },
+        "step": {
+          "anyOf": [
+            {
+              "const": "any"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "description": "Number-input increment, for example 1 or 0.01; any allows arbitrary decimal steps. This is an input hint, not a server-side rounding or integer constraint."
+        }
+      }
+    },
+    "tagColor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^#([a-fA-F0-9]{3}|[a-fA-F0-9]{4}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$"
+        },
+        {
+          "enum": [
+            "aliceblue",
+            "antiquewhite",
+            "aqua",
+            "aquamarine",
+            "azure",
+            "beige",
+            "bisque",
+            "black",
+            "blanchedalmond",
+            "blue",
+            "blueviolet",
+            "brown",
+            "burlywood",
+            "cadetblue",
+            "chartreuse",
+            "chocolate",
+            "coral",
+            "cornflowerblue",
+            "cornsilk",
+            "crimson",
+            "cyan",
+            "darkblue",
+            "darkcyan",
+            "darkgoldenrod",
+            "darkgray",
+            "darkgreen",
+            "darkgrey",
+            "darkkhaki",
+            "darkmagenta",
+            "darkolivegreen",
+            "darkorange",
+            "darkorchid",
+            "darkred",
+            "darksalmon",
+            "darkseagreen",
+            "darkslateblue",
+            "darkslategray",
+            "darkslategrey",
+            "darkturquoise",
+            "darkviolet",
+            "deeppink",
+            "deepskyblue",
+            "dimgray",
+            "dimgrey",
+            "dodgerblue",
+            "firebrick",
+            "floralwhite",
+            "forestgreen",
+            "fuchsia",
+            "gainsboro",
+            "ghostwhite",
+            "gold",
+            "goldenrod",
+            "gray",
+            "green",
+            "greenyellow",
+            "grey",
+            "honeydew",
+            "hotpink",
+            "indianred",
+            "indigo",
+            "ivory",
+            "khaki",
+            "lavender",
+            "lavenderblush",
+            "lawngreen",
+            "lemonchiffon",
+            "lightblue",
+            "lightcoral",
+            "lightcyan",
+            "lightgoldenrodyellow",
+            "lightgray",
+            "lightgreen",
+            "lightgrey",
+            "lightpink",
+            "lightsalmon",
+            "lightseagreen",
+            "lightskyblue",
+            "lightslategray",
+            "lightslategrey",
+            "lightsteelblue",
+            "lightyellow",
+            "lime",
+            "limegreen",
+            "linen",
+            "magenta",
+            "maroon",
+            "mediumaquamarine",
+            "mediumblue",
+            "mediumorchid",
+            "mediumpurple",
+            "mediumseagreen",
+            "mediumslateblue",
+            "mediumspringgreen",
+            "mediumturquoise",
+            "mediumvioletred",
+            "midnightblue",
+            "mintcream",
+            "mistyrose",
+            "moccasin",
+            "navajowhite",
+            "navy",
+            "oldlace",
+            "olive",
+            "olivedrab",
+            "orange",
+            "orangered",
+            "orchid",
+            "palegoldenrod",
+            "palegreen",
+            "paleturquoise",
+            "palevioletred",
+            "papayawhip",
+            "peachpuff",
+            "peru",
+            "pink",
+            "plum",
+            "powderblue",
+            "purple",
+            "rebeccapurple",
+            "red",
+            "rosybrown",
+            "royalblue",
+            "saddlebrown",
+            "salmon",
+            "sandybrown",
+            "seagreen",
+            "seashell",
+            "sienna",
+            "silver",
+            "skyblue",
+            "slateblue",
+            "slategray",
+            "slategrey",
+            "snow",
+            "springgreen",
+            "steelblue",
+            "tan",
+            "teal",
+            "thistle",
+            "tomato",
+            "turquoise",
+            "violet",
+            "wheat",
+            "white",
+            "whitesmoke",
+            "yellow",
+            "yellowgreen"
+          ]
+        }
+      ],
+      "description": "A lowercase CSS named color or a 3, 4, 6, or 8 digit hex color."
+    },
+    "tagColors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/definitions/tagColor"
+        },
+        "color": {
+          "$ref": "#/definitions/tagColor"
+        }
+      }
+    },
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Render a non-removable cell tag. Set default background/text color and optional per-value color overrides. Unspecified colors follow the theme; Minimalist always uses grayscale.",
+      "properties": {
+        "background": {
+          "$ref": "#/definitions/tagColor",
+          "description": "Default tag background. Omit to use the current grid design; Minimalist always uses grayscale."
+        },
+        "color": {
+          "$ref": "#/definitions/tagColor",
+          "description": "Default tag text color. Pair with a contrasting background; omit to use the current grid design."
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/tagColors"
+          },
+          "description": "Map exact raw values to { background, color } overrides, for example { \"Active\": { \"background\": \"#e4f4e8\", \"color\": \"darkgreen\" } }. Missing colors fall back to tag defaults, then the theme. Colors accept lowercase CSS names or 3, 4, 6, or 8 digit hex values."
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "description": "Built-in display only; raw values remain the source for sorting, filtering, editing and CSV. Custom render functions take precedence.",
+      "properties": {
+        "type": {
+          "enum": [
+            "icon",
+            "stock",
+            "progress",
+            "barChart",
+            "rating"
+          ]
+        },
+        "icon": {
+          "enum": [
+            "business",
+            "person",
+            "chart",
+            "document",
+            "check"
+          ],
+          "description": "Decorative icon shown alongside the formatted value."
+        },
+        "changeField": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Numeric stock movement field in percentage points; 2.5 displays +2.5%."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Star rating maximum; defaults to 5. Displayed ratings are clamped to 0..max."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "icon"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "icon"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "stock"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "changeField"
+            ]
+          }
+        }
+      ]
+    },
+    "column": {
+      "description": "A scalar data column or a detail-only child-table definition. Detail entries do not become ordinary parent columns.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/scalarColumn"
+        },
+        {
+          "$ref": "#/definitions/detailColumn"
+        }
+      ]
+    },
+    "detailColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "field",
+        "rowId",
+        "columns"
+      ],
+      "description": "A read-only child table in the parent row's expandable details area. Define this entry in columns, not config. Only one level of nested tables is supported.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Unique within the parent's columns array, including scalar and other detail entries."
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Parent record property containing the child rows. Missing/null means an empty child table; malformed records are reported when expanded."
+        },
+        "header": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Child table heading. Defaults to this entry's id; the parent row ID is included in its accessible name."
+        },
+        "rowId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Child record property containing a unique nonempty string or finite numeric ID, scoped to this table and parent record."
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/scalarColumn"
+          },
+          "description": "Child field definitions. Currency/date formatting, tags, rich displays and independent sorting are supported. Editing, selection, filters, pagination, pinning and recursive child tables are not rendered."
+        }
+      }
+    },
+    "scalarColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "field"
+      ],
+      "description": "IDs must be unique within a grid. options is the single source for record choices, filtering, and select editors.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Required unique column identifier used by sorting, filtering, and saved column preferences. Keep stable when changing the heading."
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Required record property used to read and update the value, for example name reads row.name. Use a unique field per configured column; this is a property name, not a dotted nested path."
+        },
+        "header": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Visible column heading. Standalone DataGrid falls back to id when omitted; the demo app can supply a localized heading."
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "date"
+          ],
+          "description": "Underlying value type for comparisons and validation, not the editor control. Omitted type behaves as text. Use number for numeric comparisons and date for date comparisons."
+        },
+        "filter": {
+          "enum": [
+            "text",
+            "select"
+          ],
+          "description": "Optional basic filter control: text searches the column; select chooses from column.options. Omit to hide its basic filter. Global search and enabled advanced filters remain available."
+        },
+        "options": {
+          "$ref": "#/definitions/choices",
+          "description": "Non-empty, unique string choices shared by record validation, select filtering, and select editing. Required for editor.type select. Define choices here once, not inside editor."
+        },
+        "format": {
+          "enum": [
+            "currency",
+            "date"
+          ],
+          "description": "Display formatter using the grid's formatting settings. currency requires type number; date requires type date. Omit to display the unformatted value. Formatting does not change stored values."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Require a nonempty value when adding a row and show a red asterisk beside its form label, not its table heading. Defaults to false. Optional blank form inputs are omitted. Required creation values cannot be null, even when nullable is true; nullable still controls clearing existing cells."
+        },
+        "nullable": {
+          "type": "boolean",
+          "description": "Allow explicit null values in records and cell edits. Does not make an Add Row field mandatory; required controls creation. Missing optional fields are allowed. Empty values can be matched with advanced isEmpty/isNotEmpty filters."
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Trusted JavaScript regular-expression source for text values, compiled with the Unicode flag; do not include slash delimiters or flags. Use anchors for full-value matching. Applied after basic validation and length limits to Add Row, cell/bulk edits and API record validation."
+        },
+        "patternMessage": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Custom nonblank text displayed when pattern does not match. Applications own translating this message. Requires pattern."
+        },
+        "chartable": {
+          "type": "boolean",
+          "description": "Defaults to true. Set false to exclude this field from chart categories and measures. Detail definitions and array-valued bar-chart columns are always excluded."
+        },
+        "chartSet": {
+          "type": "boolean",
+          "description": "Mark a numeric 0/1 membership field for Venn set-overlap analysis. Exactly 0 or 1 is required for every analyzed record; missing/null values are not interpreted as nonmembers. Choose two or three eligible membership columns in Set overlaps mode."
+        },
+        "min": {
+          "type": "number",
+          "description": "Inclusive lower bound for numeric input and record validation. Omit for no lower bound; must not exceed max."
+        },
+        "max": {
+          "type": "number",
+          "description": "Inclusive upper bound for numeric input and record validation. Omit for no upper bound; must not be less than min."
+        },
+        "sortable": {
+          "type": "boolean",
+          "description": "Whether the column offers sorting. Omitted means true; false removes its sorting control."
+        },
+        "width": {
+          "$ref": "#/definitions/positiveInteger",
+          "description": "Initial width in pixels, within columnSettings.minWidth and maxWidth. Omit to use columnSettings.defaultWidth. Saved user widths take precedence until columns are reset."
+        },
+        "comparator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Registered sort comparator name from lib/grid-functions.js. Programmatic client columns may instead supply a function."
+        },
+        "sortValues": {
+          "$ref": "#/definitions/choices",
+          "description": "Ascending value order for the priority comparator. Unlisted values tie after listed ones."
+        },
+        "aggregate": {
+          "type": "string",
+          "minLength": 1,
+          "description": "sum, avg, min, max, count or a registered custom aggregation. Programmatic client columns may supply a function receiving non-null values."
+        },
+        "editor": {
+          "$ref": "#/definitions/editor"
+        },
+        "tag": {
+          "$ref": "#/definitions/tag"
+        },
+        "display": {
+          "$ref": "#/definitions/display"
+        },
+        "pinned": {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "description": "Initial horizontal pin side; saved column settings take precedence. Omit for an unpinned column."
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Group heading above adjacent columns. Groups split when hidden/reordered/pinned columns interrupt them."
+        },
+        "groupable": {
+          "type": "boolean",
+          "description": "Allow loaded rows to be grouped by this column. Omitted means true."
+        }
+      },
+      "dependencies": {
+        "patternMessage": [
+          "pattern"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "pattern"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "chartSet"
+            ],
+            "properties": {
+              "chartSet": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "number"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

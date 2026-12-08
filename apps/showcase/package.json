@@ -1,0 +1,21 @@
+{
+  "name": "@datagrid/showcase",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@datagrid/core": "0.1.0",
+    "@datagrid/ui": "0.1.0",
+    "@datagrid/charts": "0.1.0",
+    "@datagrid/dynamic-form": "0.1.0",
+    "@datagrid/data-grid": "0.1.0"
+  }
+}

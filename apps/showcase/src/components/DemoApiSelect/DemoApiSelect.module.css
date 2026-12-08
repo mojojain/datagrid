@@ -1,0 +1,51 @@
+.control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+
+.control select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: var(--ui-subtle);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.control select:focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .control {
+    flex: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .control label {
+    max-width: 8ch;
+    line-height: 1.2;
+  }
+
+  .scenarioSelect {
+    flex: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .control label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

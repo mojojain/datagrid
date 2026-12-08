@@ -1,58 +1,144 @@
 # Dynamic Data Grid
 
-A reusable React data grid with a complete Default showcase and employee, sales,
-and blog demos.
+A reusable React data grid with a product homepage, three-tab interactive demo,
+rich-grid showcase, feature catalog and integration documentation.
 Built with Next.js, JavaScript, and CSS Modules.
+
+## Workspace quick start
+
+```bash
+npm ci
+npm run dev
+```
+
+The root commands still work: `dev`, `start`, and `build` target the Next.js
+showcase in `apps/showcase`; tests and ESLint run across the workspace.
+Existing databases stay in the root `.data/` directory. No data migration is
+required, and `GRID_DATABASE_PATH` / `PRODUCTS_DATABASE_PATH` still override it.
+
+The reusable suite consists of five source packages:
+
+| Package | Public entry |
+| --- | --- |
+| `@datagrid/core` | Framework-independent query, aggregation, and validation |
+| `@datagrid/ui` | Shared React controls and scoped theme/direction contexts |
+| `@datagrid/charts` | Standalone `Charts`, builder/workspace, renderers, data engine, schema, catalogs and saved settings |
+| `@datagrid/dynamic-form` | `DynamicForm` and `AddRecordDrawer` |
+| `@datagrid/data-grid` | `DataGrid` and `ApiGrid`, with form composition and a thin charts integration |
+
+Use `@datagrid/data-grid/charts` for a grid with the chart builder and saved charts
+above the table. The chart package owns every chart UI, data-analysis routine,
+definition/default/schema, translation, clipboard action and persistence hook.
+The grid only supplies scoped data/remote transport, a placement host and a
+preference namespace. Its schema delegates chart validation to the chart package.
+The base grid uses the form package for its default Add Row drawer. It also
+accepts `renderCharts` and `renderAddForm` slots for custom integrations;
+`ApiGrid` accepts `GridComponent` and `renderCreateForm` for the same composition.
+
+Each package has an explicit export map; React is a peer dependency, and only
+the showcase depends on Next.js. These are private workspace source packages,
+not published npm releases: consuming bundlers must compile JSX and CSS Modules.
+No new build system or state-management dependency is required.
+
+English, Arabic and German message catalogs belong to their packages, while
+website and dataset labels remain in the showcase. Component locales select
+built-in translations and formatting; Arabic also enables RTL automatically.
+There is no website language selector.
+
+### Component languages
+
+Set `formatting.locale` in a grid's partial configuration. Regional variants
+select the same language catalog:
+
+```jsx
+<DataGrid rows={rows} columns={columns} config={{ formatting: { locale: "ar-SA" } }} />
+<DataGrid rows={rows} columns={columns} config={{ formatting: { locale: "de-DE" } }} />
+```
+
+The grid's optional `locale` prop overrides that setting. Standalone
+`ChartFigure` and `ChartTypePicker` accept `locale`; `DynamicForm` and
+`AddRecordDrawer` accept `locale` or read `config.formatting.locale`.
+For a standalone chart picker, pass the same locale to
+`getChartChoices(data, categoryColumn, locale)` to localize compatibility reasons.
+The chart-package data helpers also accept an optional locale argument for
+localized validation messages and empty category labels.
+
+Use the shared provider to give multiple components one default:
+
+```jsx
+import { LocaleProvider } from "@datagrid/core/i18n";
+
+<LocaleProvider locale="ar-SA">
+  <DataGrid rows={rows} columns={columns} />
+  <ChartFigure data={chartData} type="bar" columns={columns} />
+  <DynamicForm config={{ rowId: "id" }} columns={columns} onCreate={createRecord} />
+</LocaleProvider>
+```
+
+Explicit component/config locales take precedence over the provider. English
+is the default; other valid Intl locales retain their requested formatting and
+use English built-in messages. Column headers, field names, row values,
+custom content and external API error messages remain application-owned: supply
+their translations yourself. Changing locale does not change the currency,
+time zone or record values. Localization state is scoped to each provider/grid,
+not a mutable process-wide language.
 
 ## Start here: data and config
 
 The flow is explicit:
 
-1. A page chooses its dataset: `<RecordsGrid config={datasetConfigs.sales} />`.
+1. An integration chooses its dataset: `<RecordsGrid config={datasetConfigs.sales} />`.
 2. `RecordsGrid` fetches the records and applies the live session preview
-   unless the page supplies an independent grid config, as Sales does.
-3. It renders `<DataGrid rows={rows} config={config} />`, plus mutation callbacks.
-4. `DataGrid` reads `config.columns` and `config.rowId`, and handles the table UI.
+   unless the integration supplies an independent grid config.
+3. It renders `<DataGrid rows={rows} columns={columns} config={config} />`, plus mutation callbacks.
+4. `DataGrid` reads the column model separately from behavioral config and row identity.
 
 | What you want to change | Where it lives |
 | --- | --- |
-| Default columns, headers, and row ID | `columns` and `rowId` in [config/grid.json](./config/grid.json) |
-| Sales columns, API binding, and grid settings | The `config` object in [app/sales/page.js](./app/sales/page.js) |
-| Products example with separate API endpoints | The `config` object in [app/products/page.js](./app/products/page.js) |
-| Sales API validation, page-size limits, and server-generated IDs | `datasets.sales` in [config/app.json](./config/app.json) |
+| Default columns and headers | [columns.json](./packages/data-grid/src/schema/columns.json), separate from config |
+| Default row ID and grid behavior | [grid.json](./packages/data-grid/src/schema/grid.json) |
+| Three-tab demo columns, records, and grid settings | [demo-datasets.jsx](./apps/showcase/src/components/DemoPage/demo-datasets.jsx) |
+| Products example with separate API endpoints | [Products API contract](./apps/showcase/src/app/api/products/README.md) |
+| Sales API validation, page-size limits, and server-generated IDs | `datasets.sales` in [apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json) |
 | Employee or blog columns | `datasets.employees.columns` / `datasets.blogs.columns` in the same file |
-| Column headings and other UI text | [config/placeholders.js](./config/placeholders.js) |
-| Shared grid defaults, themes, and feature switches | [config/grid.json](./config/grid.json) |
-| API loading, errors, retries, and mutation wiring | [RecordsGrid](./components/RecordsGrid/RecordsGrid.jsx) |
-| Table rendering and interaction | [DataGrid](./components/DataGrid/DataGrid.jsx) |
-| Demo seed records | [services/mock-data.js](./services/mock-data.js) |
-| App header, navigation, and demo selector | [AppShell](./components/AppShell/AppShell.jsx) |
+| Column headings and other UI text | [apps/showcase/src/configs/placeholders.js](./apps/showcase/src/configs/placeholders.js) |
+| Shared grid defaults, themes, and feature switches | [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json) |
+| API loading, errors, retries, and mutation wiring | [RecordsGrid](./apps/showcase/src/components/RecordsGrid/RecordsGrid.jsx) |
+| Table rendering and interaction | [DataGrid](./packages/data-grid/src/components/DataGrid/DataGrid.jsx) |
+| Demo seed records | [apps/showcase/src/server/mock-data.js](./apps/showcase/src/server/mock-data.js) |
+| Documentation header, navigation, and demo context | [AppShell](./apps/showcase/src/components/AppShell/AppShell.jsx) |
 
 Open **Documentation** (`/configuration`) for settings, **APIs** (`/apis`)
 for the reusable Products API contract, and **Architecture** (`/architecture`)
 for an annotated folder tree and a flowchart of the grid's client and server paths.
-The [Mermaid source](./app/architecture/datagrid-flow.mmd) is checked in alongside
-the [rendered SVG](./public/datagrid-flow.svg), so the page needs no Mermaid runtime.
+Open **Features** (`/features`) for a searchable capability catalog covering
+sorting/filtering, hierarchy, editing, rendering, platform support, and additional
+implemented features. Each capability is marked **Available**, **Partial**, or
+**Not available**, with implementation limits rather than roadmap promises.
+Counts are derived from the deduplicated catalog in
+[apps/showcase/src/configs/features.js](./apps/showcase/src/configs/features.js), not from demo feature flags.
+The [Mermaid source](./apps/showcase/src/app/architecture/datagrid-flow.mmd) is checked in alongside
+the [rendered SVG](./apps/showcase/public/datagrid-flow.svg), so the page needs no Mermaid runtime.
 To regenerate the SVG, run the following with a Puppeteer-compatible browser:
 
 ```bash
 npx --yes --package=@mermaid-js/mermaid-cli@11.12.0 mmdc \
-  -i app/architecture/datagrid-flow.mmd -o public/datagrid-flow.svg -b transparent
+  -i apps/showcase/src/app/architecture/datagrid-flow.mmd -o apps/showcase/public/datagrid-flow.svg -b transparent
 ```
 
-Dataset pages are normal components that explicitly pass their config. They do
-not forward to a shared template page or rely on the current URL to choose grid
-columns. The home page renders the configured default dataset without redirecting.
-The shell uses the URL only for navigation highlighting and the demo selector.
-`config/app.js` validates the saved app file; its named `datasetConfigs` export
+The index route (`/`) is a standalone product homepage. `/demo` contains Employee
+Management, Project Management and Stock Ticker tabs.
+The former `/default`, `/employees`, `/sales`, `/products` and `/blogs` pages
+have been deleted, not redirected. Their sample data, reusable grid components
+and API routes remain available. The shell uses the URL for navigation highlighting.
+`apps/showcase/src/configs/app.js` validates the saved app file; its named `datasetConfigs` export
 contains dataset definitions with default columns/row ID filled in when omitted,
 while its default export resolves all grid settings for the demo API handlers.
 
-### Default showcase
+### Retained default dataset configuration
 
-Open **Default** in the sidebar (`/default`). The home page also opens this
-dataset by default. Its columns are defined once in
-[config/grid.json](./config/grid.json), not duplicated in the app config.
+The Default dataset has no dedicated page. Its reusable columns are defined once
+in [columns.json](./packages/data-grid/src/schema/columns.json), not duplicated in the app config.
 
 The 100 sample records demonstrate:
 
@@ -62,25 +148,912 @@ The 100 sample records demonstrate:
 - Search, basic/advanced filters, multi-sort, pagination, resize/reorder,
   selection, inline/bulk editing, creation, deletion, and CSV export.
 
-All feature flags are enabled for Default. Alternate designs, compact spacing,
-and pagination/lazy/none modes remain selectable rather than being forced into
-one incompatible combination. Default's mock API permits editing and bulk editing;
-the existing Employees, Sales, and Blogs demos retain their read-only cells and
-previous API permissions. Mutations use the same persistent SQLite store, with
+Default's mock API permits editing and bulk editing. The retained Employee,
+Sales and Blog APIs keep their existing permissions. Integrations can configure
+designs, spacing and pagination/lazy/none modes independently. Mutations use
+the same persistent SQLite store, with
 separate dataset/scenario scopes.
 
-The reusable integration is still:
+The component API separates data, column definitions and behavior:
 
 ```jsx
-import config from "@/config/grid";
-import DataGrid from "@/components/DataGrid/DataGrid";
+import Datagrid from "@datagrid/data-grid";
 
-<DataGrid rows={rows} config={config} />
+const columns = [
+  { id: "name", field: "name", header: "Name" },
+  { id: "age", field: "age", header: "Age", type: "number" },
+];
+
+const config = { pagination: { mode: "lazy" } };
+<Datagrid rows={data} columns={columns} config={config} />
+<Datagrid rows={data} columns={columns} />
+<Datagrid rows={data} />
 ```
+
+`rows` is the only supported record-data prop; the former `rowData` prop is
+rejected. `columns` is not part of config: passing `config.columns` produces a
+clear error. Omit `config` for shared behavioral defaults, or provide only your
+overrides. When `columns` is omitted and `rows` is nonempty, the grid generates
+its column model from the supplied JSON records.
+
+Inference includes every top-level key across all rows, in first-seen order,
+and uses the key as its heading with the first letter capitalized. Fields whose non-null values are consistently
+finite numbers use numeric sorting and filtering; other fields use text.
+Nested objects and arrays display as JSON text rather than flattened columns.
+Inferred columns are read-only unless you replace them with explicit editor
+definitions. Explicit `columns` always wins. Empty or missing rows continue
+using the independent fallback model because there are no fields to infer.
+
+With rows, columns and config all omitted, `<Datagrid />` includes a built-in, read-only
+**Sample data preview** with 20 visible synthetic records. Its headers describe
+the supported types: Text, Email, Number, Currency, Date, URL, Textarea, Select,
+Tag, Icon, Stock, Progress, Bar chart, and Rating. The preview belongs to the
+data-grid package; pages do not need to import sample data or register a dataset.
+
+| Props | Result |
+| --- | --- |
+| No `rows`, `columns` or `config` | Missing-data warning plus the 20-row sample preview |
+| `columns` and/or `config` without `rows` | An empty table with a plain missing-data message in a full-width body cell |
+| `rows={[]}`, with or without config | An intentionally empty grid; no sample data or warning |
+| Nonempty `rows`, with or without config | The supplied records; never replaced with sample data |
+
+The message reads: "No data was provided. Pass your records using the rows
+prop." Inside a configured table it is plain text, without a warning box.
+The unconfigured sample preview still shows its warning above the table. Configured
+grids retain their headers and controls when data is missing. Empty-state and
+missing-data messages are left-aligned inside the table body. The preview
+does not receive consumer mutation callbacks, history, or saved-state keys and
+does not synchronize its query into the page URL. When real data arrives, it
+replaces the preview without retaining the sample's search or sorting state.
+Explicit invalid values such as `rows={null}` still produce validation errors.
+Server-backed grids continue loading from their configured source without a
+missing-data warning or sample fallback.
+
+Defaults come from [grid.json](./packages/data-grid/src/schema/grid.json), loaded
+and validated by [grid.js](./packages/data-grid/src/schema/grid.js). Partial
+configuration inherits omitted behavior and `rowId` values. Nested
+option objects merge; supplied option arrays, such as page sizes, replace
+their defaults. The separate `columns` prop replaces the fallback model in
+[columns.json](./packages/data-grid/src/schema/columns.json). Invalid explicit values still produce configuration errors or
+visible recovery warnings rather than being silently accepted.
+
+The default columns describe the built-in record shape, and the default row ID
+field is `id`. Different datasets can supply their own `columns` or omit that
+prop to infer them from rows. Set `config.rowId` or `getRowId` when records use
+another identity field. Pagination uses
+`{ mode: "pagination" | "lazy" | "none" }`, not a string shorthand. Client-side
+lazy mode reveals already-loaded records; server-backed loading needs an adapter.
+
+HTTP responses and adapter results keep their existing `{ rows, total }`
+contracts; `ApiGrid` supplies those records to the grid through `rows`.
+Showcase dataset bindings may group columns, endpoints and behavior for
+orchestration. `splitGridBinding(binding)`, exported from
+`@datagrid/data-grid/validation`, separates such a binding into `{ columns, config }`
+before it reaches the reusable component.
 
 Editing and other write actions also require their save/add/delete callbacks;
 the config never creates API permissions by itself. Use `RecordsGrid` in this
 demo app to supply those callbacks and API states.
+
+## Tabbed live demo
+
+Open **Live demos** from the homepage or visit `/demo` for the standalone product
+playground. It shares the homepage navigation and branding, without the dataset
+sidebar. Three compact, centered tabs each render the real reusable DataGrid:
+
+- **Employee Management** (initial tab): API-backed departments, designations,
+  employment types, salary, performance, details, inline/bulk editing and history.
+- **Project Management**: ownership, delivery status, priorities, progress,
+  budgets and spending.
+- **Stock Ticker**: financial indicators, analyst ratings, mini charts and market data.
+
+Employee Management uses editable synthetic API records; the other two tabs
+retain their read-only samples. All share sorting, filters, selection, pinning,
+resizing, themes, grouping and file exports. Tab navigation
+supports Left/Right arrows, Home/End and normal Tab focus movement.
+
+The **Columns** chips show/hide fields while preserving at least one visible
+column. This is now a core grid row, explicitly enabled by the demo profiles.
+It shares preferences and Undo/Redo with native **Column Settings**. Demo profiles
+also opt into the above-table aggregate summary; Employees keeps its custom
+employee count/total salary/average salary presentation, while other profiles use
+the generic configured-aggregation summary. Both extra rows are off by default
+for other consumers. The first toolbar **Search** icon expands only the
+search controls inline. **Row grouping** and **Advanced filters** have separate
+icon-only buttons in the top toolbar and do not require expanding Search.
+This shared toolbar is available in every DataGrid, not only the demo.
+**Reset demo** restores only the active tab's columns/pins, query, selection and
+grouping, without changing configured designs, other tabs or underlying data.
+Reset, dataset-size selection and simulated API-failure controls live in a
+separate **Demo controls** bar above the grid. They are demo/business orchestration,
+not part of DataGrid's built-in toolbar; search, grouping, filters, charts,
+exports and column settings stay inside the reusable grid.
+
+Each tab preserves its own in-memory query, grouping and selection while
+switching tabs, and uses its configured design. Column preferences use separate storage keys and survive
+refresh until reset; the other view state lasts for the mounted page.
+The default Graphite grid has a scoped product
+accent; other selected designs retain their normal palettes.
+Fictional market data is shared by the homepage, stock tab and showcase through
+[apps/showcase/src/configs/market-data.js](./apps/showcase/src/configs/market-data.js).
+Dataset rows, columns and shared demo configuration live in
+[demo-datasets.jsx](./apps/showcase/src/components/DemoPage/demo-datasets.jsx).
+Arabic locales automatically use RTL. Set `baseConfig.appearance.direction`
+there, or override `appearance.direction` in a dataset configuration, to choose
+a different direction explicitly. There is no RTL/direction selector in the grid UI.
+
+Integrating applications may supply `toolbarActions` and `toolbarContent` React
+nodes to DataGrid and optionally control grouping with `groupBy` and
+`onGroupByChange`. A string keeps single-column grouping; an ordered string array
+enables nested levels. An empty string/array disables grouping; omit these
+props for uncontrolled multi-level grouping. Controlled grouping without a change
+callback is read-only.
+
+### Employee management workflows
+
+The Employee tab starts with **100 employees** and offers **50,000 employees**
+in its Dataset selector. Both modes use server-side pagination (10/20/50/100
+records per page), not a 50,000-row browser DOM. This is the scalable alternative
+to row virtualization; the core is still not a viewport virtualizer. This
+change has not been benchmarked while the user-requested testing pause is active.
+
+The default hierarchy is **Department > Designation > Employment type**.
+The Row grouping icon lets users remove/re-add levels in the desired order.
+Group headers display employee count, total salary and average salary over
+**all matching records**, including records on other pages. Records themselves
+remain paginated; a group can span pages. Client-only profiles without server
+group metadata retain their explicit loaded-row summary scope.
+
+Expand an employee to fetch **Skills**, **Project assignments** and **Employment
+history** from the details API. The three read-only child tables sort independently.
+Loading, errors, Retry/Refresh and aborted requests are handled within the detail
+panel. Details refresh after relevant employee changes. They are synthetic,
+not personal or live third-party employment data.
+
+Inline editors and **Bulk edit** persist changes through the Employee API. This
+profile sets `selection.bulkEditAllFields: true`, so bulk updates support typed
+numeric, date, text, email and dropdown values, one field per operation.
+Successful rows stay updated when other rows fail. The result lists failed IDs
+and reasons; **Retry failed rows** sends only retryable failures. Permanent
+failures stay visible and are not repeatedly resubmitted.
+
+Enable **Simulate partial bulk failure once** to demonstrate transient failures.
+On the initial request, every third selection starting with the second row fails;
+the remaining valid rows succeed. A one-row selection fails once. Retry attempts
+do not inject those failures again. Normal mode does not inject failures.
+
+**Undo/Redo** and keyboard shortcuts interleave grid UI changes with successful
+inline changes and successful bulk subsets. A failed-only operation creates no
+history entry; a successful retry creates its own entry. The current API adapter's
+data history survives view remounts; UI entries belong to the mounted grid.
+Switching between 100 and 50,000 records starts a new view/history stack and uses
+a separate persistent record scope.
+
+Employee and Project profiles still render the same reusable **DataGrid**.
+Employee-specific data, validation and details live in
+[employee-management.js](./apps/showcase/src/configs/employee-management.js),
+[the employee API service](./apps/showcase/src/server/employee-management.js) and demo components,
+not employee-specific branches inside the core grid.
+
+#### Employee API contract
+
+- `GET /api/management/employees?size=100|50000&query=<JSON>` returns
+  `{ rows, total, aggregates, groupAggregates }`. `query.groupBy` is an ordered
+  array of zero to three fields: `department`, `designation`, `employment`.
+  Each group summary has `{ path: [{ columnId, value }], count, aggregates }`.
+  Aggregates include `employeeCount`, `totalSalary`, `averageSalary`, and `salary`
+  (the average used by the salary footer). Summaries precede pagination.
+- `PATCH` with `{ id, field, value }` returns `{ record }`.
+- `PATCH` with `{ ids, field, value, simulatePartialFailures?, attempt? }` returns
+  `{ records, failed: [{ id, message, retryable }], retry }`. IDs are partitioned
+  exactly between successful records and failures. Global input errors reject
+  the request before writing; successful subsets are saved transactionally.
+- Successful writes include `X-Grid-History`. `POST` with
+  `{ history: { token, direction: "undo" | "redo" } }` replays that size-scoped
+  journal and rejects conflicts rather than overwriting later changes.
+- `GET /api/management/employees/:id/details?size=100|50000` returns
+  `{ skills, projects, history }` and rejects unknown employees.
+- Chart and CSV/XLSX/PDF export requests use the same full-filter or selected-ID
+  contracts as other grid adapters, not just visible-page rows.
+
+Custom server integrations opt into `server.grouping` and return validated
+`groupAggregates`. Optional `renderGroupSummary(group)`, `renderSummary(summary)`
+and `renderRowDetails(row)` slots supply domain-specific presentation. `ApiGrid`
+accepts `gridProps` for these slots and `dataGridKey` to reset the view without
+remounting the mutation/history adapter.
+`renderSummary` is invoked only when `toolbar.showAggregateSummary` is enabled
+and at least one column has an active aggregation. Group summaries and custom
+row details keep their independent controls.
+
+## Rich grid showcase
+
+Open **Grid showcase** (`/showcase`) for all seven rich-grid capabilities, with
+illustrative stock data. Existing dataset columns and behavior are unchanged.
+The [showcase config](./apps/showcase/src/app/showcase/page.js) uses the same reusable `DataGrid`.
+
+- Set `features.allowGrouping: true` to offer the **Row grouping** button. It
+  opens **Row Settings** in the same side-panel and drag/checkbox list layout as
+  Column Settings. By default, checkboxes select fields independently: checking
+  another field adds a grouping level without unchecking earlier fields.
+  Unchecking a field removes only that level. Drag selected fields or use
+  Arrow Up/Down to change the outer-to-inner hierarchy. For controlled grouping,
+  use an array-valued `groupBy` for this behavior; an explicitly string-valued
+  `groupBy` keeps single-column selection. The level
+  numbers show the current hierarchy. **No grouping** clears the selection.
+  Pin controls remain in Column Settings. Group
+  headers show row counts and expand/collapse buttons. Grouping applies **after
+  filtering, sorting, and pagination**, to the current page or loaded lazy
+  batches, not the entire API dataset. It does not fetch extra records.
+  Selection and CSV still operate on records, not synthetic group headers.
+  Grouping/collapse state is local to the mounted grid, not saved or URL-shared.
+- Set `column.groupable: false` to exclude a column from the grouping selector.
+- Set `column.group: "Performance"` for a second header tier. Adjacent columns
+  with the same label share a heading; reordering and pin boundaries split
+  groups, while hidden columns are omitted.
+- Set `column.pinned: "left"` or `"right"` for initial pinning. With a
+  `columnSettingsKey`, **Column Settings** shows each row as a drag handle,
+  visibility checkbox, column name, aggregation icon, and pin icon. Clicking the pin icon opens
+  a chooser for **Pin left** or **Pin right**, with **Unpin** when already pinned.
+  The current side is indicated in the chooser and on the icon. Escape or an
+  outside click closes the chooser; choosing an option returns focus to the icon.
+  Pin choices are saved alongside widths/order/visibility. Reset restores configured pins.
+  Resize and hide update pin offsets. Keep the combined pinned widths smaller
+  than the grid viewport so there is room for unpinned columns.
+- The aggregation icon opens an editable chooser. **None** removes a column
+  aggregation; **Count values** counts non-null values. Numeric columns also
+  offer **Sum**, **Average**, **Minimum**, **Maximum**, and registered numeric
+  operations such as **Range**. Existing configured operations and client
+  callbacks remain available. The selected operation is indicated in the
+  chooser and icon tooltip, and is saved with column preferences; Reset columns
+  restores the column model's configured aggregation.
+  Changes update the filtered totals and group summaries without modifying
+  records. Count values is formatted as a number, even for a currency column.
+  Server integrations must honor `query.aggregations` and return full-filter
+  totals, plus matching group aggregates when server grouping is enabled;
+  no page-only approximation is substituted. The Employee demo supports these
+  operation changes in both its filtered and full-group aggregates. Totals are
+  withheld while server results are loading or no rows have been supplied, so
+  values from a previous operation are not shown under a newly selected one.
+  Numeric aggregation failures are shown explicitly while settings remain
+  available to clear or change the operation; no substitute total is displayed.
+- Add `column.display` for a built-in cell display:
+
+  | Display | Configuration | Raw value |
+  | --- | --- | --- |
+  | Icon + text | `{ type: "icon", icon: "business" }` | Text/number; also works with `format` |
+  | Stock | `{ type: "stock", changeField: "dailyChange" }` | Numeric price; `row.dailyChange` is percentage points, e.g. `2.5` shows `+2.5%`; use `format: "currency"` |
+  | Percentage bar | `{ type: "progress" }` | Number on a 0–100 scale |
+  | Mini bar chart | `{ type: "barChart" }` | Array of finite numbers; supports negative values and a zero baseline |
+  | Read-only stars | `{ type: "rating", max: 5 }` | Number; fractional stars supported; `max` defaults to 5 (1–10 allowed) |
+
+  Icon names: `business`, `person`, `chart`, `document`, `check`. For other icons
+  or content, use the existing `render(value, row)` callback.
+  Custom renderers take precedence over `display`. Numeric visuals clamp only
+  the displayed progress/rating; raw sorting/filtering/editing/CSV are unchanged.
+  Set chart columns to `sortable: false, groupable: false` where appropriate.
+  Missing values retain **Not provided**; empty charts show **No chart data**,
+  and malformed visual data is reported explicitly. Charts and ratings have
+  accessible text alternatives. The Minimalist design keeps visuals grayscale.
+
+### Expandable row details
+
+The **Inventory by warehouse** example on `/showcase` demonstrates a master/detail
+grid. Click a row's chevron (or focus it and press Enter/Space) to open another
+table underneath. Multiple rows can be open at once.
+
+Define child tables in the same `columns` array as the parent fields:
+
+```jsx
+const columns = [
+  { id: "product", field: "product", header: "Product" },
+  {
+    id: "warehouses",
+    field: "warehouses",
+    rowId: "id",
+    header: "Warehouse stock",
+    columns: [
+      { id: "warehouse", field: "warehouse", header: "Warehouse" },
+      { id: "available", field: "available", header: "Available", type: "number" },
+    ],
+  },
+];
+const config = { rowId: "sku" };
+const rows = [{
+  sku: "INV-100",
+  product: "Keyboard",
+  warehouses: [
+    { id: "LON", warehouse: "London", available: 80 },
+    { id: "BRS", warehouse: "Bristol", available: 18 },
+  ],
+}];
+
+<DataGrid config={config} columns={columns} rows={rows} />
+```
+
+An entry with `columns` is a detail-table definition, not an ordinary parent
+column. It requires `id`, `field`, `rowId` and a nonempty child `columns` array;
+`header` is optional and defaults to `id`. Its `id` must be unique alongside
+the other parent definitions. Scalar-only settings such as parent filtering,
+pinning and editing do not apply to a detail entry. Multiple detail entries
+render their tables in definition order beneath the same row chevron.
+
+Config is behavior-only: `rowDetails: { enabled: false }` hides expansion without
+removing the child models. The default is enabled; no `rowDetails` config is
+needed when definitions are present. This switch also controls custom
+`renderRowDetails` content. Partial overrides inherit the shared defaults.
+
+Detail tables are deliberately limited to **read-only cell displays and
+independent sorting**. Click a heading to cycle ascending/descending/unsorted;
+set a child column's `sortable: false` to disable its sorting. They inherit
+the parent grid's formatting and theme, including currency/date formatting,
+tags and rich displays. Child columns use field-based JSON definitions.
+There are no child search, filters, editing, selection, exports, pagination,
+column-settings controls, pinning, grouped headers or recursive expansion.
+
+Parent selection, filtering, CSV, pagination, grouping and pinned-column offsets
+still operate on scalar parent columns/records only. Detail definitions do not
+appear in parent Column Settings, charts or Add Row forms. They do not contribute
+width or enter scalar record/query validation. Detail tables have their own bounded
+scroller. Expanded row IDs live only in the mounted grid; child sorting resets
+when the child table is closed or otherwise unmounted. Missing/null child
+fields show **No detail records**; malformed arrays or duplicate/missing child
+IDs show an error. Child IDs need only be unique within their own table and parent.
+
+For API-backed grids, include the configured child-array field in each returned
+parent record. Expansion itself does not make an additional API request.
+Omit detail-column definitions and `renderRowDetails` to retain flat-grid behavior.
+Use `renderRowDetails(row)` for custom API-backed detail components, as in the
+Employee tab; it takes precedence over embedded detail definitions.
+
+Migration: `config.rowDetails.field`, `rowId`, `title` and `columns` are no longer
+supported. Move them into a detail entry in the `columns` prop, add its unique
+`id`, and rename `title` to `header`. Invalid optional detail definitions produce
+configuration warnings and are omitted rather than rendered as scalar cells.
+Child definitions must be scalar; recursive detail tables remain unsupported.
+
+## Advanced grid capabilities
+
+The grid also includes custom sorting, fuzzy search, aggregates and summary rows,
+XLSX/PDF export, reversible API mutations, a High contrast design, and grid-level
+RTL. Row drag-and-drop is intentionally not implemented.
+
+### Comparators, fuzzy search and aggregates
+
+```jsx
+const columns = [
+  { id: "name", field: "name", comparator: "length" },
+  { id: "priority", field: "priority", comparator: "priority", sortValues: ["Urgent", "Normal", "Low"] },
+  { id: "amount", field: "amount", type: "number", format: "currency", aggregate: "sum" },
+  { id: "score", field: "score", type: "number", aggregate: "avg" },
+  { id: "spread", field: "price", type: "number", aggregate: "range" },
+];
+```
+
+Client-only programmatic columns may instead use
+`comparator(leftValue, rightValue, leftRow, rightRow, column)` or
+`aggregate(nonNullValues)`. Comparators must return a finite number; aggregate
+functions return a finite number or `null`. Missing sort values stay last in
+both directions and ties retain their existing order.
+
+Register shared/server functions in [packages/core/src/data/grid-functions.js](./packages/core/src/data/grid-functions.js).
+APIs accept registered **names**, never executable functions. Built-in
+aggregates are `sum`, `avg`, `min`, `max`, and non-null `count`; `range` is the
+included custom example. Numeric aggregates ignore nulls; empty sum/count is
+zero and empty average/min/max/range is null. Unknown functions and invalid
+aggregate values fail explicitly.
+
+Set `filtering.searchMode: "fuzzy"` in configuration to enable fuzzy matching.
+There is no search-mode selector in the grid UI. Substring matching remains
+the default (`"substring"`).
+Fuzzy matching tolerates one insertion/deletion/substitution/transposition in
+4-8 character words, and two edits in longer words. Short words are not fuzzy.
+Column filters remain unchanged. Configuration controls the mode for client
+queries, server queries and exports; saved preferences and shared URLs cannot
+override it. The mode is not saved as a view preference.
+
+The sticky **Filtered totals** footer covers every filtered record before
+pagination. Group summary rows describe **loaded rows only**, matching the
+existing grouping scope. Products demonstrates full server-side stock totals and
+average price; Market watch demonstrates a named custom price-range aggregate.
+The query extensions are `searchMode`, `comparators` (column ID to
+`{ name, sortValues? }`), and `aggregations` (column ID to operation name).
+When aggregates are requested, return `aggregates: { [columnId]: number | null }`
+alongside the normal paged response. Missing/malformed totals are an API error,
+not silently replaced with totals from the visible page.
+
+### Optional rows above the table
+
+The reusable grid supports the demo's column chips and aggregate summary without
+requiring page-level controls:
+
+```js
+toolbar: {
+  showColumnVisibility: true,
+  showAggregateSummary: true
+}
+```
+
+Both settings default to `false` in the core defaults and may be enabled
+independently. Put them in behavior config, not column definitions. The rows sit
+below the main toolbar/custom toolbar content, with column chips before the
+summary.
+
+- **Column visibility:** shows all scalar columns in their configured preference
+  order, with pressed/unpressed chips and a visible/total count. At least one
+  column must remain visible. Detail-table definitions are excluded. Changes
+  use the same preferences as Column Settings and participate in Undo/Redo.
+  Preference keys enable browser persistence; without a key, changes stay local
+  to the mounted grid. The strip scrolls horizontally on narrow grids and follows
+  the current design, locale and direction.
+- **Aggregate summary:** appears only when enabled and at least one column has an
+  active aggregation. It shows the full filtered row count and each configured
+  aggregate's field name, operation and formatted value, including aggregates
+  on hidden columns. Count results are numbers rather than currency; currency
+  aggregates inherit field formatting. Null results show a dash. Column Settings
+  aggregation changes update the strip.
+- Client summaries use all matching rows before paging/lazy slicing. Server
+  summaries use validated full-query `aggregates` and the response's total count;
+  they are never estimated from the loaded page. Loading and unavailable totals
+  are reported explicitly rather than shown as zero.
+
+`renderSummary({ aggregates, total, loading })` can replace the enabled strip's
+presentation. Existing custom-summary consumers must opt in with
+`toolbar.showAggregateSummary: true`; disabling the option also disables that
+slot. These switches do **not** disable or change the totals row inside the
+table or grouped summary rows.
+
+### Excel and PDF exports
+
+The icon-only **Export** action first offers **CSV**, **Excel**, and **PDF**.
+With no selection, choosing a format exports filtered records immediately.
+With selected rows, a second menu offers **Export filtered rows** and
+**Export selected rows**, with **Back to formats** to change the format.
+All preserve visible-column order and export raw values rather than renderer
+markup. Selected exports include selected records hidden by the current filters.
+Server exports operate on the whole matching dataset, not the current page.
+
+Demo GET endpoints accept `format=csv|xlsx|pdf`, JSON-encoded `columns`, optional
+JSON-encoded `ids`, and `direction=ltr|rtl`, alongside the existing query.
+Products accepts the equivalent fields on `POST /api/products/query`; bind that
+endpoint with `api.exportUrl`. Custom adapters can implement
+`exportRows(query, { format, columns, ids?, direction })` returning a Blob.
+
+Server XLSX/PDF generation is streamed with backpressure and cancellation.
+XLSX keeps numbers/booleans typed and formula-like input as text. It supports
+1,048,575 records plus its header; larger exports must use CSV. PDF repeats
+headings across pages and embeds licensed Noto fonts for supported Latin/Arabic
+glyphs. Unsupported glyphs or rows too tall for one PDF page fail explicitly;
+use XLSX/CSV for those records. Font files and their license are in
+[apps/showcase/public/fonts/](./apps/showcase/public/fonts/). Exports do not include synthetic group/summary
+rows or renderer-specific styling.
+
+### Integrated charts
+
+The icon-only **Create chart** action opens a data-first, grid-themed dialog.
+The dialog omits introductory copy, the data-step label, the general units hint,
+and the preview eyebrow. Standalone `ChartFigure` retains its preview eyebrow
+unless `showPreviewLabel={false}` is passed. Chart-type descriptions, including
+the Radar guidance, are omitted from all chart figures.
+Choose a category, numeric value fields, and **Sum**, **Average**, or **Row count**,
+then select **Find compatible charts**. Row count works without numeric columns.
+After reading the actual selected or filtered data, the dialog displays
+70-by-70-pixel thumbnail cards for 16 types: **Bar**, **Horizontal bar**, **Stacked bar**,
+**Line**, **Area**, **Scatter**, **Bubble**, **Pie**, **Donut**, **Radar**,
+**Heatmap**, **Waterfall**, **Venn**, **Quadrant**, **Nightingale**, and **Slope**,
+instead of a chart-type dropdown.
+
+The chart chooser sits below the visualization in a single-row horizontal
+carousel, with previous/next arrows, touch/trackpad scrolling and no wrapping.
+It has no visible heading, compatibility count or instruction paragraph;
+chart names and compatibility details remain available through labels/tooltips.
+Compatible cards are enabled, a suitable chart is recommended and previewed,
+and tooltips/accessibility descriptions explain disabled cards. Compatible types
+always appear before incompatible types, preserving their relative order within
+each group; this also applies to choices supplied directly to `ChartTypePicker`.
+Switching cards reuses
+the analyzed result without another API request or silently changing chosen
+fields. Changing the data settings clears the old recommendations until analyzed
+again. The selected thumbnail receives keyboard focus after analysis without scrolling
+past the visualization; the selected thumbnail is kept within the carousel viewport.
+At desktop widths (1024px and up), the chart dialog stays within the viewport
+with no scrolling on the modal body. Data controls, oversized charts, long
+legends and the expanded data table have bounded internal scroll areas.
+Ordinary charts scale to fit their preview area. Smaller screens retain a
+scrollable modal body.
+
+- Bar and Horizontal bar support negative values and multiple series.
+- Line and Area need values in at least two adjacent categories of a series.
+  Date categories favor a Line recommendation; missing values leave gaps.
+- Stacked bar needs at least two non-negative series with Sum aggregation and
+  finite category totals.
+- Scatter needs exactly two measures and at least two categories with complete
+  value pairs. Each point is an aggregated category, not an individual record;
+  categories missing either value remain in the data table but are not plotted.
+- Bubble needs exactly three measures, in selection order: X, Y, then bubble
+  area. Sizes must be non-negative, and at least two categories need complete
+  values with positive sizes. Missing values and zero-size points stay in the
+  data table but are not drawn. Field-number badges show the selection order.
+- Radar needs 3-12 category axes, at most six value-field profiles, complete
+  non-negative values and a positive maximum. All axes share a zero-based value
+  scale; measures should use compatible units.
+- Heatmap needs at least two measures and two categories. Rows represent the
+  selected measures and columns represent categories. Positive/negative color
+  intensity shares one absolute-value scale; crossed cells are missing values,
+  not zero. Exact values remain in tooltips and the data table.
+- Waterfall needs one complete Sum or Row count series and at least two
+  categories. It uses label order, shows increases/decreases and adds a calculated
+  final total. Intermediate running totals must remain finite; the calculated
+  total also appears in the data table.
+- Pie and Donut need one non-negative Sum or Row count series, a positive total,
+  and at most 12 categories. Average is not treated as an additive composition.
+- Quadrant needs two measures and at least two complete category pairs. Its four
+  regions compare aggregated categories, not individual records. Dividers start
+  at the midpoints of the observed X/Y ranges and can be edited with **Apply
+  dividers**. Values must be finite and inside the displayed axis ranges.
+  Points on a divider use the high side. Legend counts are category counts.
+  Heatmap remains the separate matrix-style visualization.
+- Nightingale is a polar-area chart with equal-angle sectors. Radius is scaled
+  by the square root of the value, so sector **area** encodes magnitude. It needs
+  one complete, non-negative Sum/Average/Row count series, a positive value, and at most
+  24 categories. It does not silently convert missing values to zero.
+- Slope compares the first and second selected measures for each category on a
+  shared scale. At least one complete pair is needed; incomplete pairs stay in
+  the data table. Category labels are vertically packed, and larger results
+  scroll rather than overlap. Endpoint values and changes are available on marks.
+
+All 16 chart types share an interaction layer:
+hover/focus for a themed detail card, click/tap or Enter/Space to pin a mark, and
+Escape or a background click to dismiss. Focus the SVG and use arrow keys,
+Home/End to navigate marks in data order without scrolling the surrounding page.
+Other marks dim while one is inspected. Detail cards reposition within the plot,
+support pointer interaction, and respect reduced-motion preferences. Exact data
+tables remain available to assistive technology even when visually hidden.
+Mouse/touch selection does not draw a focus rectangle around the clicked mark;
+keyboard navigation retains its visible focus indicator.
+
+#### Exact Venn set overlaps
+
+Venn does not infer intersections from category sums. Declare explicit binary
+membership columns, independently of other chart measures:
+
+```js
+{ id: "knowsReact", field: "knowsReact", header: "React skill",
+  type: "number", min: 0, max: 1, chartSet: true }
+```
+
+In Create chart, choose **Data model → Set overlaps**, then select two or three
+membership fields. This mode counts exact memberships over the full filtered or
+selected record scope; category and numeric-aggregation selectors are not used.
+`venn` and `count` must be allowed. The series limit must accommodate the selected
+sets, and the category limit must allow all four/two-set or eight/three-set regions.
+Every analyzed record needs an explicit `0` or `1` for every selected field.
+Missing/null memberships are errors, never silently counted as nonmembers.
+`chartSet: true` also rejects nonbinary values in shared field validation.
+Mark fields `required: true` if all newly added records must carry membership.
+
+Venn circle geometry is deliberately **schematic**, not area-proportional.
+Numbers show exact, mutually exclusive regions; the outside count belongs to no
+selected set. The legend shows each full set's size, including its overlaps.
+The data table includes every region, including zero counts and the outside region.
+No rows are duplicated in region totals, and no fabricated overlaps are displayed.
+
+The data source is **Selected rows** or **All filtered records**. Selected rows
+include selections hidden by filters or on other pages. All filtered records
+means the entire matching dataset, including rows not currently loaded by lazy
+or server pagination. Charts aggregate values by category; null numeric values
+are ignored and groups with no numeric values remain missing, not artificial
+zeroes. Exact aggregated values are available in **View chart data**.
+
+Charts support up to 50 distinct categories and 12 numeric series. Requests over
+these limits show an error instead of silently truncating records or categories.
+Choose compatible units for shared axes; Scatter has separate X/Y axes.
+Chart controls do not modify grid
+filters, grouping, data, or selection. Close cancels pending chart requests.
+Set `features.allowCharts: false` to hide the chart action.
+
+Configure chart behavior separately from the column model:
+
+```js
+charts: {
+  allowedTypes: ["bar", "line", "pie", "donut"],
+  allowedAggregations: ["sum", "avg", "count"],
+  defaultScope: "auto",
+  defaultType: "auto",
+  defaultAggregation: "auto",
+  showLegend: true,
+  showDataTable: true,
+  limits: { maxCategories: 50, maxSeries: 12 }
+}
+```
+
+Omitted settings inherit the shared defaults, which allow all 16 types and all
+three aggregations. There is no second chart-enabled switch. Automatic scope
+uses the current selection when nonempty, otherwise all filtered records.
+An explicit selected scope requires selected rows. Automatic aggregation chooses
+the first allowed operation compatible with the columns; sum/average need numeric
+fields. An unavailable numeric preference falls back with a visible explanation,
+or shows an error when no allowed operation works.
+
+The preferred type must be allowed, but never overrides mathematical
+compatibility. If it cannot plot the result, the dialog explains its compatible
+replacement. The chooser contains only allowed types. Invalid configuration
+produces the standard configuration warning; the strict configuration validator
+rejects it. Partial limit overrides preserve the other configured limits.
+
+Set `chartable: false` on a scalar column to exclude it from both chart categories
+and measures. This belongs in the columns model, not in `charts`. Detail-table
+definitions and array-valued mini bar charts are excluded automatically. With no
+eligible fields, the chart dialog explains why it cannot generate a chart.
+These settings do not grant or replace API authorization.
+
+Legend and data-table controls default to visible. `showDataTable: false` hides
+the expandable visual panel but retains an exact-value table for assistive
+technology. Standalone `ChartFigure` also accepts `showLegend` and
+`showDataTable` props. `getChartChoices(data, category, locale, charts)` accepts
+the same optional chart policy for restricted, compatibility-aware choices.
+Custom `renderCharts` integrations receive chart settings as `controls.config`,
+alongside `columns`, current `selectedIds`, `locale`, `dataVersion`, `persistenceKey`,
+and `contentHost`. `controls.getData(spec, scope, signal)` supplies
+`{ kind: "rows", rows }` for client data or `{ kind: "aggregated", data }` for
+remote chart results. The chart workspace owns analysis and response validation;
+the grid does not implement chart algorithms. The default composition connects
+these controls to `@datagrid/charts/workspace`.
+
+Limits may be lowered, never raised beyond 50 categories/12 series. Reduced
+limits travel as `chart.limits` in server requests; servers intersect those with
+their own configured caps and reject overflow instead of truncating results.
+The client also validates the returned dimensions. API owners must use the same
+column eligibility/aggregation rules and configure server-side `charts` policy:
+the shared `readChartOptions`, `buildChartData` and `validateChartData` functions
+accept it as an optional final argument after `locale`. Client-only settings
+cannot expand a server's allowed aggregations, fields or limits.
+
+#### Pin charts and copy definitions into config
+
+After generating a chart, choose **Pin above table** to display it above the
+entire grid, including its title and toolbar. Each saved card shows its title
+with icon-only **Copy settings** and **Remove chart** actions at the trailing
+edge, followed by aggregation/fields and record/category counts on the next row.
+The icons retain accessible labels and hover tooltips. **Copy settings** copies
+that chart's JSON definition; paste it into `config.charts.items`. The
+**Copy all chart settings** icon copies the entire items array. The browser does
+not edit project files.
+
+```js
+charts: {
+  items: [{
+    id: "salary-by-department",
+    title: "Average salary by department",
+    type: "bar",
+    scope: "filtered",
+    category: "department",
+    fields: ["salary"],
+    aggregation: "avg"
+  }],
+  persistence: { enabled: true, key: "employees" }
+}
+```
+
+Default `items` is empty. Definitions use **column IDs**, not duplicated columns
+or rows. Each needs a unique `id`, a supported `type`, `fields` and `aggregation`;
+category mode also needs `category`. `scope` defaults to `filtered`. Venn
+definitions use `type: "venn"`, `mode: "sets"`, `aggregation: "count"` and two/three
+membership field IDs, with no category. Optional `showLegend`/`showDataTable`
+override global presentation. Quadrant definitions may include finite
+`dividers: { x, y }`; edited dividers are included in copied/saved settings.
+Saved fixed dividers expand the plotted axes when needed rather than silently
+moving as data changes.
+
+Browser persistence defaults to enabled and inherits the grid's nonempty
+`stateKey` or `columnSettingsKey`. Set `charts.persistence.key` to choose an
+independent namespace. Without a stable key, or when persistence is disabled,
+runtime pins are temporary and the workspace reports that explicitly.
+Only chart definitions are saved—never row data, result values, filters or
+selected record IDs.
+
+Configured definitions form the baseline. Browser changes override matching IDs,
+new config IDs still appear, and removed configured charts remain hidden until
+**Reset saved charts**. Reset clears only this workspace's chart preferences and
+restores `config.charts.items`; it does not change grid preferences or records.
+Storage failures stay visible and failed writes are not reported as saved.
+Clipboard failures expose selectable JSON for manual copying.
+
+Pinned charts follow the current filtered/selected view and refresh after data
+changes. They cover all matching records, not the current page; paging alone does
+not reload their data. A selected-scope chart waits with a selection message when
+no rows are selected. Changed columns, incompatible values, disallowed types and
+API failures appear on the affected card—saved chart types are never silently
+substituted with another kind.
+
+#### Standalone charts without DataGrid
+
+Use the chart package directly for reusable display:
+
+```jsx
+import Charts, { buildChartData } from "@datagrid/charts";
+
+const chartData = buildChartData(rows, columns, {
+  category: "department",
+  fields: ["salary", "bonus"],
+  aggregation: "avg"
+});
+
+<Charts
+  type="radar"
+  data={chartData}
+  columns={columns}
+  config={{ showLegend: true, showDataTable: true }}
+/>;
+```
+
+`data` is the prepared chart-data contract; raw records must first go through
+`buildChartData` or the server chart API. `columns` supplies field metadata and labels;
+when omitted, IDs are used as labels. Renderer config supports `title`,
+`showLegend`, `showDataTable`, `showPreviewLabel` and Quadrant `dividers`.
+`ChartFigure` remains available as the lower-level renderer. `ChartWorkspace`
+owns the builder, pinned cards and copying/persistence; its `getData` adapter
+connects those UI features to a host's current view without importing DataGrid.
+All these implementations, their data engine, defaults/schema and translations
+live in the charts package. Only common UI and foundation utilities are shared.
+
+The workflow is comparable to
+[AG Grid Integrated Charts](https://www.ag-grid.com/react-data-grid/integrated-charts/),
+and the gallery draws on the chart families documented by
+[MUI X Charts](https://mui.com/x/react-charts/) and
+[AG Charts](https://www.ag-grid.com/charts/react/bubble-series/).
+These are independent SVG implementations, not third-party chart integrations
+or a claim of full vendor feature parity. Histogram/box-plot distributions,
+OHLC/candlestick prices, flow links and hierarchical charts need additional
+data contracts; they are not fabricated from category aggregates.
+
+Client grids aggregate their full filtered rows locally. Built-in demo server
+adapters aggregate on the server and return only the bounded chart result, not a
+download of every record. Demo GET endpoints accept a JSON-encoded `chart`
+parameter alongside the normal `query`. Products uses `api.chartUrl` bound to
+`POST /api/products/query`, with the normal query plus:
+
+```json
+{ "chart": { "category": "category", "fields": ["stock"], "aggregation": "sum" } }
+```
+
+Add `ids` inside `chart` for selected records; otherwise the current filters apply.
+When using lower caps, `chart` also contains
+`"limits": { "maxCategories": 10, "maxSeries": 4 }`, for example. Custom servers
+must honor the supplied limits together with their own caps, or explicitly reject
+unsupported requests; a page-only or truncated success response is not a substitute.
+Custom server adapters implement `chartData(query, options, signal)`, or direct
+DataGrid consumers supply `server.chartData`. Category-mode `options` contains `category`,
+`fields`, `aggregation` (`sum`, `avg`, `count`) and optional `ids`/`limits`. A JSON endpoint
+configured through `api.chartUrl` receives the same query and chart payload.
+Responses have this shape:
+
+```json
+{
+  "category": "category",
+  "aggregation": "sum",
+  "series": ["stock"],
+  "rowCount": 2,
+  "groups": [{ "label": "Office", "values": [15] }]
+}
+```
+
+Set-overlap requests instead use explicit membership field IDs and no category:
+
+```json
+{ "chart": { "mode": "sets", "aggregation": "count", "fields": ["knowsReact", "knowsSql"] } }
+```
+
+They support the same optional selected `ids` and restrictive `limits`. The server
+must count memberships from actual matching records, not from already aggregated
+numeric series. The shared `buildChartData` handles both modes. A two-set response
+has this form:
+
+```json
+{
+  "mode": "sets",
+  "category": "__sets",
+  "aggregation": "count",
+  "series": ["__count"],
+  "setFields": ["knowsReact", "knowsSql"],
+  "rowCount": 4,
+  "groups": [
+    { "mask": 0, "label": "Outside all sets", "values": [1] },
+    { "mask": 1, "label": "React only", "values": [1] },
+    { "mask": 2, "label": "SQL only", "values": [1] },
+    { "mask": 3, "label": "React + SQL only", "values": [1] }
+  ]
+}
+```
+
+Bits follow `setFields` order. Every mask from zero through three (or seven for
+three sets) must occur exactly once, including zero-count regions. Counts must be
+non-negative safe integers summing exactly to `rowCount`; selected scope must also
+match the requested ID count. The client validates this contract and localizes
+region labels from its current column headings. Older/custom servers without
+set-mode support must reject the request rather than invent overlaps.
+
+For category data, series IDs follow the requested value-field order. Row count uses `fields: []`
+and returns `series: ["__count"]`; its group values sum to `rowCount`. Responses
+are validated, and deleted/missing selections produce an error. Custom servers
+without a chart adapter show an explicit integration message; visible-page data
+is never substituted for all filtered records.
+
+### Undo and redo
+
+Every grid exposes icon-only **Undo/Redo**, enabled when a corresponding step is
+available. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) operate on the same per-grid
+timeline. Text inputs, textareas and native selects keep their native keyboard
+behavior; shortcuts also work when a settings checkbox has focus.
+
+The timeline includes:
+
+- Search, column filters, advanced rules and their match mode, sorting and Clear all.
+- Column visibility, order, width, pinning, aggregation and Reset columns.
+- Row grouping and its ordered levels, group collapse/expand, and row details.
+- Page navigation, page size, manual Load more, and row selection.
+- Built-in local cell saves and row creation.
+- Successful API edits, bulk subsets, creation and deletion when the adapter
+  supplies history. Products supports its existing update/delete operations.
+
+Consecutive typing in one search/filter field merges within an 800ms pause.
+A column-resize drag is one step, even if the pointer pauses; separate drags
+remain separate. No-op settings and failed saves do not add steps. Opening or
+closing menus, scrolling, automatic lazy-load batches, downloads, and unsaved
+cell/Add Row drafts are not recorded. Custom toolbar widgets and independent
+chart/form/detail-table controls are not implicitly added to the grid timeline.
+
+History retains up to 100 steps across undo/redo and is not saved to browser
+storage. New committed actions after undo clear redo. Undoing preferences writes
+the restored values through the normal storage/URL mechanisms. Changing the data
+source, preference namespace or structural grid configuration resets UI history;
+replacing a standalone client's `rows` array also resets its local-data history.
+Reloading/remounting resets UI history. Client API grids keep their last validated
+rows mounted while history reloads, preserving UI entries; reload errors are
+visible with Retry, and writes/history replay wait for a successful refresh.
+
+Mutation bodies are unchanged; successful responses include `X-Grid-History`.
+Replay uses POST to the demo endpoint (including its scenario), or to
+`api.historyUrl` for external APIs:
+
+```json
+{ "history": { "token": "<server token>", "direction": "undo" } }
+```
+
+Return `{ "history": true }` after replay. SQLite journals retain authoritative
+before/after values and original IDs. Replay is atomic, checks current API
+permissions and rejects conflicts with HTTP 409 instead of overwriting later
+changes. Undoing/restoring creation or deletion requires both creation and
+deletion permissions. Failed replay retains the relevant history entry and shows
+its error. Custom adapters opt in with `subscribeHistory(listener)` and
+`replay(token, direction)`; adapters without replay still have UI history, but
+their remote writes are not presented as undoable.
+
+For direct `DataGrid` integrations, the optional `history` object can expose a
+stable `source`, `subscribe(listener)`, `past`/`future` token arrays, and the existing
+`canUndo`, `canRedo`, `busy`, `error`, `undo()` and `redo()` members. Subscribe
+notifications identify new successful mutations, not replays. Undo/redo must
+throw or resolve `false` on failure. A synchronous `clearRedo()` discards abandoned
+data-redo entries when a UI action starts a new branch. `ApiGrid` supplies this
+bridge automatically.
+Legacy history objects without a subscription retain their data actions as a
+fallback when no UI step is available; a subscription is needed to interleave
+external data commits chronologically.
+
+### High contrast and RTL
+
+Choose **High contrast** in Design, or use `appearance.design: "contrast"`.
+It uses white/yellow on black, overrides custom tag colors, and has tested core
+text contrast. This is not a WCAG conformance certification.
+Arabic locales use RTL by default. Set `appearance.direction: "rtl"` or `"ltr"`
+in the grid configuration to override the locale-derived direction.
+There is no direction selector in the toolbar; the setting is configuration-only.
+Reading order, utility columns, resize gestures, panels and portaled filters
+follow the direction; pinned `left`/`right` remain physical sides. App navigation
+is unchanged. Direction is configuration, not part of shared query URLs.
+
+The website's dark mode uses black and neutral charcoal surfaces, including
+inherited grids, headers, panels and editors. Light-mode colors and intentional
+independent grid designs such as Graphite retain their own palettes.
 
 ## Run
 
@@ -93,13 +1066,27 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Product homepage
+
+The index page is the product landing page, independent of workspace chrome.
+It includes a theme-aware responsive layout, a working sample portfolio preview
+(search, sector filters, sorting and shared rich-cell renderers), capability
+highlights, a copyable integration example and links to `/demo`, the existing demos and
+documentation. Sample market values are illustrative, not live quotes. Capability
+and design counts come from the existing feature catalog and schema.
+
+The page lives in [apps/showcase/src/app/page.js](./apps/showcase/src/app/page.js) and
+[apps/showcase/src/components/HomePage/](./apps/showcase/src/components/HomePage/), with copy in `placeholders.home`.
+It does not load a demo API on entry. The workspace brand links back to `/`;
+dataset routes and their shared providers remain intact.
+
 ## Switch demo datasets
 
 Choose Default, Employees, Sales, or Blogs in the sidebar. Switching loads the new
 dataset and restores its saved filters, sorting, pagination, and columns.
 Row selection starts empty when switching templates or reloading.
 Each dataset has its own page: `/default`, `/employees`, `/sales`, `/products`, and `/blogs`. The root
-URL renders the app's configured `activeDataset` directly. Sidebar links support direct
+URL renders the product homepage. Sidebar links support direct
 loads, refresh, new tabs, and browser Back/Forward without storing grid state in
 the URL. Each template opens its grid directly, with no child pages.
 **Documentation**, under a **Config** eyebrow after Blogs in the sidebar, opens the single `/configuration`
@@ -117,13 +1104,19 @@ visible. Native disclosure controls reuse the shared chevron icon without a
 third-party viewer dependency.
 Below the JSON tree, schema-driven references explain every grid setting,
 including supported values, saved defaults, and practical behavior.
-The compact header and minimalist sidebar use dark navy backgrounds, simple template icons, and subtle
-active states, with keyboard focus and reduced-motion support.
+The workspace uses light surfaces, a custom grid mark, and an indigo accent for
+primary controls and active navigation. Use the header's **Dark mode** switch
+to change the workspace and grid palettes. The preference is saved in this
+browser; until you choose a mode, the workspace follows the system setting.
+Rows and guide sections gradually fade
+in as they enter view in browsers with scroll-driven animation support. Content
+remains fully visible without animations when reduced motion is enabled.
 At tablet and mobile widths (1024px or less), the header hamburger opens the
 sidebar over the page and pauses workspace scrolling until the sidebar closes.
 The sidebar itself scrolls only when its links do not fit. Select a link, click
 outside, or press Escape to close it.
-Set the initially selected dataset in [config/app.json](./config/app.json):
+The legacy integrating-app default remains in [apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json);
+it does not replace the standalone index homepage:
 
 ```json
 "activeDataset": "default"
@@ -158,18 +1151,21 @@ navigation, but ends when the tab closes. It never writes to the configuration
 file, local storage, or server configuration. Storage and clipboard failures are
 shown explicitly. **Reset session** restores the saved defaults. **Copy
 configuration**, in both the editor and Configuration page, copies the full,
-valid document ready to paste into `config/grid.json`.
+valid document ready to paste into `packages/data-grid/src/schema/grid.json`.
 
 Supported JSON edits include design, feature/table/navigation/editing/selection
 options, filter placement, and formatting defaults. Page-size choices must be a
 subset of the saved choices, and the default must be included.
-Default columns, row ID, filter operators, default match, persistence, and column
+Row ID, filter operators, default match, persistence, and column
 sizing limits are read-only in the preview. Change saved default definitions in
-[config/grid.json](./config/grid.json). API endpoints, app startup selection,
+[packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json).
+Column models are not part of that session JSON; edit the separate
+[columns.json](./packages/data-grid/src/schema/columns.json) fallback or pass the
+`columns` prop. API endpoints, app startup selection,
 and dataset-specific column/settings overrides are in
-[config/app.json](./config/app.json). Backend permissions remain enforced; enabling an
+[apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json). Backend permissions remain enforced; enabling an
 editing control here does not grant an API permission. Demo definitions and API
-permissions live in [config/demo-api.json](./config/demo-api.json), outside the
+permissions live in [apps/showcase/src/configs/demo-api.json](./apps/showcase/src/configs/demo-api.json), outside the
 preview document. Use the saved files for changes to read-only settings.
 Session documents saved in the previous format are rejected with an explicit
 restore error; use **Reset session** and reapply any preview changes.
@@ -200,7 +1196,7 @@ works for every template:
 | 10,000 records | All 10,000 records loaded once; client-side processing |
 | 1 million records | Only the requested page is downloaded; API-side processing |
 
-Options are defined in [config/demo-api.json](./config/demo-api.json), separate
+Options are defined in [apps/showcase/src/configs/demo-api.json](./apps/showcase/src/configs/demo-api.json), separate
 from the reusable grid configuration.
 Only the million-row option has `serverSide: true`. Changing scenarios clears
 selection. Large scenarios have separate saved query state and SQLite edits,
@@ -223,29 +1219,30 @@ column order rather than exporting only the current page.
 
 ### Reusable settings versus demo integration
 
-[config/grid.json](./config/grid.json) is a complete default config:
-`rowId`, `columns`, appearance, features, table, pagination, editing, selection,
+[packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json) is a complete default config:
+`rowId`, appearance, features, table, pagination, editing, selection,
 filtering, persistence, column sizing, and formatting. Consumers do not need a template
-collection or the demo app.
+collection or the demo app. Column definitions live separately in
+[columns.json](./packages/data-grid/src/schema/columns.json).
 
-[config/app.json](./config/app.json) owns the demo's `activeDataset`, dataset
+[apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json) owns the demo's `activeDataset`, dataset
 collection, API bindings, ID types/creation rules, and optional dataset-specific
 row IDs, columns, and settings. Default omits columns and row ID to inherit
-them from the grid config. Other datasets retain their own definitions.
-[config/app.schema.json](./config/app.schema.json) validates that app-only
+them from the fallback column model and behavioral defaults respectively.
+Other datasets retain their own definitions.
+[apps/showcase/src/configs/app.schema.json](./apps/showcase/src/configs/app.schema.json) validates that app-only
 document and reuses the grid schema's option and column definitions.
 
-The [Sales page](./app/sales/page.js) declares its complete grid config in the
-page file and passes it directly to `RecordsGrid`. It does not inherit shared
-grid defaults or live Configs previews. Its design dropdown still works and
-saves its own tab preference. The mock Sales API keeps its own contract in
-`datasets.sales` and does not import the page. If you change field names, row
-IDs, or server page sizes, keep the page compatible with that API contract.
+The [tabbed demo profiles](./apps/showcase/src/components/DemoPage/demo-datasets.jsx) supply their
+own rows, columns and grid options. Reusable `RecordsGrid` integrations can pass
+`useSessionConfig={false}` to avoid live Configs previews. The retained sample
+APIs keep their contracts in `datasets`; they do not depend on dedicated pages.
+Keep field names, row IDs and server page sizes compatible with the chosen API.
 
 ### Schema, validation, and overrides
 
-[config/grid.json](./config/grid.json) references
-[config/grid.schema.json](./config/grid.schema.json) through `$schema`. VS Code
+[packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json) references
+[packages/data-grid/src/schema/grid.schema.json](./packages/data-grid/src/schema/grid.schema.json) through `$schema`. VS Code
 uses the local schema for completion, descriptions, allowed values, and structural
 errors. No editor extension or remote schema is required.
 
@@ -264,9 +1261,9 @@ out-of-range widths, missing select choices, and incompatible column formats.
 Cross-field checks run at runtime; JSON Schema alone cannot express all of them.
 Errors identify the relevant configuration path.
 
-[lib/grid-config.js](./lib/grid-config.js) owns reusable validation and resolution.
-[config/grid.js](./config/grid.js) exports the validated complete default config,
-both as `gridConfig` and its default export. [config/app.js](./config/app.js)
+[packages/data-grid/src/data/grid-config.js](./packages/data-grid/src/data/grid-config.js) owns reusable validation and resolution.
+[packages/data-grid/src/schema/grid.js](./packages/data-grid/src/schema/grid.js) exports the validated complete default config,
+both as `gridConfig` and its default export. [apps/showcase/src/configs/app.js](./apps/showcase/src/configs/app.js)
 validates the demo datasets and exports `datasetConfigs` and `activeDatasetName`.
 For datasets that inherit shared defaults, the app's UI and server APIs start
 from the same dataset definition:
@@ -293,7 +1290,7 @@ passed directly to the reusable grid, but not in the validated JSON document.
 
 ### Record navigation
 
-The top-level `pagination` defaults in [config/grid.json](./config/grid.json)
+The top-level `pagination` defaults in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json)
 control how rows are displayed:
 
 ```json
@@ -306,7 +1303,7 @@ control how rows are displayed:
 
 | `mode` | Behavior |
 | --- | --- |
-| `"pagination"` | Previous, numbered pages, ellipses, last page, Next, and page-size selection; the default |
+| `"pagination"` | Labeled rows-per-page dropdown, then Previous icon, current page number, and Next icon; the default |
 | `"none"` | All filtered client-side rows, with no pagination footer |
 | `"lazy"` | Progressively append batches without numbered-page controls |
 
@@ -322,10 +1319,11 @@ or triggers produce an explicit configuration error.
 
 Previous and Next are icon-only chevron buttons with accessible labels.
 Set `showNavigationIcons` to `false` globally, per dataset, or in
-`paginationOptions` to hide these buttons and navigate with page numbers only.
+`paginationOptions` to hide these buttons and navigate using the current-page button.
 The option must be a boolean and applies only to pagination mode.
-Only the current page has a filled background; other page numbers and chevrons
-have transparent backgrounds in every theme, including Minimalist.
+The current page is a plain number button without a dropdown caret or visible
+Go-to-page label, for example `< 41 >`. Its accessible name identifies the page.
+**Rows per page** and its dropdown appear before these navigation controls.
 
 While a server-side page request is pending, the previous page's rows and
 pagination metadata stay visible. Rows are dimmed and interaction is disabled;
@@ -335,22 +1333,23 @@ old one only after a successful response. A failed page request retains the
 previous page and shows an explicit error with Retry. Changing search, filters,
 sorting, page size, or dataset does not reuse unrelated results.
 
-Numbered pagination always includes the first and last pages and a small range
-near the current page, with ellipses for skipped ranges. Grids with more than
-seven pages always reserve seven equal-width number/ellipsis slots; smaller
-grids show all pages. Slot widths accommodate the last page's digit count.
+Click the current page number to open a small scrollable menu listing all pages,
+with room for ten values at a time (fewer in short viewports). Long lists render
+only the nearby options while scrolling, so large server datasets do not mount
+one element per page. The current page is selected and initially visible.
+Use Up/Down, Page Up/Down, Home/End, or type a page number; Enter chooses it.
+Escape dismisses the menu and restores focus. Arabic digits are also accepted.
 The record count stays left and the pagination controls stay right on one line.
+The footer uses 8px vertical padding and 32px-high navigation/select controls
+on both desktop and narrow screens.
 The footer scrolls horizontally on narrow grids instead of wrapping controls.
-Fixed-width page slots keep the controls stable as the current page changes.
+The page button accommodates the last page's digit count without changing width
+when the current page changes.
 Sticky grids keep a fixed 60dvh row viewport, preventing shorter last pages from
 moving the pagination footer vertically.
-Chevrons use a slightly heavier stroke. It does not construct
-one button per page, even for the million-row dataset. The current page uses
-`aria-current="page"`; all page buttons have accessible labels. Previous/Next
-and page buttons are disabled while a server request is pending.
-Go to page and its Go button are available alongside the numbered controls.
-Enter or click Go to navigate to a whole-number page from 1 through the last page;
-invalid values show a field error. These controls are disabled during page requests.
+Chevrons and the page button have accessible labels and are disabled during
+server page requests. There is no separate Go button or text input. Choosing a
+page closes the menu and restores focus to the current-page button.
 
 Lazy mode resets to the first batch after reloading or changing search, filters,
 sorting, or the server dataset revision. Other query preferences still persist.
@@ -364,23 +1363,25 @@ renders every filtered row, which can be expensive for a large dataset.
 
 ### Table appearance and sticky layout
 
-The **Design** dropdown in the grid's own header offers seven designs:
+Grid design is configuration-only. Set `appearance.design` in saved configuration,
+the app's Configs editor, or `appearanceOptions`; the grid has no design selector.
+Six designs are supported:
 
-| Design | Treatment |
-| --- | --- |
-| Classic | Crisp neutral surfaces and blue actions |
-| Ocean | Soft blue headers, cool accents, rounded surface |
-| Forest | Warm cream surfaces and green accents |
-| Plum | Blush surfaces, purple accents, softer corners |
-| Graphite | Dark slate surfaces with light text and controls |
-| Amber | Warm ivory surfaces, honey headers, and bronze actions |
-| Minimalist | Classic's button hierarchy in grayscale; primary actions use black |
+| Design | Configuration value | Treatment |
+| --- | --- | --- |
+| Inherit | `inherit` | Follows the app's color scheme and shared appearance tokens |
+| Graphite | `graphite` | Fixed dark slate surfaces with light text and controls |
+| High contrast | `contrast` | Fixed black surfaces, white text and yellow accents |
+| Light | `light` | Neutral light surfaces, regardless of app color scheme |
+| Dark | `dark` | Black background with neutral near-black secondary surfaces, regardless of app color scheme |
+| Minimalist | `minimalist` | Grayscale surfaces and actions following the app color scheme |
 
-Minimalist follows Classic's shared button hierarchy rather than highlighting
+Minimalist follows the shared button hierarchy rather than highlighting
 every button: secondary controls (including Export, Column Settings, Advanced
 filters, and Go) use light-gray backgrounds, dark text, and subtle borders.
-Primary actions such as Add and form submission use black backgrounds.
-The current page remains black; other pagination buttons stay transparent.
+Primary actions such as Add, form submission and the current page use black
+backgrounds in light mode and white backgrounds in dark mode. Other pagination
+buttons stay transparent.
 
 Each design coordinates primary actions, tinted secondary buttons (including
 Export, Column Settings, and pagination), hover, focus, and disabled states.
@@ -389,21 +1390,22 @@ Only the app header and Configs panel retain independent styling.
 
 ```json
 "appearance": {
-  "design": "classic",
-  "showDesignSwitcher": true
+  "design": "inherit"
 }
 ```
 
-Changing designs preserves records, query state, selection, and column settings.
-The demo stores the choice in the existing tab-session configuration, so copied
-JSON includes the chosen design. Standalone grids use a separate session key
-derived from `stateKey`, `columnSettingsKey`, or `"default"`; provide distinct
-keys for independent grids. Pass `appearanceOptions` to set the initial design
-or hide the selector. To control it yourself, provide `onDesignChange` and feed
-the chosen design back through `appearanceOptions.design`.
+Changing the configured design preserves records, query state, selection and
+column settings. The Configs editor keeps changes in its tab-session configuration,
+so copied JSON includes the configured design. Standalone grids read the current
+`appearance.design` or `appearanceOptions.design` directly; old per-grid session
+design preferences no longer override configuration. The legacy
+`showDesignSwitcher` option is accepted for compatibility but ignored.
 Grid filter popovers and grid-owned panels follow the chosen design; the app
 shell and Configs panel keep their independent styling. Closing the tab ends
 the preview. Minimalist also renders configured colored cell tags in grayscale.
+Retired names (`classic`, `ocean`, `forest`, `plum`, `amber`) are no longer valid
+configuration values. Replace retired values in saved configuration with one
+of the supported names above.
 
 Top-level `table` settings are boolean options that can be combined. Templates
 can override individual settings through their own `table` object; direct
@@ -422,7 +1424,9 @@ can override individual settings through their own `table` object; direct
 - `striped`: alternating row backgrounds.
 - `bordered`: vertical data-column borders. Horizontal row separators remain,
   and the checkbox placeholder never gets a vertical divider.
-- `compact`: reduced cell padding without changing column minimum widths.
+- `compact`: reduces vertical cell padding from 8px to 4px and horizontal
+  padding from 16px to 12px without changing column minimum widths. Rich content
+  can still increase a row's height.
 - `hover`: row highlighting on pointer hover.
 - `sticky`: a scrolling row area fixed at 60% of viewport height, sticky column
   headers, and a full-width footer pinned below the rows inside the grid.
@@ -433,7 +1437,7 @@ The saved demo enables striped, bordered, hover, and sticky; compact is disabled
 are documented beneath the Configuration JSON; unknown names and nonboolean values
 produce explicit configuration errors.
 
-[config/app.json](./config/app.json) holds `activeDataset` and the app-only
+[apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json) holds `activeDataset` and the app-only
 `datasets` object. Datasets can define the following settings (Sales keeps
 grid settings in its own complete config):
 
@@ -453,7 +1457,7 @@ grid settings in its own complete config):
 
 ### Feature switches
 
-Set these top-level defaults in [config/grid.json](./config/grid.json):
+Set these top-level defaults in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json):
 
 ```json
 "features": {
@@ -462,6 +1466,7 @@ Set these top-level defaults in [config/grid.json](./config/grid.json):
   "allowColumnReorder": true,
   "allowSelection": true,
   "allowExport": true,
+  "allowCharts": true,
   "allowAddRow": true,
   "allowAdvancedFilters": true,
   "syncUrl": false
@@ -474,7 +1479,9 @@ override any subset, for example `"features": { "allowExport": false }` under
 At render time, unknown flags are ignored with a warning and nonboolean values
 are replaced with a stated default. The Configs editor rejects both.
 
-- `allowEditing`: shows inline and bulk editing controls for columns with an `editor`.
+- `allowEditing`: enables inline editing for non-ID columns with an `editor`.
+  Client grids save locally when no `onCellSave` callback is supplied; API grids
+  still require a writable adapter. Bulk editing additionally needs its callback.
   Set it to `false` to display read-only cells without removing their editor
   configuration. Selection, deletion, and row creation use their own switches.
 - `allowResize`: shows or hides header resize handles.
@@ -482,10 +1489,12 @@ are replaced with a stated default. The Configs editor rejects both.
   Column Settings. Show/hide controls remain available.
 - `allowSelection`: the single switch for the selection column. `selection`
   configures its bulk-edit and delete actions; there is no second `enabled` switch.
-- `allowExport`: shows or hides the CSV menu.
-- `allowAddRow`: shows or hides Add and its creation drawer.
-- `allowAdvancedFilters`: shows or hides the advanced builder and its tags.
-  The toggle's chevron points up when open and down when closed.
+- `allowExport`: shows or hides the export-format menu.
+- `allowCharts`: shows or hides the integrated, 16-type chart gallery.
+- `allowAddRow`: shows or hides Add Row and its built-in creation drawer.
+  Client grids add locally by default; API grids require a creation callback or
+  writable adapter. Custom `renderAddForm` and `onAdd` integrations take precedence.
+- `allowAdvancedFilters`: shows or hides the icon-only advanced builder and its tags.
   Saved advanced conditions do not filter rows while this feature is disabled;
   search and basic column filters remain available.
 - `syncUrl`: off by default. Turn on **Sync grid state with URL** in Configs
@@ -521,7 +1530,7 @@ change its request format.
 
 Existing saved column widths and order remain in effect until reset.
 Feature switches control the UI only. Demo API permissions are independently
-defined in [config/demo-api.json](./config/demo-api.json):
+defined in [apps/showcase/src/configs/demo-api.json](./apps/showcase/src/configs/demo-api.json):
 
 ```json
 "permissions": {
@@ -568,11 +1577,22 @@ Column example:
 
 - `id` identifies the column and its text label.
 - `field` names the top-level record property to read.
+- `columns` together with `rowId` identifies a detail-only child-table entry;
+  its child model belongs here rather than in the behavior config. See
+  [Expandable row details](#expandable-row-details) for its supported properties.
 - `type`: `"text"` (default), `"number"`, or `"date"`.
 - `format`: `"currency"` or `"date"`; omit for plain values.
 - `filter`: `"text"` or `"select"`; omit for no filter control.
 - `sortable`: defaults to `true`.
-- `nullable`: set to `true` to accept `null`; absent fields remain invalid.
+- `required`: set to `true` to require a nonempty value when adding a row.
+  Defaults to `false`; required fields show a red asterisk in the form only.
+- `nullable`: set to `true` to accept explicit `null` values and clear cell edits
+  to `null`. This is independent of whether an Add Row field is required.
+  Missing optional record fields are allowed; supplied values are still validated.
+- `pattern` and `patternMessage`: optional text-format rule and custom failure
+  message, shared by creation, cell/bulk editing and API record validation.
+- `chartable`: defaults to `true`; set `false` to exclude a scalar field from
+  chart categories and measures without hiding it from the table.
 - `min`: optional minimum for numeric fields.
 - `max`: optional maximum for numeric fields.
 - `options`: one optional list of permitted values, reused for select filters,
@@ -607,11 +1627,12 @@ Tags do not change record values, filtering, sorting, CSV output, or existing
 cell-editing behavior. The Config page includes this example below the settings
 reference. This is a column option, not a global setting.
 
-[config/placeholders.js](./config/placeholders.js) contains text, including
+[apps/showcase/src/configs/placeholders.js](./apps/showcase/src/configs/placeholders.js) contains text, including
 `templates.employees`, `templates.sales`, and `templates.blogs`.
 Each text group defines its sidebar `navigation`, `add` button label, `pageTitle`, table `title`, accessible `region`,
 `loading` text, error-message `subject`/`apiName`, and `columns` labels.
-Shared buttons, pagination messages, metadata, and errors also live there.
+Shared buttons, pagination messages, and errors are composed from package-owned
+English catalogs; metadata and dataset-specific labels remain in the showcase.
 Dynamic messages use small functions rather than a template engine.
 
 To add another dataset:
@@ -619,7 +1640,7 @@ To add another dataset:
 1. Add its binding under `datasets` in the app JSON file.
 2. Add its text group in the placeholders file.
 3. Supply an API returning flat records with the configured fields.
-4. Add its route and optionally set `activeDataset` to the new dataset name.
+4. Add its route and link to it from the workspace. The index remains the product homepage.
 
 For example, the sales API returns:
 
@@ -659,7 +1680,7 @@ Basic column filters open from the filter icon on the right of each configured
 column header. Active filters highlight their icons. Popovers support text or
 dropdown inputs, individual clearing, Escape, and outside-click dismissal.
 Set top-level `filtering.placement` to `"header"` (default) or `"toolbar"` in
-[config/grid.json](./config/grid.json). A template can override it with its own
+[packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json). A template can override it with its own
 `filtering.placement`; direct `DataGrid` consumers use `filteringOptions`.
 
 Basic column filters combine with AND. **Advanced filters** opens an anchored,
@@ -680,7 +1701,7 @@ still apply to the group's results.
 - Sort direction and priority stay in the header icons, without a separate
   sorting summary or Clear sorting button.
 
-Top-level `filtering` in [config/grid.json](./config/grid.json) defines the
+Top-level `filtering` in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json) defines the
 default AND/OR match and available operators for each field type.
 
 Search, filters, conditions, AND/OR match, sorting priorities, page, and page size are
@@ -696,8 +1717,8 @@ Read/write failures are reported without disabling local grid controls.
 
 ## Cell editing
 
-Add an `editor` to a default column in [config/grid.json](./config/grid.json),
-a dataset override in [config/app.json](./config/app.json), or your own column definitions:
+Add an `editor` to a default column in [columns.json](./packages/data-grid/src/schema/columns.json),
+a dataset override in [apps/showcase/src/configs/app.json](./apps/showcase/src/configs/app.json), or your own column definitions:
 
 ```json
 { "id": "authorEmail", "field": "authorEmail", "editor": { "type": "email" } }
@@ -720,7 +1741,7 @@ and `select`. Dropdowns define their shared allowed values once in `options`:
 - `editor.maxLength` limits text length; `editor.step` sets a numeric input's step.
 - Click an editable value to open the editor. Save commits; Cancel or Escape
   discards the draft. Enter submits single-line inputs; textareas retain newlines.
-- Values are validated both in the browser and on the server. Clearing a
+- Values are validated in the browser and, for API writes, on the server. Clearing a
   `nullable` column saves `null`; other empty values are rejected.
 - Save failures keep the draft and show an error for retry. Saved values are
   included immediately in filtering, sorting, and pagination.
@@ -731,7 +1752,42 @@ Editors overlay the cell without changing its layout dimensions. Save (tick)
 and Cancel (cross) float on the right, with accessible labels and tooltips.
 Validation errors appear above the cell without moving rows or columns.
 
-The top-level `editing` settings in [config/grid.json](./config/grid.json)
+**Optional text patterns** belong in column definitions, not shared config:
+
+```js
+{
+  id: "employeeCode",
+  field: "employeeCode",
+  header: "Employee ID",
+  required: true,
+  pattern: "^EMP-[0-9]{5}$",
+  patternMessage: "Use the format EMP-00001.",
+  editor: { type: "text", maxLength: 9 }
+}
+```
+
+Patterns are JavaScript regex source strings, compiled with the Unicode flag,
+without slash delimiters or configurable flags. Use `^`/`$` for whole-value
+matching; double backslashes when escaping inside JSON/JavaScript strings.
+They supplement built-in email/URL/type/choice validation rather than replacing
+it. Length limits are applied before the custom regex. Valid patterns are cached;
+syntax errors, non-text patterns, over-1024-character sources and orphaned
+`patternMessage` values are configuration errors. Runtime grid recovery reports
+and removes invalid rules; strict server configuration validation rejects them.
+
+Optional blank Add Row fields are still omitted, required fields still reject
+empty values, and nullable edits can still save `null`. Regex rules also apply to
+creation fields without an inline editor. Pattern failure uses `patternMessage`
+when supplied, otherwise the built-in localized message. Applications translate
+their own custom messages and must use the same trusted column rules on the API;
+do not accept regex code from untrusted request bodies.
+
+Only use trusted, reviewed patterns. JavaScript regex has no built-in execution
+timeout: caching and source-length bounds do not prevent catastrophic
+backtracking. Avoid ambiguous nested quantifiers and use sensible input-length
+limits; untrusted-pattern support would need a different, bounded execution model.
+
+The top-level `editing` settings in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json)
 control all grids:
 
 ```json
@@ -780,7 +1836,9 @@ visible. Touch devices show them without requiring hover.
 - The header checkbox selects or deselects **only the current page**, without
   changing selections on other pages. It shows a mixed state for a partial page.
 - Selecting rows reveals an action bar immediately below the search/filter toolbar.
-- **Bulk edit** is offered only for configured `select` editors. Choose a column
+- **Bulk edit** defaults to configured `select` editors. Set
+  `selection.bulkEditAllFields: true` only with an adapter supporting other
+  typed editor values. Choose a column
   and value, then Apply once to update every selected row in one request.
 - Selection stays after a successful bulk edit. Filters, sorting, and page totals
   use the saved values immediately.
@@ -790,7 +1848,7 @@ visible. Touch devices show them without requiring hover.
 - Failures preserve the selection and entered value for retry. Clear selection
   removes the selection; switching datasets or remounting starts fresh.
 
-Configure defaults in [config/grid.json](./config/grid.json):
+Configure defaults in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json):
 
 ```json
 "selection": {
@@ -815,27 +1873,32 @@ The response is `{ "records": [ ...updatedRecords ] }`. Deletion sends `DELETE`
 to `api.deleteUrl` (or `api.url`) with `{ "ids": ["ORD-1", "ORD-2"] }`, returning
 `{ "deletedIds": ["ORD-1", "ORD-2"] }`.
 
-The mock APIs validate every ID and the dropdown value before writing. Missing
+The original mock APIs validate every ID and the dropdown value before writing. Missing
 rows reject the entire operation. SQLite transactions roll back every affected
 row if a write fails; edits and deletions survive database reopen/server restart.
-Custom APIs must implement equivalent validation and atomicity.
+Custom APIs must implement equivalent validation and atomicity, or explicitly
+return a complete `{ records, failed, retry? }` partition for partial operations.
+The shared bulk UI retains successful updates and retries only retryable failed
+IDs. Employee Management demonstrates that partial-result contract.
 
 ## Toolbar and drawers
 
 Add actions use the selected design's primary-button treatment; the other toolbar actions stay
-neutral. Advanced filters open beneath their trigger like the Export to CSV menu,
+neutral. Advanced filters open beneath their trigger like the Export menu,
 without a backdrop or drawer. The popover stays within the viewport, scrolls
 when necessary, and repositions with scrolling, resizing, or added conditions.
 Click outside, tab away, press Escape, or use Close to dismiss it.
 Escape and Close return focus to the trigger. Form controls use normal Tab
 navigation rather than menu-item arrow-key navigation.
 Filter changes apply immediately and remain applied after closing.
-Column Settings and Add forms use the grid's own nested PushPanelProvider and
-a fixed 280px right-side panel, with no slide animation. Surfaces, text, controls,
+Column Settings, Row Settings and Add forms use the grid's own nested
+PushPanelProvider, with no slide animation. Column Settings and Row Settings
+use a wider 480px panel; Add forms keep the 280px panel. Long settings labels
+wrap instead of being cut off. Surfaces, text, controls,
 and focus follow the grid theme. The table takes the remaining width and scrolls
 horizontally when needed. Add forms prevent closing or replacement while saving;
 validation and API errors retain the draft. Configs stays in the app workspace,
-using its original sliding interaction, soft blue-gray surface, white groups,
+using its original sliding interaction, soft slate surface, white groups,
 and dark navy JSON editor.
 
 The application shell occupies the viewport; the document itself does not scroll.
@@ -846,19 +1909,66 @@ A root PushPanelProvider and outlet allocate the panel space.
 Standalone grids have the same contained Column Settings panel without requiring
 the application shell. At grid widths up to 640px, the panel takes its full width.
 
-The report title and three toolbar actions share a row, wrapping on narrow screens:
+Grid tables, detail tables, panels, popovers and the pagination footer use thin,
+rounded scrollbars. Grid and detail tables use overlay thumbs: 50px tall vertically
+and 50px wide horizontally, with a 6px thickness and fully transparent tracks so
+the table remains visible underneath. Thumbs only shrink when the viewport is
+too small to fit 50px. They support dragging, track clicks and keyboard scrolling,
+including RTL. Horizontal table thumbs remain visible whenever content overflows.
+Vertical thumbs appear while scrolling and hide after one second of inactivity,
+remaining visible while dragged or keyboard-focused; scroll activity does not
+rerender grid records. Other scroll areas retain their idle-hidden native thumbs.
+The Clear all action uses a list-clearing icon rather than the design brush.
+
+Column Settings, Row Settings and Advanced filters show a top-right count badge
+when active. Column Settings counts distinct columns with visibility, order,
+width, pinning or aggregation changes relative to the supplied column defaults;
+Reset columns clears those changes. Row Settings counts selected grouping levels.
+Advanced filters counts applied rules, excluding blank value-based drafts.
+Empty-value operators count immediately. Badges update when changes are removed,
+include restored preferences, and expose localized counts to assistive technology.
+
+The report title and toolbar actions share a row, wrapping on narrow screens.
+The header uses 8px vertical padding and a compact 16px title.
+The first toolbar **Search** icon is collapsed by default in every grid.
+Click it to smoothly expand only the search field inline beside the other
+toolbar actions. The icon and input form one joined, bordered control; the icon
+stays at its trailing edge. Reduced-motion preferences disable the animation.
+Search receives focus on expansion. Clicking outside an empty search collapses
+it. Clicking outside a nonempty search keeps the query visible and replaces the
+magnifying glass with a close icon. Clicking that icon clears the search and
+collapses it; focusing the input restores the magnifying glass while editing.
+Escape collapses search without clearing its query and returns focus to the
+control. Independent **Row grouping** and
+**Advanced filters** icon-only buttons remain in the toolbar when those features
+are enabled. Row grouping opens the Row Settings side panel. Advanced filters keeps its own anchored
+filter editor. **Undo**, **Redo**, and **Clear all** are icon-only controls with
+accessible labels and tooltips. Clear all uses a list-clearing icon and also
+collapses search. When enabled, Add Row is the final toolbar action, after Clear
+all, at the far right in LTR layouts; RTL layouts mirror the action order.
+Column Settings uses three thick vertical lines; Row grouping uses three thick
+horizontal lines.
+Collapsing search does not clear the query, grouping,
+selection or advanced conditions. Applied filter tags remain visible and
+removable below the toolbar. Toolbar-placed column filters remain visible.
 Toolbar actions, advanced filters, and search use shared decorative icons;
 their accessible labels and behavior remain unchanged.
+Demo API response and Rows per page use native selects with consistent
+chevron spacing.
 
-- **Export to CSV:** opens a menu with **Export filtered rows** and
-  **Export selected rows**. Filtered export includes all matching pages,
+- **Export:** an icon-only button with an accessible label and tooltip, opening
+  **CSV**, **Excel**, and **PDF** format choices. Without selected rows, choosing
+  a format exports filtered rows. Otherwise, a second step offers
+  **Export filtered rows**, **Export selected rows**, and **Back to formats**.
+  Filtered export includes all matching pages,
   regardless of selection. Selected export includes all selected rows, including
-  selections hidden by filters or on another page; it is disabled with no
-  selection. Both use current sorting, visible columns in their display order,
+  selections hidden by filters or on another page.
+  Both use current sorting, visible columns in their display order,
   and raw values rather than formatted currency/date strings. Quotes, commas,
   and line breaks are escaped; formula-like text is neutralized for spreadsheets.
-  Downloads use UTF-8 with a BOM.
-- **Column Settings:** a borderless list with an eight-dot grip, checkbox, and
+  CSV downloads use UTF-8 with a BOM.
+- **Column Settings:** an icon-only button with an accessible label and tooltip,
+  opening a borderless list with an eight-dot grip, checkbox, and
   column name. Drag a grip up or down onto another row to change order, or focus
   the grip and use Arrow Up/Arrow Down. At least one column stays
   visible. Preferences are saved per template/API in this browser; Reset columns
@@ -867,10 +1977,12 @@ their accessible labels and behavior remain unchanged.
 - **Add employee/sale/blog:** opens a form generated from every configured field
   except the row ID. Dropdowns and input types follow the column configuration,
   including fields that are read-only in the table. Date inputs create date-only
-  values; nullable empty fields become `null`. Errors retain the draft for retry.
+  values. Only columns with `required: true` are mandatory and show a red asterisk
+  beside their form label. Optional blank inputs are omitted from the new record.
+  Errors retain the draft for retry.
   Closing or Escape cancels before saving; closing is disabled while saving.
 
-Top-level `columnSettings` in [config/grid.json](./config/grid.json) controls
+Top-level `columnSettings` in [packages/data-grid/src/schema/grid.json](./packages/data-grid/src/schema/grid.json) controls
 `storagePrefix`, `defaultWidth`, `minWidth`, `maxWidth`, and `widthStep`.
 Column definitions can set an initial `width`.
 
@@ -894,7 +2006,7 @@ Creation sends `POST` to `api.createUrl`, or `api.url` when omitted:
 { "values": { "customer": "New shop", "region": "West", "amount": 25.5, "soldAt": "2026-11-24" } }
 ```
 
-The server validates all configured fields, rejects client-supplied IDs and
+The server validates supplied fields and requires columns marked `required: true`, rejecting client-supplied IDs and
 unknown fields inside `values`, and returns HTTP 201 with `{ "record": { ... } }`.
 The included SQLite store allocates IDs transactionally above the seed maximum,
 persists sequence counters across restarts, and never reuses deleted IDs.
@@ -906,135 +2018,69 @@ own unique IDs.
 ## Project structure
 
 ```text
-app/
-  page.js                     Renders the configured default dataset directly
-  default/                    Default grid showcase page
-  employees/                  Employee grid page
-  sales/                      Sales grid page
-  blogs/                      Blog grid page
-  configuration/page.js       Single application-wide configuration page
-  api/employees/route.js      Mock employee API
-  api/default/route.js        Default showcase API with dataset-scoped editing
-  api/sales/route.js          Mock sales API
-  api/blogs/route.js          Mock blog API
-config/
-  grid.json                   Complete default grid: columns, row ID, and settings
-  grid.schema.json            Shared editor/runtime JSON Schema
-  app.json                    Demo datasets, columns, bindings, and startup selection
-  app.schema.json             App-only metadata schema using shared grid definitions
-  app.js                      Validated app metadata and resolved datasets
-  demo-api.json               Demo scenarios and independent API permissions
-  grid.js                     Validated reusable settings only
-  grid-features.js            Validates and merges global/template feature switches
-  placeholders.js             Shared and template-specific text
-components/
-  AppShell/
-    AppShell.jsx              Header, navigation, and demo scenario context only
-    AppShell.module.css       Application shell and sidebar styles
-  ConfigProvider/
-    ConfigProvider.jsx        Validated tab-session configuration store
-  ConfigEditor/
-    ConfigEditor.jsx          Live controls, JSON editor, copy, and reset
-  DataGrid/
-    DataGrid.jsx              Reusable table and controls
-    DataGrid.test.jsx          Core component tests; related tests live here too
-  EditableCell/
-    EditableCell.jsx           Configured editors, validation, and save feedback
-  SelectionToolbar/
-    SelectionToolbar.jsx       Bulk dropdown edits and confirmed deletion
-  ColumnSettingsDrawer/
-    ColumnSettingsDrawer.jsx   Visibility and drag/keyboard column order
-  ColumnResizeHandle/
-    ColumnResizeHandle.jsx     Pointer/keyboard resizing from table headers
-  ColumnFilter/
-    ColumnFilter.jsx           Header filter popovers or toolbar inputs
-  FilterBuilder/
-    FilterBuilder.jsx          Typed AND/OR conditions and individual removal
-  AdvancedFilters/
-    AdvancedFilters.jsx        Trigger and anchored advanced-filter dropdown
-  FilterTags/
-    FilterTags.jsx             Removable search and filter tags
-  ExportMenu/
-    ExportMenu.jsx             Filtered/selected CSV choices
-  GoToPage/
-    GoToPage.jsx               Validated direct-page input beside numbered pagination
-  CellTag/
-    CellTag.jsx                Non-removable value tags with configured colors
-  LazyLoadControl/
-    LazyLoadControl.jsx        Scroll-triggered or button-triggered row loading
-  RecordsGrid/
-    RecordsGrid.jsx           Explicit dataset config, session preview, and API states
-    RecordsGrid.test.jsx      API-backed UI tests; related tests live here too
-  AddRecordDrawer/
-    AddRecordDrawer.jsx        Configured add-row form
-  DemoApiSelect/
-    DemoApiSelect.jsx          Header scenario and record-count selector
-  GridStructure/
-    GridStructure.jsx          Shared Configuration page and option reference
-  common/
-    GridDesign/
-      GridDesign.jsx           Grid-local design context for portaled popovers
-      GridDesign.module.css    Seven scoped design token sets and shared button tokens
-    AnchoredPopover/
-      AnchoredPopover.jsx      Shared viewport-aware column/advanced filter popovers
-    JsonTree/
-      JsonTree.jsx             Color-coded, collapsible JSON objects and arrays
-      JsonTree.module.css      Shared JSON tree styles
-    Icons/
-      Icons.jsx               All application SVGs, imported as named icons
-    Grid.module.css           Shared grid and nested-control styles
-    Dialog/
-      Dialog.jsx              Shared native modal and drawer behavior
-      Dialog.module.css       Modal, drawer, and form styles
-    PushPanel/
-      PushPanel.jsx           Shared nonmodal panel, provider, and workspace outlet
-      PushPanel.module.css    Sliding panel and independent scrolling
-    Drawer/
-      Drawer.jsx              Drawer variant of the shared Dialog
-      Drawer.test.jsx         Drawer behavior tests
-lib/
-  grid-config.js              Shared schema validation and grid option resolution
-  column-options.js           Shared choices, including legacy programmatic columns
-  session-config.js           Additional read-only restrictions for session edits
-  table-options.js            Validates global/template table appearance settings
-  pagination.js               Navigation configuration and client-side row windows
-  demo-config.js              Shared scenario lookup and request configuration
-  grid-model.js               Pure search -> filter -> sort -> paginate functions
-  grid-model.test.js          Grid-model tests
-  filter-model.js             Typed condition validation and matching
-state/
-  grid-state.js               Grid reducer
-  grid-preferences.js         Versioned preference validation and serialization
-hooks/
-  use-server-records.js       Paged server results, retry, and cancellation
-  use-records.js              Loading, retry, saved rows, and stale-response handling
-  use-column-settings.js     Per-template browser column preferences
-  use-grid-state.js           Per-template saved filters, sorting, and pagination
-services/
-  demo-records.js             Large-dataset queries and streaming CSV responses
-  records-api.js              Generic GET/POST/PATCH/DELETE requests
-  csv-export.js               CSV escaping, formula protection, and download
-  record-validation.js       Shared record and edit validation
-  record-handlers.js         Shared GET/POST/PATCH/DELETE response handling
-  record-store.js            Persistent rows, ID sequences, edits, and deletions
-  mock-data.js               Employee, sales, and blog seed records
+apps/showcase/
+  package.json                Next.js app and workspace dependencies
+  next.config.mjs             Workspace compilation and Turbopack root
+  public/                     Website assets and export fonts
+  src/
+    app/                      Pages, layout, and API routes
+    components/               Website, documentation, and demo orchestration
+    configs/                  Sample datasets, app schema, and website copy
+    lib/                      Demo scenarios and session-preview restrictions
+    server/                   Demo handlers, fixtures, and SQLite persistence
+packages/
+  core/src/
+    data/                     Aggregation, query contracts, and shared rules
+    validation/               Record and field-value validation
+    i18n/                     Scoped LocaleProvider and message hooks
+    locales/                  English, Arabic and German messages
+  ui/src/
+    components/               Dialogs, panels, popovers, selects, and icons
+    theme/                    Scoped design/direction contexts and CSS
+    locales/                  English, Arabic and German UI messages
+  charts/src/
+    components/               Charts renderer, builder, saved workspace and plots
+    data/                     Chart engine, definition/policy validation and loading
+    schema/                   Chart defaults and JSON Schema
+    locales/                  Chart-owned English, Arabic and German catalogs
+    state/                    Browser chart-definition persistence
+  dynamic-form/src/
+    components/               Standalone DynamicForm and AddRecordDrawer
+  data-grid/src/
+    components/               Grid and grid-specific controls
+    data/                     Grid configuration, filtering, and pagination
+    schema/                   Grid schema, defaults, and feature switches
+    hooks/                    React state and data-loading hooks
+    state/                    Reducer and preference/URL serialization
+    adapters/                 HTTP adapters and response validation
+    exports/                  CSV and optional Excel/PDF generators
+    integrations/             Thin public-package composition adapters
+    locales/                  Grid translations and message hooks
 ```
 
-Each component has a named folder, with component-specific styles and tests
-beside its implementation. Shared UI and styles live in
-[components/common](./components/common). Grid styles stay together because
-parent-scoped selectors also style nested controls; moving them does not change
-their behavior. UI-independent grid logic lives in [lib](./lib), keeping state
-and data processing independent of React components. Cross-folder imports use
-the `@/` alias; imports within a component folder stay relative.
+Each package has an explicit `exports` map and a public `src/index.js`.
+Cross-package imports use `@datagrid/*`; relative imports stay inside their
+own package. The `@/` alias belongs only to the showcase. Tests stay beside
+their implementation, with shared Vitest/ESLint configuration at the root.
+
+`@datagrid/core` has no React or Next.js dependency. Shared React primitives
+live in `@datagrid/ui`. Charts and forms depend on core/UI, never on the grid
+or showcase. The grid composes core/UI/forms/charts through their public exports.
+Its base imports only pure chart policy/schema/catalog entries, not chart
+renderers; the builder/workspace is composed by `@datagrid/data-grid/charts`.
+Chart data APIs now live at `@datagrid/charts/data`, not the removed
+`@datagrid/core/chart-data` entry. Custom JSON Schema validators must register
+`@datagrid/charts/schema.json` (`urn:datagrid:charts`) before the grid schema,
+as the showcase and grid validators do.
 
 ## Behavior
 
 - Search is immediate, case-insensitive, and ignores surrounding whitespace.
 - Select filters match exactly, ignoring case and whitespace. Columns combine
   with AND.
-- Click headings to cycle the neutral sort icon to an up arrow (ascending),
-  a down arrow (descending), and back to neutral. Additional columns add sort
+- Unsorted headings have no sort icon. Click a heading to show an up arrow
+  (ascending), then a down arrow (descending), then clear sorting and hide the
+  icon again. This also applies to detail-table headers. Additional columns add sort
   priorities, shown beside the icons when multiple columns are sorted.
 - Numbers and dates sort by raw values, not formatted text. Missing values stay
   last. Ties preserve input order.
@@ -1059,42 +2105,43 @@ Consumers can use the grid directly without the demo app or its datasets:
 ```jsx
 "use client";
 
-import DataGrid from "@/components/DataGrid/DataGrid";
+import DataGrid from "@datagrid/data-grid";
 
+const columns = [
+  { id: "name", field: "name", header: "Name", filter: "text" },
+  { id: "amount", field: "amount", header: "Amount", type: "number" },
+];
 const config = {
-  title: "Report",
   rowId: "id",
-  columns: [
-    { id: "name", field: "name", header: "Name", filter: "text" },
-    { id: "amount", field: "amount", header: "Amount", type: "number" },
-  ],
-  appearance: { design: "ocean", showDesignSwitcher: true },
+  appearance: { design: "graphite" },
 };
 
 export default function Report({ rows }) {
-  return <DataGrid rows={rows} config={config}
+  return <DataGrid rows={rows} columns={columns} config={config} title="Report"
     stateKey="report" columnSettingsKey="report" />;
 }
 ```
 
 Multiple configured grids can coexist without sharing controls or formatting.
 Keep column definitions and configuration objects stable.
-`RecordsGrid` adapts the app's original demo endpoints to the reusable `ApiGrid`.
+`RecordsGrid` adapts the app's original demo endpoints to a showcase composition
+of the reusable `ApiGrid`.
 It is not a requirement for using either `ApiGrid` or `DataGrid`.
-For an API-backed page inside this app, copy the pattern from
-[app/sales/page.js](./app/sales/page.js): declare `config` in the page file and
+For an API-backed integration inside this app, declare `config` and
 return `<RecordsGrid config={config} useSessionConfig={false} />`. The config
 provides the API URL, response key, row ID, and columns; the page does not
 fetch rows or write grid event handlers. Use an existing demo `labelKey` for
-UI text and a compatible API endpoint. Register the route only if it should
-appear in the app's dataset navigation and demo selector.
+UI text and a compatible API endpoint. Add a new page and navigation link only
+when the integrating application needs that route; dataset registration alone
+does not create a page or navigation entry.
 
 For a standalone page or a different app, use `<DataGrid rows={rows}
-config={config} />` as above. It needs no app providers, demo labels, or
+columns={columns} config={config} />` as above. It needs no app providers, demo labels, or
 registration. Your app supplies the rows.
 
-For already-loaded data, pass `rows` and a config containing `columns` and
-`rowId`. Each column's `field` names the record property; `format: "currency"`
+For already-loaded data, pass `rows` and optionally a partial config.
+Supply the `columns` prop and `config.rowId` when replacing their independent defaults.
+Each column's `field` names the record property; `format: "currency"`
 or `format: "date"` uses `config.formatting`. An optional `accessor` or `render`
 function supports custom programmatic columns. The core has no employee fields
 or implicit demo API binding.
@@ -1104,10 +2151,12 @@ the normal config-based integration.
 
 ### Integrating your own API
 
-Copy [app/products/page.js](./app/products/page.js): declare the columns, unique
-`rowId` field, and `api` endpoints, then render `<ApiGrid config={config} />`.
+Declare the columns, unique
+`rowId` field, and `api` endpoints, then render `<ApiGrid columns={columns} config={config} />`.
+Import it with `import { ApiGrid } from "@datagrid/data-grid"` or
+`import ApiGrid from "@datagrid/data-grid/api"`.
 `ApiGrid` does not need the demo providers, labels, or dataset registration.
-The [standalone Products API contract](./app/api/products/README.md) includes
+The [standalone Products API contract](./apps/showcase/src/app/api/products/README.md) includes
 complete sample requests, responses, field types, and error statuses. Its
 routes use only the Products directory and platform APIs, not the shared demo
 handlers or store.
@@ -1149,19 +2198,97 @@ own authentication and request/response mapping:
 Forward the read `AbortSignal` to your HTTP client and throw or reject on
 failure. Keep the adapter and config stable across renders. If one page has
 multiple grids, give them distinct `gridKey` and `urlPrefix` props.
-To enable editing, supply column `field`/`editor` definitions and an async
-`onCellSave(row, column, value)` callback. The parent owns `rows`: replace the
-saved field after a successful request, and throw on failure so the draft remains
-available for retry. Without a save callback the grid remains read-only.
+With `features.allowEditing: true`, client grids edit columns that have `field`
+and `editor` definitions without requiring callbacks. Row IDs and columns without
+editors remain read-only. With `features.allowAddRow: true`, the toolbar includes
+**Add row**, opening the shared creation form. The form includes field-based
+scalar columns, including noneditable fields; it omits the generated row ID,
+accessor-only columns, detail-table definitions and array-valued bar-chart columns. Missing chart/detail
+data remains empty until supplied by the application.
+
+Set creation requirements on columns, not on the shared behavior config:
+
+```js
+const columns = [
+  { id: "name", field: "name", header: "Name", required: true, editor: { type: "text" } },
+  { id: "email", field: "email", header: "Email", editor: { type: "email" } },
+];
+```
+
+Name shows a red asterisk beside its Add Row label and must be provided. Email
+is optional, but a supplied email must be valid. Table headings are unchanged.
+Native required-control semantics expose the requirement to assistive technology;
+the asterisk is decorative. Missing required values show a localized field-specific
+error. Optional blank/whitespace inputs are omitted, not converted to fabricated
+values. Explicit `null` is accepted only for nullable fields; required creation
+fields reject `null` even if nullable. Existing cell-edit rules are unchanged.
+Applications that previously relied on every non-nullable Add Row field being
+mandatory must now mark those columns `required: true`.
+
+Local changes are held inside the mounted grid; the supplied array and row
+objects are not mutated. Edits participate in sorting, filtering, totals, charts
+and exports. Added rows are prepended, the grid returns to page 1, and a success
+message appears; active filters and sorting still apply. Numeric IDs increment
+past the current maximum; string IDs use UUIDs. The ID type comes from existing
+records, or the ID column for an empty grid. Custom `getRowId` results must still
+be nonempty/finite and unique.
+
+Refreshing/remounting the grid or replacing the `rows` array resets local changes.
+Keep that array stable across unrelated parent renders. Local changes are not
+saved to an API, browser storage or the original fixture module.
+
+For persisted edits, provide `onCellSave(row, column, value)`. For persisted
+creation using the built-in form, provide `onCreate(values)`. In either case the
+parent owns updating `rows` after a successful request; throw on failure so the
+draft remains available for retry. Set either callback explicitly to `null` to
+disable that local fallback. Server-backed grids never fall back to local writes;
+`ApiGrid` only enables the write methods its adapter supports.
 To enable CSV, column settings, and saved grid preferences, pass a unique
 `columnSettingsKey` and optional `exportFileName`. Omit preference keys for
 in-memory query/column state; design previews still use tab-session storage.
-Provide `addLabel` and `renderAddForm={({ onClose }) => ...}` to render an
+Optionally provide `addLabel` and `renderAddForm={({ onClose }) => ...}` to render an
 `AddRecordDrawer` or another `PushPanel` inside the grid-owned panel host.
 The grid owns opening/closing state and panel placement; the integrating app
 supplies the form fields, validation, and persistence callback. An optional
 `onAdd` callback remains available for integrations that manage a custom action
 instead of a contained form.
+
+## Employee fixture playground
+
+The `/test` page renders an employee grid using three separate fixture modules:
+
+- [config.js](./apps/showcase/src/app/test/config.js) contains consumer-facing
+  grid behavior and formatting choices, without child-table model imports. Schema
+  metadata, deprecated flags, storage namespaces/versions and the default
+  operator catalog stay in the library defaults.
+- [columns.js](./apps/showcase/src/app/test/columns.js) defines the employee model,
+  shared dropdown choices and the assignments detail entry, including its child
+  row ID, heading and child columns.
+- [rows.js](./apps/showcase/src/app/test/rows.js) generates 10,000 synthetic
+  employees using the existing mock-data factory, with deterministic IDs,
+  compensation, performance, employment information and project assignments.
+
+The assignments detail definition lives entirely in `columns.js`, including its
+private `assignmentColumns` list. The corresponding records come from each
+employee's `assignments` array in `rows.js`; config does not import column models.
+
+The configured example uses 25 records per page, not a 10,000-row DOM. The page
+uses the chart-enabled grid entry point and dedicated preference keys.
+Add Row and configured cell editors work through the grid's built-in local state
+without save/add callbacks. It does not connect to a write API, and reloading
+restores the original fixture. Name demonstrates `required: true`; other fields
+are optional when creating a record. Bulk editing and deletion still require callbacks.
+Employee ID demonstrates the `EMP-00001` regex format and its custom error text.
+The internal ID and Employee ID are excluded from charts through `chartable: false`.
+The fixture's behavior config lists every supported chart control with the default
+automatic preferences and engine ceilings, ready for consumer-side overrides.
+The three Skills columns (`knowsReact`, `knowsSql`, `knowsPython`) are deterministic
+synthetic 0/1 memberships with `chartSet: true`. Choose **Set overlaps** and two or
+three of them to exercise exact Venn regions. The independent binary cycles cover
+all eight three-set regions equally in the full 10,000-row fixture; filtering and
+selection recompute their actual counts.
+It also lists both `toolbar` row switches as `false`; enable either to exercise
+the same reusable column-strip and aggregate-summary UI used by the demo.
 
 ## Tests and checks
 
@@ -1173,7 +2300,7 @@ npx playwright install chromium
 
 ```bash
 npm test
-npm test -- components/RecordsGrid/RecordsGrid.test.jsx services/records-api.test.js
+npm test -- apps/showcase/src/components/RecordsGrid/RecordsGrid.test.jsx packages/data-grid/src/adapters/records-api.test.js
 npm run test:watch
 npm run test:coverage
 npm run check
@@ -1186,15 +2313,15 @@ invalid data, string/numeric IDs, loading/errors/retry, request races, independe
 instances, advanced AND/OR conditions, CSV scopes, and versioned browser
 preferences with URL sync both off and on. Architecture tests also cover inherited Default
 columns, separate UI/API permissions, session configuration validation and
-recovery, grid designs, numbered/Go-to-page navigation, lazy loading, stable
+recovery, grid designs, pagination modes, lazy loading, stable
 server-page loading, grid-owned panels, and shared documentation.
 The Chromium browser project exercises native scroll locking, keyboard
 navigation, and narrow/short viewport layouts using the real grid and shell styles.
 
-API-backed component and route tests use [test-utils.jsx](./test-utils.jsx) to
+API-backed component and route tests use [apps/showcase/src/test-utils.jsx](./apps/showcase/src/test-utils.jsx) to
 render the real `ConfigProvider` and `AppShell`; standalone `DataGrid` tests need
 neither provider. Frontend routes pass the saved `datasetConfigs` from
-[config/app.js](./config/app.js), while API tests use its fully resolved
+[apps/showcase/src/configs/app.js](./apps/showcase/src/configs/app.js), while API tests use its fully resolved
 `datasets`. Mutation tests explicitly enable API editing when needed, rather
 than treating a UI feature switch as permission.
 
@@ -1202,7 +2329,7 @@ Optional live-server tests verify direct dataset routes and server-rendered
 documentation against an already-running app:
 
 ```bash
-GRID_TEST_URL=http://localhost:3000 npm test -- app/documentation-rendering.test.jsx
+GRID_TEST_URL=http://localhost:3000 npm test -- apps/showcase/src/app/documentation-rendering.test.jsx
 ```
 
 These integration tests are skipped when `GRID_TEST_URL` is unset.

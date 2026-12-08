@@ -25,7 +25,7 @@ These instructions apply to all AI-authored changes in this repository.
 ## Commands
 
 - `npm test`: run tests once; also fails when no tests are found.
-- `npm test -- app/page.test.jsx`: run a focused test file.
+- `npm test -- apps/showcase/src/app/page.test.jsx`: run a focused test file.
 - `npm run test:watch`: watch tests during red/green development.
 - `npm run test:coverage`: tests with at least 80% statements, branches, functions, and lines per measured source file.
 - `npm run check`: tests with coverage enforcement, followed by ESLint.

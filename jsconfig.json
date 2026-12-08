@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./apps/showcase/src/*"]
     }
-  }
+  },
+  "exclude": ["node_modules", ".next", "apps/showcase/.next", "coverage"]
 }

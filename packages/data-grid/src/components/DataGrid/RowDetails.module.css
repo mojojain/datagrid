@@ -1,0 +1,60 @@
+.panel {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: calc(100cqw - 2px);
+  max-width: 100%;
+  padding: 18px 20px 20px;
+  background: var(--muted-surface);
+  color: var(--text);
+}
+
+:global([dir="rtl"]) .panel { left: auto; right: 0; }
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.heading > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.scroll {
+  max-height: 300px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  min-width: 120px;
+  padding: 6px 14px;
+  overflow-wrap: anywhere;
+}
+
+.table thead {
+  position: static;
+}
+
+.table th {
+  background: var(--header-surface);
+}

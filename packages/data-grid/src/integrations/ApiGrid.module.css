@@ -1,0 +1,37 @@
+.heading {
+  margin-bottom: 24px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.message button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+}
+
+.message {
+  padding: 40px 24px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.error {
+  border-color: var(--ui-danger);
+}
+
+.message button {
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.message button:focus-visible {
+  outline: 3px solid var(--ui-brand);
+  outline-offset: 3px;
+}

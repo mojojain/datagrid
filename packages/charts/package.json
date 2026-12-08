@@ -1,0 +1,32 @@
+{
+  "name": "@datagrid/charts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./figure": "./src/components/ChartFigure.jsx",
+    "./type-picker": "./src/components/ChartTypePicker.jsx",
+    "./workspace": "./src/components/ChartWorkspace.jsx",
+    "./data": "./src/data/chart-data.js",
+    "./config": "./src/data/chart-config.js",
+    "./schema.json": "./src/schema/charts.schema.json",
+    "./defaults.json": "./src/schema/defaults.json",
+    "./messages": "./src/locales/en.js",
+    "./messages/ar": "./src/locales/ar.js",
+    "./messages/de": "./src/locales/de.js",
+    "./styles.css": "./src/components/GridCharts.module.css"
+  },
+  "dependencies": {
+    "@datagrid/core": "0.1.0",
+    "@datagrid/ui": "0.1.0",
+    "ajv": "^8.17.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

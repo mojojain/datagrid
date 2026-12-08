@@ -16,7 +16,7 @@ vi.mock("next/server", async (importOriginal) => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: vi.fn(() => "/"),
+  usePathname: vi.fn(() => "/configuration"),
 }));
 
 afterEach(() => {

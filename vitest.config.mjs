@@ -23,7 +23,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL(".", import.meta.url)),
+      "@": fileURLToPath(new URL("./apps/showcase/src", import.meta.url)),
     },
   },
   test: {
@@ -52,6 +52,9 @@ export default defineConfig({
                 await page.mouse.move(x, y);
                 await page.mouse.wheel(deltaX, deltaY);
               },
+              async emulateReducedMotion({ page }, reducedMotion) {
+                await page.emulateMedia({ reducedMotion });
+              },
             },
           },
         },
@@ -60,14 +63,13 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: [
-        "components/**/*.{js,jsx}",
-        "lib/**/*.{js,jsx}",
-        "state/**/*.{js,jsx}",
-        "hooks/**/*.{js,jsx}",
-        "services/**/*.{js,jsx}",
-        "app/api/**/route.js",
+        "packages/*/src/**/*.{js,jsx}",
+        "apps/showcase/src/components/**/*.{js,jsx}",
+        "apps/showcase/src/lib/**/*.{js,jsx}",
+        "apps/showcase/src/server/**/*.{js,jsx}",
+        "apps/showcase/src/app/api/**/route.js",
       ],
-      exclude: ["**/*.test.{js,jsx}"],
+      exclude: ["**/*.test.{js,jsx}", "**/index.js", "**/locales/**"],
       reporter: ["text", "html", "json-summary"],
       thresholds: {
         perFile: true,

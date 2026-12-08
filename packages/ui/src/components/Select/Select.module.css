@@ -1,0 +1,35 @@
+.control {
+  --chevron-inset: 12px;
+  display: inline-grid;
+  min-width: 0;
+  position: relative;
+}
+
+.control .select {
+  width: 100%;
+  appearance: none;
+  padding-inline-end: calc(var(--chevron-inset) + 24px);
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(var(--chevron-inset) + 1px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.select:disabled + .chevron {
+  opacity: 0.5;
+}
+
+@media (forced-colors: active) {
+  .control .select {
+    appearance: auto;
+    padding-inline-end: var(--chevron-inset);
+  }
+
+  .chevron {
+    display: none;
+  }
+}

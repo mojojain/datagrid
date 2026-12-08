@@ -1,0 +1,36 @@
+{
+  "items": [],
+  "persistence": { "enabled": true, "key": null },
+  "allowedTypes": [
+    "bar",
+    "horizontalBar",
+    "stackedBar",
+    "line",
+    "area",
+    "scatter",
+    "bubble",
+    "pie",
+    "donut",
+    "radar",
+    "heatmap",
+    "waterfall",
+    "venn",
+    "quadrant",
+    "nightingale",
+    "slope"
+  ],
+  "allowedAggregations": [
+    "sum",
+    "avg",
+    "count"
+  ],
+  "defaultScope": "auto",
+  "defaultType": "auto",
+  "defaultAggregation": "auto",
+  "showLegend": true,
+  "showDataTable": true,
+  "limits": {
+    "maxCategories": 50,
+    "maxSeries": 12
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "./grid.schema.json",
+  "rowId": "id",
+  "toolbar": {
+    "showColumnVisibility": false,
+    "showAggregateSummary": false
+  },
+  "rowDetails": {
+    "enabled": true
+  },
+  "appearance": {
+    "design": "inherit"
+  },
+  "table": {
+    "striped": true,
+    "bordered": true,
+    "compact": false,
+    "hover": true,
+    "sticky": true
+  },
+  "pagination": {
+    "mode": "pagination",
+    "lazyLoadTrigger": "button",
+    "showNavigationIcons": true,
+    "defaultPageSize": 10,
+    "pageSizes": [
+      5,
+      10,
+      20,
+      50
+    ]
+  },
+  "features": {
+    "allowEditing": true,
+    "allowResize": true,
+    "allowColumnReorder": true,
+    "allowSelection": true,
+    "allowExport": true,
+    "allowCharts": true,
+    "allowAddRow": true,
+    "allowAdvancedFilters": true,
+    "syncUrl": true
+  },
+  "editing": {
+    "actionDisplay": "icons",
+    "actionPosition": "right"
+  },
+  "selection": {
+    "bulkEdit": true,
+    "delete": true
+  },
+  "persistence": {
+    "storagePrefix": "datagrid:state:",
+    "version": 1
+  },
+  "filtering": {
+    "placement": "header",
+    "defaultMatch": "and",
+    "operators": {
+      "text": [
+        "contains",
+        "equals",
+        "notEquals",
+        "startsWith",
+        "endsWith",
+        "isEmpty",
+        "isNotEmpty"
+      ],
+      "select": [
+        "equals",
+        "notEquals",
+        "isEmpty",
+        "isNotEmpty"
+      ],
+      "number": [
+        "equals",
+        "notEquals",
+        "greaterThan",
+        "greaterOrEqual",
+        "lessThan",
+        "lessOrEqual",
+        "isEmpty",
+        "isNotEmpty"
+      ],
+      "date": [
+        "equals",
+        "notEquals",
+        "greaterThan",
+        "greaterOrEqual",
+        "lessThan",
+        "lessOrEqual",
+        "isEmpty",
+        "isNotEmpty"
+      ]
+    }
+  },
+  "columnSettings": {
+    "storagePrefix": "datagrid:columns:",
+    "defaultWidth": 250,
+    "minWidth": 250,
+    "maxWidth": 600,
+    "widthStep": 10
+  },
+  "formatting": {
+    "locale": "en-US",
+    "timeZone": "UTC",
+    "currency": "USD",
+    "maximumFractionDigits": 2,
+    "dateStyle": "medium"
+  }
+}

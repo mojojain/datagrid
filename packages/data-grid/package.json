@@ -1,0 +1,54 @@
+{
+  "name": "@datagrid/data-grid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./api": "./src/integrations/ApiGrid.jsx",
+    "./charts": "./src/integrations/charts.jsx",
+    "./config": "./src/schema/grid.js",
+    "./defaults.json": "./src/schema/grid.json",
+    "./schema.json": "./src/schema/grid.schema.json",
+    "./fallbacks.json": "./src/schema/grid-fallbacks.json",
+    "./features": "./src/schema/grid-features.js",
+    "./validation": "./src/data/grid-config.js",
+    "./columns": "./src/data/grid-columns.js",
+    "./model": "./src/data/grid-model.js",
+    "./pagination": "./src/data/pagination.js",
+    "./filters": "./src/data/filter-model.js",
+    "./layout": "./src/data/grid-layout.js",
+    "./table-options": "./src/data/table-options.js",
+    "./state": "./src/state/grid-state.js",
+    "./preferences": "./src/state/grid-preferences.js",
+    "./url-state": "./src/state/grid-url.js",
+    "./adapters": "./src/adapters/records-api.js",
+    "./csv": "./src/exports/csv-export.js",
+    "./file-export": "./src/exports/file-export.js",
+    "./cell-value": "./src/components/DataGrid/GridCellValue.jsx",
+    "./messages": "./src/locales/en.js",
+    "./grid-config-notice": "./src/components/DataGrid/GridConfigNotice.jsx",
+    "./use-records": "./src/hooks/use-records.js",
+    "./use-column-settings": "./src/hooks/use-column-settings.js",
+    "./row-details": "./src/components/DataGrid/RowDetails.jsx",
+    "./default-columns": "./src/schema/default-columns.js",
+    "./default-columns.json": "./src/schema/columns.json"
+  },
+  "dependencies": {
+    "@datagrid/core": "0.1.0",
+    "@datagrid/charts": "0.1.0",
+    "@datagrid/dynamic-form": "0.1.0",
+    "@datagrid/ui": "0.1.0",
+    "ajv": "^8.17.1",
+    "fflate": "^0.8.3",
+    "pdfkit": "^0.21.0",
+    "fontkit": "^3.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

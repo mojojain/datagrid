@@ -1,0 +1,29 @@
+{
+  "name": "@datagrid/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./column-options": "./src/data/column-options.js",
+    "./aggregates": "./src/data/aggregates.js",
+    "./functions": "./src/data/grid-functions.js",
+    "./query": "./src/data/grid-query-options.js",
+    "./fuzzy-match": "./src/data/fuzzy-match.js",
+    "./validation": "./src/validation/record-validation.js",
+    "./messages": "./src/locales/en.js",
+    "./messages/ar": "./src/locales/ar.js",
+    "./messages/de": "./src/locales/de.js",
+    "./locales": "./src/locales/index.js",
+    "./i18n": "./src/i18n/LocaleProvider.jsx"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  }
+}

@@ -1,0 +1,298 @@
+.shell {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.workspace {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelSlot {
+  flex: 0 0 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--ui-subtle);
+  transition: flex-basis 200ms ease;
+}
+
+.panelSlot[data-open="true"] {
+  flex-basis: 400px;
+  border-left: 1px solid var(--ui-line);
+}
+
+.main {
+  flex: 1;
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(24px, 3vw, 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.main:has([data-panel="grid"][data-open="true"]) {
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+  min-height: 64px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+}
+
+.header h1 {
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.brand,
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brandMark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #5b50e9, #3730a3);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff30, 0 2px 6px #312e8130;
+}
+
+.menuButton {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.configButton,
+.themeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: var(--ui-surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.themeButton {
+  justify-content: center;
+  width: 40px;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0;
+}
+
+.themeButton[aria-checked="true"] {
+  background: var(--ui-brand-soft);
+  color: var(--ui-brand);
+}
+
+.configButton:hover,
+.themeButton:hover,
+.menuButton:hover {
+  background: var(--ui-subtle);
+}
+
+.configButton:focus-visible,
+.themeButton:focus-visible,
+.menuButton:focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+
+.sidebar {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 14px;
+  border-right: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+}
+
+.sidebarHeading {
+  margin-bottom: 10px;
+  padding-inline: 12px;
+  color: var(--ui-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+}
+
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.templateGroup {
+  min-width: 0;
+}
+
+.documentationGroup {
+  min-width: 0;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.documentationGroup .sidebarHeading {
+  margin-bottom: 6px;
+}
+
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.sidebar a:hover {
+  background: var(--ui-subtle);
+  color: var(--foreground);
+}
+
+.sidebar .templateLink[data-active] {
+  background: var(--ui-brand-soft);
+  color: var(--ui-brand-hover);
+  font-weight: 650;
+}
+
+.templateIcon {
+  flex-shrink: 0;
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar a:focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar a,
+  .panelSlot {
+    transition: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menuButton {
+    display: grid;
+  }
+
+  .workspace,
+  .sidebar {
+    grid-area: 2 / 1;
+  }
+
+  .sidebar {
+    z-index: 110;
+    display: none;
+    justify-self: start;
+    width: min(280px, 100%);
+    overscroll-behavior: contain;
+    box-shadow: 8px 0 24px #17203322;
+  }
+
+  .sidebar[data-open="true"] {
+    display: block;
+  }
+
+  .sidebar[data-open="true"] + .workspace > .main {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 800px) {
+  .header {
+    padding-inline: 16px;
+  }
+
+  .main {
+    padding: 20px 16px;
+  }
+
+  .panelSlot[data-open="true"] {
+    flex-basis: 100%;
+    border-left: 0;
+  }
+
+  .workspace:has(.panelSlot[data-open="true"]) > .main {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .headerActions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+}

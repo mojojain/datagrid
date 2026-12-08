@@ -1,0 +1,33 @@
+const messages = {
+  scrollbar: { vertical: "Vertical scrollbar", horizontal: "Horizontal scrollbar" },
+  tools: {
+    activeCount: (count) => `Active items: ${count}`,
+    export: "Export",
+    exportFiltered: "Export filtered rows",
+    exportSelected: "Export selected rows",
+    exportFormats: { csv: "CSV", xlsx: "Excel", pdf: "PDF" },
+    exportScope: (format) => `Export ${format}`,
+    backToFormats: "Back to formats",
+    columns: "Column Settings",
+    close: "Close",
+    reset: "Reset columns",
+    show: (column) => `Show ${column}`,
+    pin: (column) => `Pin ${column}`,
+    unpinned: "Not pinned",
+    pinnedLeft: "Pinned left",
+    pinnedRight: "Pinned right",
+    unpin: "Unpin",
+    pinLeft: "Pin left",
+    pinRight: "Pin right",
+    drag: (column) => `Drag ${column}`,
+    reorderHint: "Drag to reorder, or use Arrow Up and Arrow Down.",
+    resize: (column) => `Resize ${column}`,
+    invalidSettings: "Saved column settings are invalid. Reset columns to restore defaults.",
+    storageError: "Unable to access saved column settings.",
+    exportError: "Unable to export file.",
+    exportHttp: (status) => `Export failed (HTTP ${status}).`,
+    invalidExportFormat: "The API returned an invalid export format.",
+  },
+};
+
+export default messages;

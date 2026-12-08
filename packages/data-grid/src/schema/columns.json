@@ -1,0 +1,128 @@
+[
+  {
+    "id": "name",
+    "field": "name",
+    "header": "Name",
+    "filter": "text",
+    "editor": {
+      "type": "text",
+      "maxLength": 100
+    }
+  },
+  {
+    "id": "email",
+    "field": "email",
+    "header": "Email",
+    "filter": "text",
+    "editor": {
+      "type": "email"
+    }
+  },
+  {
+    "id": "score",
+    "field": "score",
+    "header": "Score",
+    "type": "number",
+    "filter": "text",
+    "min": 0,
+    "max": 100,
+    "editor": {
+      "type": "number",
+      "step": 1
+    }
+  },
+  {
+    "id": "amount",
+    "field": "amount",
+    "header": "Amount",
+    "type": "number",
+    "format": "currency",
+    "nullable": true,
+    "min": 0,
+    "editor": {
+      "type": "number",
+      "step": 0.01
+    }
+  },
+  {
+    "id": "joinedAt",
+    "field": "joinedAt",
+    "header": "Joined",
+    "type": "date",
+    "format": "date",
+    "nullable": true,
+    "editor": {
+      "type": "date"
+    }
+  },
+  {
+    "id": "website",
+    "field": "website",
+    "header": "Website",
+    "nullable": true,
+    "editor": {
+      "type": "url"
+    }
+  },
+  {
+    "id": "notes",
+    "field": "notes",
+    "header": "Notes",
+    "nullable": true,
+    "editor": {
+      "type": "textarea",
+      "maxLength": 300
+    }
+  },
+  {
+    "id": "status",
+    "field": "status",
+    "header": "Status",
+    "filter": "select",
+    "options": [
+      "Active",
+      "Paused",
+      "Draft"
+    ],
+    "editor": {
+      "type": "select"
+    },
+    "tag": {
+      "colors": {
+        "Active": {
+          "background": "#e4f4e8",
+          "color": "darkgreen"
+        },
+        "Paused": {
+          "background": "#fff0d6",
+          "color": "#754600"
+        },
+        "Draft": {
+          "background": "lavender",
+          "color": "#59386b"
+        }
+      }
+    }
+  },
+  {
+    "id": "category",
+    "field": "category",
+    "header": "Category",
+    "filter": "select",
+    "options": [
+      "Standard",
+      "Premium",
+      "Enterprise"
+    ],
+    "editor": {
+      "type": "select"
+    },
+    "tag": {}
+  },
+  {
+    "id": "reference",
+    "field": "reference",
+    "header": "Reference",
+    "sortable": false
+  }
+]
