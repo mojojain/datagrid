@@ -19,6 +19,18 @@ export function CopyIcon() {
   return <Icon path="M9 9h12v12H9zM5 15H3V3h12v2" />;
 }
 
+export function MailIcon() {
+  return <Icon path="M3 5h18v14H3zM3 5l9 7 9-7" />;
+}
+
+export function LockIcon() {
+  return <Icon path="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" />;
+}
+
+export function PhoneIcon() {
+  return <Icon path="M7 3H4c-2 10 7 19 17 17v-3l-5-3-2 2c-3-1-5-3-6-6l2-2-3-5Z" />;
+}
+
 export function ColumnsIcon() {
   return <Icon width={18} strokeWidth={3} path="M6 4v16M12 4v16M18 4v16" />;
 }

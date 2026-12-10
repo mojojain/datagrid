@@ -1,20 +1,20 @@
 .surface {
-  --home-bg: light-dark(#f7f9f7, #000);
-  --home-panel: light-dark(#fff, #0a0a0a);
-  --home-soft: light-dark(#edf2ed, #141414);
-  --home-text: light-dark(#14221b, #ededed);
-  --home-muted: light-dark(#526459, #b5b5b5);
-  --home-line: light-dark(#dce5dd, #333);
-  --home-accent: #c4f168;
-  --home-accent-text: #142407;
-  --home-highlight: light-dark(#47721e, #c4f168);
+  --home-bg: var(--background);
+  --home-panel: var(--ui-surface);
+  --home-soft: var(--ui-subtle);
+  --home-text: var(--foreground);
+  --home-muted: var(--ui-muted);
+  --home-line: var(--ui-line);
+  --home-accent: var(--ui-accent);
+  --home-accent-text: var(--ui-accent-text);
+  --home-highlight: var(--ui-brand);
 }
 
-.header { display: flex; position: sticky; top: 16px; z-index: 20; align-items: center; justify-content: space-between; gap: 24px; width: min(1200px, calc(100% - 64px)); min-height: 76px; margin: 20px auto 0; padding: 14px 20px; border: 1px solid var(--home-line); border-radius: 14px; background: light-dark(#ffffffed, #0a0a0aeb); color: var(--home-text); backdrop-filter: blur(18px); }
+.header { display: flex; position: sticky; top: 16px; z-index: 20; align-items: center; justify-content: space-between; gap: 24px; width: min(1240px, calc(100% - 64px)); min-height: 72px; margin: 20px auto 0; padding: 14px 20px; border: 1px solid var(--home-line); border-radius: 16px; background: light-dark(#ffffffed, #10191fed); color: var(--home-text); backdrop-filter: blur(18px); }
 .header[data-wide="true"] { width: min(1480px, calc(100% - 48px)); }
-.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--home-text); font-size: 23px; font-weight: 720; letter-spacing: -.055em; }
-.brandDot { color: var(--home-highlight); }
-.brandMark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 9px; background: var(--home-accent); color: var(--home-accent-text); }
+.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--foreground); font-size: 21px; font-weight: 720; letter-spacing: -.055em; }
+.brandDot { color: var(--ui-brand); font-weight: 450; }
+.brandMark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--ui-accent); color: var(--ui-accent-text); box-shadow: inset 0 0 0 1px #ffffff30; }
 .brandMark svg { width: 25px; height: 25px; }
 .brand[data-compact="true"] { font-size: 18px; gap: 8px; }
 .brand[data-compact="true"] .brandMark { width: 26px; height: 26px; border-radius: 6px; }
@@ -24,7 +24,7 @@
 .navigation a:hover, .navigation a[aria-current="page"] { color: var(--home-highlight); }
 .headerActions { display: flex; align-items: center; gap: 12px; }
 .themeControl > button { width: 36px; min-height: 36px; height: 36px; border-color: var(--home-line); border-radius: 7px; color: var(--home-muted); background: transparent; }
-.themeControl > button[aria-checked="true"] { border-color: var(--home-line); background: light-dark(#edf5df, #243019); color: var(--home-highlight); }
+.themeControl > button[aria-checked="true"] { border-color: var(--home-line); background: var(--ui-brand-soft); color: var(--home-highlight); }
 .themeControl > button:hover { border-color: var(--home-highlight); background: var(--home-soft); color: var(--home-highlight); }
 .workspaceLink { display: inline-flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--home-line); border-radius: 7px; color: var(--home-text); font-size: 11px; font-weight: 600; }
 .workspaceLink:hover { background: var(--home-soft); }

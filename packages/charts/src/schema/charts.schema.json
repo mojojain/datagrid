@@ -67,13 +67,25 @@
       ],
       "description": "Preferred allowed aggregation. auto chooses the first allowed aggregation compatible with the columns. An unavailable numeric preference falls back with a visible explanation."
     },
+    "showTitle": {
+      "type": "boolean",
+      "description": "Show the visual chart title. Defaults to true; the chart retains its accessible name when hidden."
+    },
+    "showDescription": {
+      "type": "boolean",
+      "description": "Show aggregation/field metadata and record/category counts. Defaults to true. Explanatory chart-type sentences are not rendered."
+    },
     "showLegend": {
       "type": "boolean",
-      "description": "Show the chart legend. Defaults to true."
+      "description": "Show the centered legend at the top inside the chart frame. Defaults to true."
     },
     "showDataTable": {
       "type": "boolean",
-      "description": "Show the expandable exact-value table. Defaults to true. When hidden visually, the table remains available to assistive technology."
+      "description": "Show the muted, start-aligned View chart data toggle at the bottom inside the chart frame. Defaults to true. When hidden visually, the table remains available to assistive technology."
+    },
+    "showFrame": {
+      "type": "boolean",
+      "description": "Show the chart's outer border and background together. Defaults to true. Set false for a borderless, transparent chart, including its saved/gallery card."
     },
     "limits": {
       "type": "object",
@@ -107,8 +119,11 @@
         "category": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "fields": { "type": "array", "uniqueItems": true, "maxItems": 12, "items": { "type": "string", "minLength": 1, "pattern": "\\S" } },
         "aggregation": { "enum": ["sum", "avg", "count"] },
+        "showTitle": { "type": "boolean" },
+        "showDescription": { "type": "boolean" },
         "showLegend": { "type": "boolean" },
         "showDataTable": { "type": "boolean" },
+        "showFrame": { "type": "boolean" },
         "dividers": {
           "type": "object", "additionalProperties": false, "required": ["x", "y"],
           "properties": { "x": { "type": "number" }, "y": { "type": "number" } }

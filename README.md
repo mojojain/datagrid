@@ -1,8 +1,58 @@
-# Dynamic Data Grid
+# DataGrid UI
 
-A reusable React data grid with a product homepage, three-tab interactive demo,
-rich-grid showcase, feature catalog and integration documentation.
+A reusable React suite for **Advanced Data Grid**, **Dynamic Form**, and **Charts**,
+with a shared product homepage, interactive showcases, configurable playgrounds,
+component catalogs and integration documentation.
 Built with Next.js, JavaScript, and CSS Modules.
+
+## Website structure
+
+The homepage (`/`) introduces all three products, with live component previews.
+Every product has the same navigation:
+
+| Product | Showcase | Playground | Components | Documentation |
+| --- | --- | --- | --- | --- |
+| Advanced Data Grid | `/advanced-data-grid/showcase` | `/advanced-data-grid/playground` | `/advanced-data-grid/components` | `/advanced-data-grid/documentation` |
+| Dynamic Form | `/dynamic-form/showcase` | `/dynamic-form/playground` | `/dynamic-form/components` | `/dynamic-form/documentation` |
+| Charts | `/charts/showcase` | `/charts/playground` | `/charts/components` | `/charts/documentation` |
+
+Showcases demonstrate complete workflows. Playgrounds expose interactive
+configuration. Component pages catalog individual controls, chart types, or grid
+capabilities and their limits. Shared navigation includes product switching,
+section links, breadcrumbs, responsive navigation and the light/dark toggle.
+The default website appearance uses Employee Management's dark blue-green
+surfaces and **#C4F168** lime accent across all three products. New visitors
+start in dark mode regardless of the device preference. The toggle retains
+the light-mode option and respects the explicit choice saved in browser storage.
+Light-mode links use a darker green for readability; primary homepage actions
+and branding retain the lime accent. Homepage product cards and preview tabs
+distinguish Forms with teal and Charts with amber, while Data Grid retains lime.
+Components using the `inherit` design
+follow the website tokens, while explicitly selected component designs remain
+independent. Standalone package consumers without website tokens retain the
+existing theme fallbacks.
+Each product owns its documentation; there is no shared Resources section.
+The grid documentation includes Getting started, Configuration, API reference
+and Architecture. The form guide covers fields, validation, conditions,
+providers, steppers, submissions and Add Row integration. The chart guide covers
+data preparation, compatibility, presentation, interactions, workspaces and
+grid integration. Each guide documents its own architecture and current limits.
+
+Previous URLs are retained as redirects: `/demo` to the grid showcase,
+`/showcase` to its playground, `/features` to its component catalog, `/forms` to
+the form catalog, `/charts` to the chart catalog, and both `/playground` and
+`/playground/forms` to the form playground. The new grid and form root URLs open
+their showcases. Product metadata and routes are centralized in
+[products.js](./apps/showcase/src/configs/products.js); suite copy lives in
+`placeholders.site`. Old documentation URLs also redirect:
+`/configuration` to `/advanced-data-grid/documentation/configuration`,
+`/apis` to `/advanced-data-grid/documentation/api`, and `/architecture` to
+`/advanced-data-grid/documentation/architecture`. Existing content is preserved
+there; the reusable package APIs are unchanged.
+
+The three guide contents live in
+[ProductDocumentation/](./apps/showcase/src/components/ProductDocumentation/),
+using the shared documentation renderer and responsive table of contents.
 
 ## Workspace quick start
 
@@ -23,7 +73,7 @@ The reusable suite consists of five source packages:
 | `@datagrid/core` | Framework-independent query, aggregation, and validation |
 | `@datagrid/ui` | Shared React controls and scoped theme/direction contexts |
 | `@datagrid/charts` | Standalone `Charts`, builder/workspace, renderers, data engine, schema, catalogs and saved settings |
-| `@datagrid/dynamic-form` | `DynamicForm` and `AddRecordDrawer` |
+| `@datagrid/dynamic-form` | JSON Schema `DynamicForm`, wizard, configuration validation and `AddRecordDrawer` |
 | `@datagrid/data-grid` | `DataGrid` and `ApiGrid`, with form composition and a thin charts integration |
 
 Use `@datagrid/data-grid/charts` for a grid with the chart builder and saved charts
@@ -56,8 +106,10 @@ select the same language catalog:
 ```
 
 The grid's optional `locale` prop overrides that setting. Standalone
-`ChartFigure` and `ChartTypePicker` accept `locale`; `DynamicForm` and
-`AddRecordDrawer` accept `locale` or read `config.formatting.locale`.
+`ChartFigure` and `ChartTypePicker` accept `locale`. Schema-based `DynamicForm`
+reads `config.locale`; its `locale` prop overrides that setting.
+The existing column-based form and `AddRecordDrawer` accept `locale` or read
+`config.formatting.locale`.
 For a standalone chart picker, pass the same locale to
 `getChartChoices(data, categoryColumn, locale)` to localize compatibility reasons.
 The chart-package data helpers also accept an optional locale argument for
@@ -108,10 +160,11 @@ The flow is explicit:
 | Demo seed records | [apps/showcase/src/server/mock-data.js](./apps/showcase/src/server/mock-data.js) |
 | Documentation header, navigation, and demo context | [AppShell](./apps/showcase/src/components/AppShell/AppShell.jsx) |
 
-Open **Documentation** (`/configuration`) for settings, **APIs** (`/apis`)
-for the reusable Products API contract, and **Architecture** (`/architecture`)
-for an annotated folder tree and a flowchart of the grid's client and server paths.
-Open **Features** (`/features`) for a searchable capability catalog covering
+Open **Data Grid > Documentation** (`/advanced-data-grid/documentation`) for setup
+and integration. Its **Configuration** page documents settings, **API reference**
+contains the reusable Products API contract, and **Architecture** includes the
+annotated folder tree and client/server data-flow diagram.
+Open **Data Grid > Components** (`/advanced-data-grid/components`) for a searchable capability catalog covering
 sorting/filtering, hierarchy, editing, rendering, platform support, and additional
 implemented features. Each capability is marked **Available**, **Partial**, or
 **Not available**, with implementation limits rather than roadmap promises.
@@ -126,7 +179,7 @@ npx --yes --package=@mermaid-js/mermaid-cli@11.12.0 mmdc \
   -i apps/showcase/src/app/architecture/datagrid-flow.mmd -o apps/showcase/public/datagrid-flow.svg -b transparent
 ```
 
-The index route (`/`) is a standalone product homepage. `/demo` contains Employee
+The index route (`/`) is a standalone suite homepage. `/advanced-data-grid/showcase` contains Employee
 Management, Project Management and Stock Ticker tabs.
 The former `/default`, `/employees`, `/sales`, `/products` and `/blogs` pages
 have been deleted, not redirected. Their sample data, reusable grid components
@@ -237,9 +290,9 @@ demo app to supply those callbacks and API states.
 
 ## Tabbed live demo
 
-Open **Live demos** from the homepage or visit `/demo` for the standalone product
-playground. It shares the homepage navigation and branding, without the dataset
-sidebar. Three compact, centered tabs each render the real reusable DataGrid:
+Open **Data Grid > Showcase** or visit `/advanced-data-grid/showcase`.
+It uses the shared suite navigation. Three dataset tabs each render the real
+reusable DataGrid:
 
 - **Employee Management** (initial tab): API-backed departments, designations,
   employment types, salary, performance, details, inline/bulk editing and history.
@@ -367,9 +420,11 @@ row details keep their independent controls.
 
 ## Rich grid showcase
 
-Open **Grid showcase** (`/showcase`) for all seven rich-grid capabilities, with
-illustrative stock data. Existing dataset columns and behavior are unchanged.
-The [showcase config](./apps/showcase/src/app/showcase/page.js) uses the same reusable `DataGrid`.
+Open **Data Grid > Playground** (`/advanced-data-grid/playground`) for rich-grid
+capabilities with illustrative stock data, design/filter/grouping/pagination
+controls, configuration output and nested inventory records.
+The [playground config](./apps/showcase/src/components/GridPlayground/GridPlayground.jsx)
+uses the same reusable `DataGrid`.
 
 - Set `features.allowGrouping: true` to offer the **Row grouping** button. It
   opens **Row Settings** in the same side-panel and drag/checkbox list layout as
@@ -437,7 +492,7 @@ The [showcase config](./apps/showcase/src/app/showcase/page.js) uses the same re
 
 ### Expandable row details
 
-The **Inventory by warehouse** example on `/showcase` demonstrates a master/detail
+The **Inventory by warehouse** example on `/advanced-data-grid/playground` demonstrates a master/detail
 grid. Click a row's chevron (or focus it and press Enter/Space) to open another
 table underneath. Multiple rows can be open at once.
 
@@ -627,13 +682,635 @@ use XLSX/CSV for those records. Font files and their license are in
 [apps/showcase/public/fonts/](./apps/showcase/public/fonts/). Exports do not include synthetic group/summary
 rows or renderer-specific styling.
 
+### Configuration-based dynamic forms
+
+Open **Forms > Components** (`/dynamic-form/components`) for an ordered catalog of individual inputs and
+supported interaction patterns. Each example has independent values, validation,
+a redacted value preview and its configuration. The catalog includes native
+inputs, choices, phone/identifier/unit controls, API options/autocomplete,
+matching, conditions, nested/repeated sections and a stepper. Examples use three
+columns on wide screens, two at 1200px and below, and one at 900px and below.
+
+Open **Forms > Showcase** (`/dynamic-form/showcase`) for curated registration,
+onboarding and project-request workflows without the configuration editor.
+
+Open **Forms > Playground** (`/dynamic-form/playground`) for the complete interactive
+examples: connected fields, registration, the
+onboarding wizard, project requests, JSON editing and DataGrid Add Row.
+The legacy playground URLs redirect there. Applying JSON resets the preview; ordinary
+display controls preserve answers. Lookups, username checks and configured
+step submissions call this app's demo APIs. The step APIs validate without
+storing records; final previews/added rows remain in memory. Sensitive previews
+are redacted.
+
+The implementation uses stable **RJSF 6 / AJV 8**, not the RJSF 7 beta.
+Application configuration keeps each field's validation and display properties
+together; the engine's validation/presentation split is generated internally:
+
+- **`schema`**: JSON Schema Draft 7 object schema, defaults, required keys,
+  numeric/string/array limits, formats, trusted patterns, nested objects,
+  local references and conditional schemas. Named properties also accept
+  `required: true/false`, `width: 1-12`, `placeholder`, `widget`, `help`,
+  autocomplete and array-control settings.
+- **Form options**: density, design, validation timing, actions and wizard steps.
+- **React props**: handlers, custom widgets/fields/templates and custom validators.
+  Functions never go inside JSON, and configuration is never evaluated as code.
+
+Internally this follows [RJSF's schema/UI-schema separation](https://rjsf-team.github.io/react-jsonschema-form/docs/api-reference/uiSchema/),
+[JSON Schema conditional validation](https://json-schema.org/understanding-json-schema/reference/conditionals)
+and [WAI's inline/summary error feedback guidance](https://www.w3.org/WAI/tutorials/forms/notifications/).
+RJSF is a better fit for generating unknown forms from configuration than a
+toolkit aimed mainly at hand-authored field JSX; the project supplies its own
+scoped layout, styling, wizard and submission integration. Application configs
+do not contain a separate `uiSchema`.
+
+```jsx
+import { DynamicForm } from "@datagrid/dynamic-form";
+
+const config = {
+  schema: {
+    type: "object",
+    title: "Contact us",
+    additionalProperties: false,
+    properties: {
+      name: {
+        type: "string", title: "Name", required: true,
+        width: 6, placeholder: "Full name", minLength: 1, pattern: "\\S"
+      },
+      email: {
+        type: "string", title: "Email", required: true,
+        width: 6, placeholder: "you@example.com", format: "email",
+        autocomplete: "email"
+      },
+      message: {
+        type: "string", title: "Message", required: false,
+        width: 12, placeholder: "How can we help?", maxLength: 1000,
+        widget: "textarea", rows: 4
+      }
+    }
+  },
+  actions: {
+    submitLabel: "Send message",
+    successMessage: "Your message was sent.",
+    failureMessage: "Your message could not be sent."
+  }
+};
+
+<DynamicForm
+  config={config}
+  initialValues={{ name: "Example" }}
+  onSubmit={async (values) => {
+    // Validate and save through your application's API.
+    await saveContact(values);
+  }}
+/>;
+```
+
+In Next.js, handlers/custom registries belong in a Client Component. Configuration
+and initial values can be serializable props from a Server Component.
+
+| Option | Default / behavior |
+| --- | --- |
+| `layout.density` | `"comfortable"` or `"compact"` |
+| `appearance.design` | `"inherit"`; also light, dark, graphite, contrast and minimalist |
+| `appearance.showFrame` | `true`; turns border/background on or off together |
+| `appearance.showTitle`, `showDescription` | `true`; control the root heading/description, not individual field help |
+| `appearance.showStepper` | `true`; show numbered step controls; `false` hides navigation without disabling the multi-step flow |
+| `validation.mode` | `"submit"`; single-page forms also support `"change"` and `"blur"` |
+| `validation.showSummary` | `true`; linked error summary plus inline field messages |
+| `behavior.disabled`, `readOnly` | `false`; read-only wizards still allow browsing steps |
+| `behavior.omitExtraData` | `true`; omit data no longer represented by rendered schema branches, including on submit |
+| `behavior.resetOnSuccess` | `false`; otherwise retain entered values after a successful submit |
+| `actions.showSubmit`, `showReset` | `true` |
+| `actions` labels | Optional `submitLabel`, `submittingLabel`, `resetLabel`, `nextLabel`, `backLabel`, `successMessage`, `failureMessage` |
+| `locale`, `direction` | Inherit provider; locale/direction props override config; Arabic defaults RTL |
+| `schema.stepper` | `true` renders each top-level object property as a step, in property order; omitted/false renders a regular form |
+| `steps` | Legacy explicit step list, retained for compatibility; do not combine it with `schema.stepper` |
+
+#### Field-level options
+
+Every row is divided into **12 grid units**. Define these options directly on a
+field under `schema.properties`, including nested sections and repeated items:
+
+| Property | Behavior |
+| --- | --- |
+| `required: true` | Adds the property to its containing object's required fields and displays the engine's required-field indicator |
+| `required: false` | Makes it optional in that object's required list; omitted flags preserve standard object-level `required` arrays |
+| `width` | Integer from **1 through 12**; `6` is half a row, `4` is one third, `12` is a full row; widths wrap naturally |
+| `placeholder` | Hint for controls that support placeholders; never pre-fills or submits a value |
+| `widget` | Built-in control name, such as `"textarea"`, `"radio"` or `"checkboxes"`, or a registered custom widget |
+| `help`, `description` | Field guidance and description |
+| `autocomplete`, `inputType` | Native autocomplete hint and optional input type, such as `"tel"` |
+| `rows`, `inline` | Positive textarea row count and optional inline radio/checkbox layout |
+| `disabled`, `readOnly`, `autofocus` | Field interaction settings; read-only does not replace server authorization |
+| `addable`, `removable`, `orderable`, `copyable` | Array item controls |
+| `accept` | Accepted file types for a file widget; uploads remain application-owned |
+| `visibleWhen`, `requiredWhen` | Declarative field conditions; examples below |
+| `whenInactive` | `"omit"` by default: retain an inapplicable draft answer but exclude it from validation/submission; `"clear"` also removes it from the draft |
+| `dataSource` | Inline JSON options or a registered API provider |
+| `validators` | Named asynchronous field checks with optional declared parameters and debounce |
+| `matchesField` | Absolute JSON pointer or `./sibling` reference; values must match |
+| `leadingIcon`, `trailingIcon` | Decorative icon names at the logical start/end inside the control |
+| `hidden` | Hide presentation only; use `submit: false` to exclude a still-active hidden value from the record |
+| `submit` | Defaults to `true`; `false` validates the field but omits it from the submitted record |
+| `sensitive` | Redact a field/group in callback preview metadata; password/identifier widgets are automatically redacted |
+
+Widths are relative to the containing section, including when a section itself
+has an explicit width. Fields stack full-width on small screens. Without a
+width, every field uses **12 units**. There is no global column-count/default-width
+setting. The showcase demonstrates 6+6, 4+4+4 and 8+4 rows. Arrange fields in the
+desired `properties` order.
+
+Field-level `disabled: false` does not override a disabled parent or the
+submission lock. Disabled/read-only controls still follow their schema's
+validation rules; supply valid initial values or conditional schemas when a
+field cannot be edited.
+
+These are convenience extensions. `readFormConfig` validates the author-facing
+configuration and returns form defaults while preserving inline field settings.
+`prepareFormConfig` additionally produces a standard validation `schema` and the
+engine's internal presentation settings. Boolean flags become required arrays;
+display-only settings never become submitted data. The source config is not
+mutated. `prepareFormConfig(config).schema` is the underlying complete Draft 7
+schema, not a standalone implementation of workflow extensions. Business rules
+such as conditional applicability, matching, async option membership and
+submission projection also need authoritative backend enforcement. Validate
+the API's record shape after projection and do not compile the unprocessed
+convenience syntax as though its extensions were standard keywords.
+Standard object-level required arrays remain supported.
+
+Migration: move old `uiSchema` settings into the corresponding property, for
+example `ui:widget` becomes `widget` and `ui:help` becomes `help`. Use `width`
+instead of `layout.columns` or `columnSpan`. The removed public settings produce
+an explicit migration error rather than being silently ignored.
+
+An inline `required: false` only changes the containing object's list; it does
+not cancel independent requirements in `if`/`then`/`else` or other schema
+constraints. Inline presentation must be consistent when multiple conditional
+branches define the same field path; conflicting display settings produce
+a configuration error instead of choosing one silently. Put shared presentation
+on the base property or use a custom widget for more involved behavior.
+
+Schema numbers remain numbers, booleans remain booleans, and dates remain
+format-validated strings. A required flag means the key must exist; use
+`minLength` and a trusted `pattern: "\\S"` when blank/whitespace strings must
+also fail. Field-level regexes follow JSON Schema/JavaScript semantics; accept
+schemas/patterns only from trusted developers. Syntax validation does not make
+arbitrary regexes or extremely complex schemas safe to execute.
+
+Nested objects provide sections. Built-in widgets include text, textarea,
+email, URL, password, dates/times, color, select, radio, checkboxes and numeric
+inputs/ranges. Array `items` schemas create repeatable records; use `minItems`,
+`maxItems`, `uniqueItems` and the inline array-control flags to control them.
+Every field's width is set directly on its definition.
+Array fields using `widget: "select"` render a collapsed multi-select dropdown
+with searchable checkboxes and a Done action, not a native scrolling list.
+Selections remain typed arrays; multiple choices need no Ctrl/Command key.
+`widget: "checkboxes"` remains an always-visible checkbox group.
+Nonstandard controls can be registered by name:
+
+```jsx
+// config.schema.properties.score = { type: "integer", widget: "ScoreWidget", width: 6 }
+<DynamicForm config={config} widgets={{ ScoreWidget }} onSubmit={save} />;
+```
+
+The widget implements RJSF's widget contract (`value`, `onChange`, `id`,
+disabled/read-only and accessible labeling). `fields`, `templates`,
+`formContext`, synchronous `customValidate` and `transformErrors` are also
+extension props. Use a Client Component for these functions. Registered option
+and validator providers supply API behavior without executable JSON. Uploads
+remain application-owned: RJSF's built-in file widget represents file content
+as data URLs, not an uploaded file reference. No automatic draft persistence
+is enabled.
+
+#### Conditional fields and cross-field matching
+
+All settings stay on the corresponding property:
+
+```js
+company: {
+  type: "string",
+  title: "Company",
+  width: 12,
+  visibleWhen: { field: "/accountType", operator: "equals", value: "business" },
+  requiredWhen: { field: "/accountType", operator: "equals", value: "business" },
+  whenInactive: "omit"
+},
+confirmation: {
+  type: "string",
+  title: "Confirm password",
+  widget: "password",
+  required: true,
+  matchesField: "/password",
+  submit: false
+}
+```
+
+Conditions support `equals`, `notEquals`, `in`, `notIn`, `empty` and `notEmpty`.
+Use `{ all: [conditions] }`, `{ any: [conditions] }` or `{ not: condition }`
+for composition. `in`/`notIn` take an array `value`. No expression is evaluated
+as JavaScript.
+
+References use JSON pointers (`/contact/email`) or sibling references
+(`./country`), including within repeated object items. Unknown references and
+cyclic option/visibility dependencies produce configuration errors. Conditions
+belong on named properties, not on an entire repeated item; hide the containing
+array or fields inside its item instead. Conditional fields **inside repeated
+items require `whenInactive: "clear"`**: retaining answers by index could attach
+a hidden answer to another row after a reorder/remove. Unsupported per-row
+retention fails explicitly rather than mixing records. Non-repeated fields
+retain answers by default.
+
+Inapplicable fields are hidden, excluded from validation, and removed from the
+submission. Their answers are retained for toggling back unless `whenInactive`
+is `"clear"`. Retained inactive answers do not drive other fields' active
+conditions. `requiredWhen` controls presence and the required indicator;
+independent schema rules still apply. Statically `hidden: true` does **not**
+make a field inapplicable or bypass its rules.
+
+`matchesField` compares values without trimming/case-folding. Confirmation
+feedback appears after blur and is enforced on Next/Submit. The backend must
+own the real password policy; this package does not create accounts or hash
+passwords.
+
+#### JSON/API options and asynchronous validation
+
+```js
+country: {
+  type: "string", required: true, width: 6,
+  dataSource: { name: "countries" }
+},
+state: {
+  type: "string", width: 6,
+  requiredWhen: { field: "/country", operator: "notEmpty" },
+  dataSource: {
+    name: "states",
+    params: { country: { field: "/country" } },
+    cacheMs: 30000
+  }
+},
+city: {
+  type: "string", widget: "autocomplete", width: 6,
+  dataSource: {
+    name: "cities",
+    params: { country: { field: "/country" }, state: { field: "/state" } },
+    debounceMs: 250
+  }
+},
+username: {
+  type: "string", minLength: 3, width: 6,
+  validators: [{ name: "usernameAvailable", debounceMs: 350 }]
+}
+```
+
+Changing a dependency through a field control clears stale selected descendants
+by default. Set `resetOnDependencyChange: false` to retain the selected value;
+it must still pass membership validation. Dependent options wait for nonempty
+parameters. Controlled applications remain responsible for supplying coherent
+external value replacements. Countries without subdivisions need an
+application-appropriate optional-state rule.
+
+Register behavior outside the JSON:
+
+```jsx
+const providers = {
+  options: {
+    countries: async ({ signal, locale, context }) => loadCountries({ signal, locale, context }),
+    states: async ({ params, signal }) => loadStates(params.country, signal),
+    cities: async ({ params, query, selectedValue, signal }) =>
+      findCities({ ...params, query, selectedValue, signal })
+  },
+  validators: {
+    usernameAvailable: async ({ value, params, signal, locale, context }) =>
+      checkUsername({ value, params, signal, locale, context })
+  }
+};
+
+<DynamicForm config={config} providers={providers} onSubmit={save} />;
+```
+
+An option provider may instead be a local JSON array. For self-contained JSON
+config use `dataSource: { items: [{ value: "employee", label: "Employee" }] }`.
+Option responses are arrays or `{ items: [...] }`; values are nonempty strings,
+finite numbers or booleans, with unique values, text labels and optional
+`disabled` booleans. Native dropdown responses must be complete and contain at
+most 1,000 items. For larger sets, use bounded autocomplete searches;
+nonempty `nextCursor` responses are rejected rather than silently truncated.
+
+Autocomplete stores selected IDs by default. Providers must honor
+`selectedValue` to resolve prefilled labels and validate an ID outside the
+current search result. Set `freeText: true` to store the entered/selected
+**text label** instead; such values are not restricted to option membership.
+Keyboard arrows, Enter, Escape, Tab, listbox/active-descendant semantics and
+separate loading/error/empty states are included.
+
+Requests are debounced and aborted when superseded/unmounted; old results cannot
+replace a newer query. Completed options have a per-form bounded cache, default
+30 seconds; `cacheMs: 0` disables it. Keep provider registries/config objects
+stable and replace them when their authorization/context changes. Catalog
+labels and backend messages are application-translated.
+
+Validator providers return `{ valid: boolean, message?: string }`. They receive
+the value and explicitly declared `params`, not the complete form. Local schema
+syntax checks precede live requests. Checks run while typing and run again for
+the current wizard step or final submission. Option membership is also checked;
+a completed catalog cache may satisfy the client check. Network failures remain
+visible and block that required check instead of becoming successful defaults.
+The server must enforce current allowed options and atomic username uniqueness;
+an availability response is never a reservation.
+
+The showcase APIs use small sample catalogs and a read-only reserved-name list.
+They are not an authentication/registration database or a complete geography
+service.
+
+#### Icons, identifiers, phone numbers and units
+
+- `leadingIcon` / `trailingIcon` place decorative registered icons inside a
+  control. Built-ins are `user`, `grid`, `mail`, `lock`, `phone` and `search`;
+  provide additional React components with `icons={{ name: Icon }}`.
+  Positions are logical start/end and mirror in RTL. Do not put executable
+  SVG/HTML into JSON.
+- `widget: "identifier"` formats canonical digit strings with a `mask`, default
+  `"#### #### ####"`. It preserves leading zeroes, supports editing/paste,
+  validates the exact digit count, and masks on blur by default.
+  `maskOnBlur: false` shows the formatted value; `visibleDigits` defaults to 4.
+  This is **not Aadhaar identity verification**; use dummy identifiers in demos.
+- `widget: "phone"` puts a country/calling-code selector inside the input.
+  Its compact closed control shows only the dialing code (such as `+91`);
+  country names and dialing codes appear in the native dropdown, not beside the
+  entered phone number. Optional `defaultCountry: "IN"` selects an initial country. Values use
+  international E.164 representation, with maintained libphonenumber metadata
+  for formatting/validation. Changing country clears the previous number.
+  Number-pattern validity does not establish ownership or deliverability.
+- `widget: "measurement"` uses an object value `{ value: 12, unit: "cm" }`.
+  Configure `units: ["px", "cm", "m"]` and optional `defaultUnit`.
+  Numeric limits belong in `properties.value`; the unit is an allowlisted
+  string. The selector sits at the logical end of the input. **Changing units
+  keeps the number unchanged**; there is no implicit px/physical-unit conversion.
+
+```js
+length: {
+  type: "object",
+  title: "Length",
+  widget: "measurement",
+  width: 6,
+  units: ["px", "cm", "m"],
+  defaultUnit: "cm",
+  properties: {
+    value: { type: "number", minimum: 0 },
+    unit: { type: "string" }
+  }
+}
+```
+
+Read-only and disabled controls remain subject to schema validation. Hidden
+values are not secrets, and client flags are not authorization.
+`submit: false` removes a validated field from the record payload; it is useful
+for confirmations and UI-only metadata. It is not supported on individual
+array-item schemas: mark the containing array or named properties instead.
+Unset optional object fields are omitted from submitted JSON; invalid/unset
+array items are not silently changed to null.
+
+Password/identifier fields and `sensitive: true` fields/groups are redacted in
+callback preview metadata, including conditionally defined fields. This does
+not encrypt values or make it safe to log raw form state/store credentials in
+grid rows/history. The application still receives its intended record values.
+
+OTP, CAPTCHA, upload services, bot protection, form countdown/auto-submission
+timers and a true headless controller are **not implemented in this extension**.
+
+#### Multi-step configuration
+
+Set `schema.stepper: true` and put each section's fields and submission behavior
+on its property. The flag is beside `properties`, not a pretend data field inside
+it:
+
+```js
+schema: {
+  type: "object",
+  stepper: true,
+  properties: {
+    personal: {
+      type: "object",
+      title: "Personal",
+      required: true,
+      properties: {
+        name: { type: "string", title: "Name", required: true, minLength: 1, width: 12 }
+      },
+      onSubmit: {
+        api: "savePersonal",
+        submitLabel: "Save personal and continue",
+        successMessage: "Personal details saved.",
+        failureMessage: "Personal details could not be saved."
+      }
+    },
+    employment: {
+      type: "object",
+      title: "Employment",
+      properties: {
+        department: { type: "string", title: "Department", enum: ["Engineering", "Sales"], width: 12 }
+      }
+    }
+  }
+}
+```
+
+`api` is a registered `providers.actions` name, not a URL or executable
+configuration. Each handler receives that section's projected value plus
+declared parameters, step ID, cancellation signal, locale/context and an
+idempotency key:
+
+```jsx
+const providers = {
+  actions: {
+    savePersonal: async ({ values, signal, idempotencyKey }) => {
+      const response = await fetch("/api/profile/personal", {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ values, idempotencyKey })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "The personal step failed.");
+      return result; // must include success: true or success: false
+    }
+  }
+};
+```
+
+Next validates the current section, including its async checks, then awaits its
+configured action. Failure shows the section's `failureMessage` plus the actual
+reason and keeps the failed step open; success shows its `successMessage` and
+advances. A section without `onSubmit` only performs local/registered field
+validation before advancing. Optional `onSubmit.submittingLabel` controls the
+busy label. Explicit `schema.stepper: false` disables the step UI/actions while
+retaining the section definitions for a regular form.
+
+The visible step controls display numbers only; section names remain as tooltips,
+accessible labels and the current section heading. Set
+`appearance: { showStepper: false }` to hide the number navigation/progress while
+keeping Next/Back, validation and section API submissions. This differs from
+`schema.stepper: false`, which disables the multi-step mode itself.
+The Forms playground includes a **Show stepper** checkbox for stepper presets.
+
+Handlers must return `{ success: boolean, message?: string }`; returning void or
+an unchecked Fetch response does not count as success. They can throw
+`FormSubmissionError` with full form pointers such as `/personal/email`.
+`onSubmit.params` uses the same literal/field-reference parameter format as
+option providers. No other section's values are implicitly sent. Require the
+section if the endpoint cannot accept an unset optional value.
+
+The final button validates the whole form, runs the last section's action,
+then calls the normal form-level `onSubmit` when provided. If every derived
+step has an API action, a separate final callback is optional. Form-level
+`actions.successMessage`/`failureMessage` still apply to that final callback;
+section messages apply to section API calls.
+
+API calls still occur on each explicit step submission. An unchanged section
+payload/params reuses its idempotency key within the mounted form, including
+after a failed final callback, but it does not skip the server response.
+Reset/remount creates a new attempt. The backend must enforce idempotency;
+partial step saves are not a cross-endpoint transaction or automatically rolled
+back. Responses do not silently overwrite other fields. Use HTTPS/localhost
+for Web Crypto's keys and payload fingerprints.
+
+The Playground onboarding preset uses `/api/forms/step` as a stateless validating
+demo. Enter `reject` as its personal name to exercise step failure. Its
+"Reject final submission" switch separately exercises the final callback.
+
+For compatibility, the previous top-level `steps` array still supports explicit
+section grouping/navigation. Do not mix it with `schema.stepper`; section API
+metadata uses the new derived-section mode. `prepareFormConfig` returns the
+derived `steps` alongside `config`, `schema` and internal presentation metadata
+without inserting generated step data into the authored config.
+
+Back retains answers; earlier steps can be revisited. Wizard validation timing
+is `"submit"`; navigation performs explicit validation. Put conditions inside
+step sections, not on step membership or at the wizard root. Remount with a new
+React `key` when replacing the form/schema, as the Playground Apply action does.
+
+#### Values, async submission and server errors
+
+`initialValues` initializes an uncontrolled form; Reset restores those values
+and schema defaults. To control values, pass `value` and `onChange(values, meta)`;
+`meta` includes engine errors/changed field and a redacted preview for field
+changes, or `reset: true` for reset notifications. `onReset(values)` is optional.
+Keep config/initial values immutable. Controlled forms require `onChange`.
+`onBusyChange(busy)` reports explicit Next/Submit processing, so an enclosing
+drawer can prevent closing during a mutation. Background lookups do not lock
+the whole form.
+
+Async submission disables the form and prevents duplicate requests. A rejected
+promise preserves answers and shows its error; only a resolved handler reports
+success. `actions.successMessage` customizes successful submissions;
+`actions.failureMessage` customizes the submission-failure heading. The actual
+error reason and any field errors remain visible, so a custom message does not
+hide server feedback. Validation errors are shown before calling the submission
+handler and do not trigger a success/failure submission message.
+Use `FormSubmissionError` for field errors keyed by JSON pointers:
+
+The submit callback receives `(recordValues, { signal, redactedValues })`.
+`recordValues` excludes inactive fields and `submit: false` fields, after their
+applicable validation. Use `redactedValues`, not raw values, for demo previews;
+the signal permits an application-owned request to react to unmounting.
+Submission guards are not a substitute for backend idempotency.
+
+```jsx
+import { DynamicForm, FormSubmissionError } from "@datagrid/dynamic-form";
+
+async function submit(values) {
+  const response = await saveProfile(values);
+  if (response.fieldErrors) {
+    throw new FormSubmissionError("Please review your details.", {
+      "/contact/email": "This email is already registered."
+    });
+  }
+}
+```
+
+Messages can be strings or arrays; `""` addresses a form-level error. Errors are
+shown inline and in the summary, with wizard navigation/focus targeting the
+affected field. App-provided schema labels, descriptions, custom errors and
+widget content are app-translated. Built-in controls and AJV errors support
+English, Arabic and German; other locales use English built-ins.
+
+Invalid configuration produces an explicit alert rather than silently dropping
+fields. `readFormConfig(config)` is exported for validating an editor or stored
+configuration before rendering; `prepareFormConfig(config)` is available from
+the main package and `/config` entry for the normalized validation schema.
+`/schema.json` and `/defaults.json` expose the owned config contract and defaults.
+Only local schema references are supported.
+Client validation is UX, not authorization: the receiving server must validate
+the same data schema, enforce permissions and reject invalid responses.
+
+The existing `<DynamicForm config={gridConfig} columns={columns}
+onCreate={createRecord} />` interface remains supported. `AddRecordDrawer` keeps
+using the unchanged column-based record form and shared record validation;
+its direct `/drawer` entry does not pull in the schema-form renderer.
+The package's existing default export remains `AddRecordDrawer`; use the named
+`DynamicForm` export or the `/form` entry for the standalone form.
+
+#### The same form in DataGrid Add Row
+
+Pass `addFormConfig` and optional runtime extensions separately from grid
+behavior/columns:
+
+```jsx
+const addFormProps = { providers };
+
+<DataGrid
+  rows={rows}
+  columns={columns}
+  config={gridConfig}
+  addFormConfig={employeeFormConfig}
+  addFormProps={addFormProps}
+/>;
+```
+
+The schema renderer loads only when this configured drawer is opened.
+Without `addFormConfig`, the existing column-based drawer remains unchanged.
+Creation still requires the grid's normal capability/callback or its supported
+client-local fallback. Server grids never gain an implicit local fallback.
+
+The configured drawer validates both the form and grid record constraints,
+uses the same creation/history/page-reset path, blocks close during explicit
+submission and closes only after success. Extra business fields must map to
+grid columns; mark non-record fields `submit: false`. The generated row ID is
+not a form input.
+
+Use an application-owned `addFormProps.mapValues(values, context)` function for
+nested/composite data. For example, a measurement object can map to separate
+numeric amount and string unit columns. Unknown/unmapped top-level form fields
+produce a configuration error instead of being silently dropped. The grid
+owns config/onSubmit/onCreate; do not override those in `addFormProps`.
+
+The custom `renderAddForm` slot additionally receives `onCreate`, `columns`,
+`config` and `locale`, alongside `onClose`. It remains backward-compatible for
+callbacks using only `onClose`. Creation capability may be null.
+`ApiGrid` consumers can also compose the exported `SchemaFormDrawer` through
+their existing `renderCreateForm` slot, supplying `formConfig`, `recordConfig`,
+`columns`, `onCreate` and `onClose`. The `/schema-drawer` package entry exposes
+that adapter directly. Do not pass `onCreate` to standalone `DynamicForm` when
+you intend the schema renderer; that prop retains its legacy dispatch meaning.
+
 ### Integrated charts
+
+Open **Charts > Showcase** (`/charts/showcase`) for an illustrative business dashboard,
+or **Charts > Playground** (`/charts/playground`) for a focused chart-type and display-settings workspace.
+Open **Charts > Components** (`/charts/components`) for a standalone gallery of all
+16 chart types with deterministic dummy data. The gallery uses `@datagrid/charts`
+directly, without a DataGrid, and includes hover/click/keyboard interactions,
+exact-value tables and editable Quadrant dividers. Gallery checkboxes toggle
+titles, metadata, legends, data toggles and frames for every example; all start on.
+Its sample data lives in
+[apps/showcase/src/configs/chart-examples.js](./apps/showcase/src/configs/chart-examples.js).
 
 The icon-only **Create chart** action opens a data-first, grid-themed dialog.
 The dialog omits introductory copy, the data-step label, the general units hint,
 and the preview eyebrow. Standalone `ChartFigure` retains its preview eyebrow
-unless `showPreviewLabel={false}` is passed. Chart-type descriptions, including
-the Radar guidance, are omitted from all chart figures.
+unless `showPreviewLabel={false}` is passed. Titles and aggregation/count metadata
+default to visible and can be disabled independently. Explanatory chart-type
+sentences are omitted from figures and picker tooltips in every language.
 Choose a category, numeric value fields, and **Sum**, **Average**, or **Row count**,
 then select **Find compatible charts**. Row count works without numeric columns.
 After reading the actual selected or filtered data, the dialog displays
@@ -760,8 +1437,11 @@ charts: {
   defaultScope: "auto",
   defaultType: "auto",
   defaultAggregation: "auto",
+  showTitle: true,
+  showDescription: true,
   showLegend: true,
   showDataTable: true,
+  showFrame: true,
   limits: { maxCategories: 50, maxSeries: 12 }
 }
 ```
@@ -786,10 +1466,19 @@ definitions and array-valued mini bar charts are excluded automatically. With no
 eligible fields, the chart dialog explains why it cannot generate a chart.
 These settings do not grant or replace API authorization.
 
-Legend and data-table controls default to visible. `showDataTable: false` hides
-the expandable visual panel but retains an exact-value table for assistive
-technology. Standalone `ChartFigure` also accepts `showLegend` and
-`showDataTable` props. `getChartChoices(data, category, locale, charts)` accepts
+`showTitle`, `showDescription`, `showLegend` and `showDataTable` all default to
+`true`. `showDescription` controls aggregation/field metadata, record/category
+counts only, not explanatory prose. Legends are centered at the top inside the
+chart frame; the muted **View chart data** toggle is start-aligned at the bottom of that
+same frame. `showDataTable: false` hides the expandable visual panel but retains
+an exact-value table for assistive technology. Hiding the visual title retains
+the chart's accessible name and does not remove saved-card action icons.
+Set `showFrame: false` to remove the outer border and background together,
+including the saved/gallery card and data footer background. It defaults to
+`true` and does not remove chart marks, legends, controls or data.
+For example: `<Charts type="bar" data={chartData} config={{ showFrame: false }} />`.
+Standalone `ChartFigure` accepts the same visibility/frame flags as props.
+`getChartChoices(data, category, locale, charts)` accepts
 the same optional chart policy for restricted, compatibility-aware choices.
 Custom `renderCharts` integrations receive chart settings as `controls.config`,
 alongside `columns`, current `selectedIds`, `locale`, `dataVersion`, `persistenceKey`,
@@ -838,8 +1527,9 @@ Default `items` is empty. Definitions use **column IDs**, not duplicated columns
 or rows. Each needs a unique `id`, a supported `type`, `fields` and `aggregation`;
 category mode also needs `category`. `scope` defaults to `filtered`. Venn
 definitions use `type: "venn"`, `mode: "sets"`, `aggregation: "count"` and two/three
-membership field IDs, with no category. Optional `showLegend`/`showDataTable`
-override global presentation. Quadrant definitions may include finite
+membership field IDs, with no category. Optional `showTitle`, `showDescription`,
+`showLegend`, `showDataTable` and `showFrame` override global presentation and are preserved
+when copying or saving a chart. Quadrant definitions may include finite
 `dividers: { x, y }`; edited dividers are included in copied/saved settings.
 Saved fixed dividers expand the plotted axes when needed rather than silently
 moving as data changes.
@@ -882,14 +1572,15 @@ const chartData = buildChartData(rows, columns, {
   type="radar"
   data={chartData}
   columns={columns}
-  config={{ showLegend: true, showDataTable: true }}
+  config={{ showTitle: true, showDescription: true, showLegend: true, showDataTable: true }}
 />;
 ```
 
 `data` is the prepared chart-data contract; raw records must first go through
 `buildChartData` or the server chart API. `columns` supplies field metadata and labels;
 when omitted, IDs are used as labels. Renderer config supports `title`,
-`showLegend`, `showDataTable`, `showPreviewLabel` and Quadrant `dividers`.
+`showTitle`, `showDescription`, `showLegend`, `showDataTable`, `showFrame`, `showPreviewLabel`
+and Quadrant `dividers`.
 `ChartFigure` remains available as the lower-level renderer. `ChartWorkspace`
 owns the builder, pinned cards and copying/persistence; its `getData` adapter
 connects those UI features to a host's current view without importing DataGrid.
@@ -1068,29 +1759,37 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Product homepage
 
-The index page is the product landing page, independent of workspace chrome.
-It includes a theme-aware responsive layout, a working sample portfolio preview
-(search, sector filters, sorting and shared rich-cell renderers), capability
-highlights, a copyable integration example and links to `/demo`, the existing demos and
-documentation. Sample market values are illustrative, not live quotes. Capability
-and design counts come from the existing feature catalog and schema.
+The index page is the suite landing page, independent of workspace chrome.
+Product cards link only to their showcases; playgrounds, components and
+documentation remain available through the product navigation and footer.
+The live-preview section uses Data Grid, Forms and Charts tabs, with one
+full-width preview visible at a time. Tabs support arrow/Home/End keys and
+standard Tab focus movement. There are no carousel arrows, dots or blurred
+side previews. Visited previews retain their state in hidden tab panels.
+The portfolio preview supports search, sector filters, sorting and shared
+rich-cell renderers. Form/chart components load on first selection,
+and the copyable integration example follows the selected product.
+Sample market values are illustrative, not live quotes.
+The closing developer credit uses a minimalist cyberpunk panel with cut corners,
+compact signature typography, a geometric circuit monogram and restrained lime accents.
+Decorative artwork is hidden from assistive technology and omitted on small
+screens; its optional hover motion respects reduced-motion preferences.
 
 The page lives in [apps/showcase/src/app/page.js](./apps/showcase/src/app/page.js) and
-[apps/showcase/src/components/HomePage/](./apps/showcase/src/components/HomePage/), with copy in `placeholders.home`.
+[apps/showcase/src/components/HomePage/](./apps/showcase/src/components/HomePage/), with copy in `placeholders.site`.
 It does not load a demo API on entry. The workspace brand links back to `/`;
 dataset routes and their shared providers remain intact.
 
 ## Switch demo datasets
 
-Choose Default, Employees, Sales, or Blogs in the sidebar. Switching loads the new
-dataset and restores its saved filters, sorting, pagination, and columns.
-Row selection starts empty when switching templates or reloading.
-Each dataset has its own page: `/default`, `/employees`, `/sales`, `/products`, and `/blogs`. The root
-URL renders the product homepage. Sidebar links support direct
-loads, refresh, new tabs, and browser Back/Forward without storing grid state in
-the URL. Each template opens its grid directly, with no child pages.
-**Documentation**, under a **Config** eyebrow after Blogs in the sidebar, opens the single `/configuration`
-page for inspecting and copying the complete configuration document.
+Switch products and sections in the sidebar, or choose a workflow tab inside the
+grid showcase. The retained Default, Employees, Sales, Products and Blogs
+integrations and APIs remain available to consuming pages; their former dataset
+page routes have not been restored. Navigation supports direct loads, refresh,
+new tabs and browser Back/Forward.
+Each product's **Documentation** entry opens its dedicated guide. The grid's
+**Configuration** documentation at `/advanced-data-grid/documentation/configuration`
+supports inspecting and copying the complete configuration document.
 The page heading remains **Configuration**. The cell-tag guide
 appears once after the settings references, outside their tables.
 A sticky **On this page** table of contents sits on the right, linking to the
@@ -2045,7 +2744,9 @@ packages/
     locales/                  Chart-owned English, Arabic and German catalogs
     state/                    Browser chart-definition persistence
   dynamic-form/src/
-    components/               Standalone DynamicForm and AddRecordDrawer
+    components/               Schema form/wizard, templates and legacy Add Row adapter
+    config/                   Configuration schema, defaults and validation
+    locales/                  Form-owned English, Arabic and German catalogs
   data-grid/src/
     components/               Grid and grid-specific controls
     data/                     Grid configuration, filtering, and pagination

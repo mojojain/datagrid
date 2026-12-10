@@ -1,29 +1,52 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { redirect, usePathname } from "next/navigation";
 import { renderWithApp } from "@/test-utils";
-import ConfigurationPage from "./configuration/page.js";
+import ConfigurationPage from "./advanced-data-grid/documentation/configuration/page.js";
 import RecordsGrid from "@/components/RecordsGrid/RecordsGrid";
 import { datasetConfigs } from "@/configs/app";
 import { GET as getSales } from "./api/sales/route.js";
+import LegacyDemo from "./demo/page";
+import LegacyShowcase from "./showcase/page";
+import LegacyFeatures from "./features/page";
+import LegacyForms from "./forms/page";
+import LegacyCharts from "./charts/page";
+import LegacyPlayground from "./playground/page";
+import LegacyFormsPlayground from "./playground/forms/page";
+import LegacyConfiguration from "./configuration/page";
+import LegacyApis from "./apis/page";
+import LegacyArchitecture from "./architecture/page";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/configuration" }));
-afterEach(() => vi.unstubAllGlobals());
+vi.mock("next/navigation", () => ({
+  usePathname: vi.fn(() => "/advanced-data-grid/documentation/configuration"), redirect: vi.fn(),
+}));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  usePathname.mockReturnValue("/advanced-data-grid/documentation/configuration");
+  redirect.mockClear();
+});
 
 test("links to retained demos and guides without links to deleted dataset pages", () => {
   renderWithApp(<ConfigurationPage />);
   const navigation = within(screen.getByRole("navigation", { name: "Navigation" }));
-  for (const [label, route] of [["Live demo", "demo"], ["Grid showcase", "showcase"], ["Features", "features"],
-    ["Documentation", "configuration"], ["APIs", "apis"], ["Architecture", "architecture"]]) {
-    expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", `/${route}`);
+  for (const [name, id] of [["Advanced Data Grid", "advanced-data-grid"], ["Dynamic Form", "dynamic-form"], ["Charts", "charts"]]) {
+    const group = within(navigation.getByRole("group", { name }));
+    for (const [label, section] of [["Showcase", "showcase"], ["Playground", "playground"],
+      ["Components", "components"], ["Documentation", "documentation"]]) {
+      expect(group.getByRole("link", { name: label })).toHaveAttribute("href", `/${id}/${section}`);
+    }
   }
   for (const label of ["Default", "Employees", "Sales", "Products", "Blogs"]) {
     expect(navigation.queryByRole("link", { name: label, exact: true })).not.toBeInTheDocument();
   }
-  expect(screen.getByRole("link", { name: "Documentation" })).toHaveAttribute("href", "/configuration");
-  expect(screen.getByRole("link", { name: "APIs", exact: true })).toHaveAttribute("href", "/apis");
-  expect(screen.getByRole("link", { name: "Architecture", exact: true })).toHaveAttribute("href", "/architecture");
-  expect(screen.getByRole("link", { name: "DataGrid home", exact: true })).toHaveAttribute("href", "/");
-  expect(navigation.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByText("Resources")).not.toBeInTheDocument();
+  expect(navigation.queryByRole("link", { name: "APIs", exact: true })).not.toBeInTheDocument();
+  expect(navigation.queryByRole("link", { name: "Architecture", exact: true })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "APIs", exact: true })).toHaveAttribute("href", "/advanced-data-grid/documentation/api");
+  expect(screen.getByRole("link", { name: "Architecture", exact: true })).toHaveAttribute("href", "/advanced-data-grid/documentation/architecture");
+  expect(screen.getByRole("link", { name: "DataGrid UI home", exact: true })).toHaveAttribute("href", "/");
+  const grid = within(navigation.getByRole("group", { name: "Advanced Data Grid" }));
+  expect(grid.getByRole("link", { name: "Documentation" })).toHaveAttribute("aria-current", "location");
   expect(screen.queryByRole("link", { name: /Structure/ })).not.toBeInTheDocument();
 });
 
@@ -36,7 +59,7 @@ test("opens navigation from the hamburger and closes it with Escape, returning f
 
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "true");
-  const firstLink = within(navigation).getByRole("link", { name: "Live demo" });
+  const firstLink = within(navigation).getByRole("link", { name: "All products" });
   expect(firstLink).toHaveFocus();
 
   fireEvent.keyDown(firstLink, { key: "Escape" });
@@ -44,37 +67,76 @@ test("opens navigation from the hamburger and closes it with Escape, returning f
   expect(toggle).toHaveFocus();
 });
 
+test.each([
+  ["/advanced-data-grid/showcase", "Advanced Data Grid", "Showcase", "Your data. A better point of view."],
+  ["/dynamic-form/playground", "Dynamic Form", "Playground", "Your schema. Your experience."],
+  ["/charts/components", "Charts", "Components", "One collection. Many perspectives."],
+  ["/advanced-data-grid/documentation", "Advanced Data Grid", "Documentation", "Build with Advanced Data Grid."],
+  ["/dynamic-form/documentation", "Dynamic Form", "Documentation", "Build with Dynamic Form."],
+  ["/charts/documentation", "Charts", "Documentation", "Build with Charts."],
+])("provides product context and an active section at %s", (path, name, section, heading) => {
+  usePathname.mockReturnValue(path);
+  renderWithApp(<p>Product contents</p>);
+  expect(screen.getByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
+  const group = within(screen.getByRole("group", { name }));
+  expect(group.getByRole("link", { name: section })).toHaveAttribute("aria-current", "page");
+  const sections = within(screen.getByRole("navigation", { name: "Product sections" }));
+  expect(sections.getByRole("link", { name: section })).toHaveAttribute("aria-current", "page");
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Configs" })).not.toBeInTheDocument();
+});
+
+test.each([
+  [LegacyDemo, "/advanced-data-grid/showcase"],
+  [LegacyShowcase, "/advanced-data-grid/playground"],
+  [LegacyFeatures, "/advanced-data-grid/components"],
+  [LegacyForms, "/dynamic-form/components"],
+  [LegacyCharts, "/charts/components"],
+  [LegacyPlayground, "/dynamic-form/playground"],
+  [LegacyFormsPlayground, "/dynamic-form/playground"],
+  [LegacyConfiguration, "/advanced-data-grid/documentation/configuration"],
+  [LegacyApis, "/advanced-data-grid/documentation/api"],
+  [LegacyArchitecture, "/advanced-data-grid/documentation/architecture"],
+])("redirects an existing entry to its product destination", (Page, destination) => {
+  Page();
+  expect(redirect).toHaveBeenCalledWith(destination);
+});
+
 test("the header switches color mode and remembers it across remounts", () => {
   const first = renderWithApp(<p>Page contents</p>);
   const toggle = within(screen.getByRole("banner")).getByRole("switch", { name: "Dark mode" });
-  expect(toggle).not.toBeChecked();
-  fireEvent.click(toggle);
   expect(toggle).toBeChecked();
   expect(document.documentElement).toHaveAttribute("data-color-mode", "dark");
+  fireEvent.click(toggle);
+  expect(toggle).not.toBeChecked();
+  expect(document.documentElement).toHaveAttribute("data-color-mode", "light");
   first.unmount();
 
   renderWithApp(<p>Page contents</p>);
   const restored = screen.getByRole("switch", { name: "Dark mode" });
-  expect(restored).toBeChecked();
-  expect(document.documentElement).toHaveAttribute("data-color-mode", "dark");
-  fireEvent.click(restored);
   expect(restored).not.toBeChecked();
   expect(document.documentElement).toHaveAttribute("data-color-mode", "light");
+  fireEvent.click(restored);
+  expect(restored).toBeChecked();
+  expect(document.documentElement).toHaveAttribute("data-color-mode", "dark");
 });
 
-test("the header follows the system until a color mode is chosen", () => {
+test("the header defaults to dark independently of the system and retains an explicit light choice", () => {
   const media = new EventTarget();
-  media.matches = true;
+  media.matches = false;
   vi.stubGlobal("matchMedia", () => media);
   renderWithApp(<p>Page contents</p>);
   const toggle = screen.getByRole("switch", { name: "Dark mode" });
   expect(toggle).toBeChecked();
+  media.matches = true;
+  fireEvent(media, new Event("change"));
+  expect(toggle).toBeChecked();
+  fireEvent.click(toggle);
+  expect(toggle).not.toBeChecked();
   media.matches = false;
   fireEvent(media, new Event("change"));
   expect(toggle).not.toBeChecked();
-  fireEvent.click(toggle);
-  fireEvent(media, new Event("change"));
-  expect(toggle).toBeChecked();
+  expect(document.documentElement).toHaveAttribute("data-color-mode", "light");
 });
 
 test("the switch still works when browser storage is unavailable", () => {
@@ -84,9 +146,10 @@ test("the switch still works when browser storage is unavailable", () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(unavailable);
   renderWithApp(<p>Page contents</p>);
   const toggle = screen.getByRole("switch", { name: "Dark mode" });
-  fireEvent.click(toggle);
   expect(toggle).toBeChecked();
-  expect(document.documentElement).toHaveAttribute("data-color-mode", "dark");
+  fireEvent.click(toggle);
+  expect(toggle).not.toBeChecked();
+  expect(document.documentElement).toHaveAttribute("data-color-mode", "light");
   expect(warn).toHaveBeenCalledWith("Could not save the color mode.", expect.any(Error));
 });
 
@@ -95,7 +158,7 @@ test("closes expanded navigation after following a link or clicking outside it",
   const toggle = screen.getByRole("button", { name: "Navigation menu" });
 
   fireEvent.click(toggle);
-  const link = screen.getByRole("link", { name: "APIs", exact: true });
+  const link = within(screen.getByRole("group", { name: "Charts" })).getByRole("link", { name: "Documentation" });
   // jsdom cannot follow a link to another document.
   link.addEventListener("click", (event) => event.preventDefault(), { once: true });
   fireEvent.click(link);

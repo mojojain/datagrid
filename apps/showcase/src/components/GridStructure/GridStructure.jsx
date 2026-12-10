@@ -122,8 +122,8 @@ export default function GridStructure() {
         <p className={styles.introduction}>{placeholders.structure.integration.overrides}</p>
         <p className={styles.introduction}>{placeholders.structure.integration.url}</p>
         <p className={styles.guideLinks}>
-          <Link href="/apis">{placeholders.app.apis}</Link>
-          <Link href="/architecture">{placeholders.app.architecture}</Link>
+          <Link href="/advanced-data-grid/documentation/api">{placeholders.app.apis}</Link>
+          <Link href="/advanced-data-grid/documentation/architecture">{placeholders.app.architecture}</Link>
         </p>
       </section>
       {references.map((reference) => (

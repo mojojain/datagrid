@@ -19,7 +19,7 @@ function Status({ status }) {
   );
 }
 
-export default function FeaturesPage() {
+export default function FeaturesPage({ embedded = false }) {
   const labels = placeholders.features;
   const [query, setQuery] = useState("");
   const [support, setSupport] = useState("all");
@@ -34,18 +34,18 @@ export default function FeaturesPage() {
   })).filter((category) => category.features.length);
   const shown = matchingCategories.reduce((total, category) => total + category.features.length, 0);
   return (
-    <section className={styles.page} aria-labelledby="features-title">
-      <header className={styles.hero}>
+    <section className={styles.page} aria-labelledby={embedded ? undefined : "features-title"} aria-label={embedded ? labels.title : undefined}>
+      {!embedded && <header className={styles.hero}>
         <div>
           <p className={styles.eyebrow}><GridIcon />{labels.eyebrow}</p>
           <h2 id="features-title">{labels.title}</h2>
           <p className={styles.lead}>{labels.introduction}</p>
         </div>
         <div className={styles.heroActions}>
-          <Link href="/demo" className={styles.primaryLink}>{labels.showcase}<ChevronRightIcon /></Link>
-          <Link href="/configuration" className={styles.secondaryLink}>{labels.documentation}<ColumnsIcon /></Link>
+          <Link href="/advanced-data-grid/showcase" className={styles.primaryLink}>{labels.showcase}<ChevronRightIcon /></Link>
+          <Link href="/advanced-data-grid/documentation" className={styles.secondaryLink}>{labels.documentation}<ColumnsIcon /></Link>
         </div>
-      </header>
+      </header>}
 
       <dl className={styles.stats} aria-label={labels.summary}>
         <div className={styles.stat}><dt>{labels.total}</dt><dd>{allFeatures.length}<span>{labels.categories(categories.length)}</span></dd></div>

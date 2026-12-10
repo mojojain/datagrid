@@ -64,6 +64,11 @@
 .figureMetadata { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-width: 0; gap: 6px 12px; }
 .figure figcaption :is(span, small) { color: var(--muted); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
 .figure figcaption small { padding: 6px 9px; border-radius: 6px; background: var(--muted-surface); font-variant-numeric: tabular-nums; }
+.chartFrame { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 2%, var(--surface)), var(--surface) 60%); color: var(--text); }
+.chartFrame[data-framed="false"] { border: 0; background: transparent; }
+.chartFrame[data-framed="false"] > .data { background: transparent; }
+.chartFrame > .plot { border: 0; border-radius: 0; background: transparent; }
+.chartFrame > .plotControls { padding-inline: 14px; }
 .plot { position: relative; overflow: auto; max-width: 100%; max-height: 520px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 2%, var(--surface)), var(--surface) 60%); }
 .plot svg { display: block; min-width: 100%; max-width: none; }
 .gridLine { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
@@ -88,12 +93,14 @@
 .plotControls p { flex: 1 0 100%; color: var(--text); font-size: 12px; }
 .divider { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .regionCount { fill: var(--text); stroke: var(--surface); stroke-width: 3px; paint-order: stroke fill; font: 600 18px system-ui, sans-serif; }
-.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-block: 16px; list-style: none; padding: 0; }
+.legend { display: flex; flex: 0 0 auto; justify-content: center; flex-wrap: wrap; max-height: 110px; overflow: auto; gap: 8px 14px; margin: 0; list-style: none; padding: 12px 14px; }
 .legend li { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--muted-surface); color: var(--text); font-size: 11px; overflow-wrap: anywhere; }
 .legend strong { color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .legend i { width: 11px; height: 11px; flex: 0 0 11px; border-radius: 3px; }
-.data { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; }
-.data summary { cursor: pointer; color: var(--text); }
+.data { flex: 0 0 auto; padding: 10px 14px; border-top: 1px solid var(--border); background: linear-gradient(180deg, transparent, var(--muted-surface)); font-size: 12px; }
+.data summary { width: fit-content; margin-inline: 0; text-align: start; cursor: pointer; color: var(--muted); font-size: 11px; }
+.data summary:hover, .data[open] > summary { color: var(--text); }
+.data summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 .tableScroll { overflow: auto; margin-top: 12px; max-height: 260px; }
 .data table { width: 100%; border-collapse: collapse; }
 .data caption { text-align: start; padding-block: 8px; color: var(--muted); }
@@ -116,8 +123,7 @@
   .figure figcaption { flex: 0 0 auto; gap: 10px; padding-bottom: 12px; }
   .plot { flex: 1 0 180px; min-height: 180px; max-height: none; }
   .plot[data-scrollable="false"] svg { width: 100%; height: 100%; min-width: 0; max-width: 100%; }
-  .legend { flex: 0 0 auto; max-height: 62px; overflow: auto; gap: 6px; margin-block: 10px; }
-  .data { flex: 0 0 auto; padding-top: 8px; }
+  .legend { gap: 6px; }
   .tableScroll { max-height: 150px; }
   .chartChooser { flex: 0 0 auto; margin-top: 12px; padding-top: 10px; }
 }
@@ -194,6 +200,7 @@
 .workspaceHeading h3 { margin: 0; margin-inline-end: auto; font-size: 15px; }
 .pinnedGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
 .pinnedCard { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pinnedCard[data-framed="false"] { border: 0; background: transparent; }
 .pinnedActions { flex: 0 0 auto; justify-content: flex-end; flex-wrap: nowrap; margin-inline-start: auto; }
 .pinnedCard > .figureHeading { margin-bottom: 12px; }
 .pinnedCard .plot { flex: 0 0 320px; height: 320px; max-height: 360px; }

@@ -57,16 +57,20 @@ function PinnedChart({ definition, source, onRemove, onSave }) {
     <button type="button" className={styles.iconButton} onClick={remove}
       aria-label={labels.removeChart} title={labels.removeChart}><CloseIcon /></button>
   </div>;
+  const showTitle = definition.showTitle ?? config.showTitle;
+  const showFrame = definition.showFrame ?? config.showFrame;
 
-  return <article className={styles.pinnedCard} aria-label={definition.title ?? labels.types[definition.type]}>
+  return <article className={styles.pinnedCard} data-framed={showFrame}
+    aria-label={definition.title ?? labels.types[definition.type]}>
     {(loading || error) && <header className={styles.figureHeading}>
-      <strong>{definition.title ?? labels.types[definition.type]}</strong>
+      {showTitle && <strong>{definition.title ?? labels.types[definition.type]}</strong>}
       {actions}
     </header>}
     {actionError && <p role="alert" className={styles.error}>{actionError}</p>}
     {loading ? <p role="status">{labels.generating}</p> : error ? <p role="alert" className={styles.error}>{error}</p>
       : <Charts type={definition.type} data={result.data} columns={columns} locale={locale}
         config={{ title: definition.title, dividers: definition.dividers,
+          showTitle, showFrame, showDescription: definition.showDescription ?? config.showDescription,
           showLegend: definition.showLegend ?? config.showLegend,
           showDataTable: definition.showDataTable ?? config.showDataTable, showPreviewLabel: false }}
         headerActions={actions} onDividersChange={saveDividers} />}

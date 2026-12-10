@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:datagrid:dynamic-form",
+  "title": "Dynamic form configuration",
+  "type": "object",
+  "required": ["schema"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "object",
+      "required": ["type", "properties"],
+      "properties": {
+        "type": { "const": "object" },
+        "stepper": { "type": "boolean", "description": "Render each top-level object property as a step, in property order." },
+        "properties": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": { "$ref": "#/definitions/fieldSchema" }
+        }
+      },
+      "description": "An object schema with validation and display settings together on each property. Field options normalize into Draft 7 validation and internally generated presentation settings. References must be local."
+    },
+    "locale": { "type": "string", "minLength": 1 },
+    "direction": { "enum": ["ltr", "rtl"] },
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "density": { "enum": ["compact", "comfortable"] }
+      }
+    },
+    "appearance": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "design": { "enum": ["inherit", "light", "dark", "graphite", "contrast", "minimalist"] },
+        "showFrame": { "type": "boolean" },
+        "showTitle": { "type": "boolean" },
+        "showDescription": { "type": "boolean" },
+        "showStepper": { "type": "boolean", "description": "Show numeric step navigation. Defaults to true. Hiding it preserves the multi-step flow, validation and step submissions." }
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["submit", "change", "blur"] },
+        "showSummary": { "type": "boolean" }
+      }
+    },
+    "behavior": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "disabled": { "type": "boolean" },
+        "readOnly": { "type": "boolean" },
+        "omitExtraData": { "type": "boolean" },
+        "resetOnSuccess": { "type": "boolean" }
+      }
+    },
+    "actions": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "showSubmit": { "type": "boolean" },
+        "showReset": { "type": "boolean" },
+        "submitLabel": { "type": "string", "minLength": 1 },
+        "submittingLabel": { "type": "string", "minLength": 1 },
+        "resetLabel": { "type": "string", "minLength": 1 },
+        "nextLabel": { "type": "string", "minLength": 1 },
+        "backLabel": { "type": "string", "minLength": 1 },
+        "successMessage": { "type": "string", "minLength": 1 },
+        "failureMessage": { "type": "string", "minLength": 1 }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "title", "fields"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "fields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      },
+      "description": "Wizard steps partition all top-level schema properties exactly once. Put conditional fields inside those object properties. Wizards validate on Next and fully on Submit."
+    }
+  },
+  "definitions": {
+    "stepSubmission": {
+      "type": "object", "required": ["api"], "additionalProperties": false,
+      "properties": {
+        "api": { "type": "string", "minLength": 1, "description": "Name of a registered providers.actions handler." },
+        "params": { "type": "object" },
+        "successMessage": { "type": "string", "minLength": 1 },
+        "failureMessage": { "type": "string", "minLength": 1 },
+        "submitLabel": { "type": "string", "minLength": 1 },
+        "submittingLabel": { "type": "string", "minLength": 1 }
+      }
+    },
+    "fieldReference": { "type": "string", "pattern": "^(\\./|/).+" },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } },
+        "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } },
+        "not": { "$ref": "#/definitions/condition" },
+        "field": { "$ref": "#/definitions/fieldReference" },
+        "operator": { "enum": ["equals", "notEquals", "in", "notIn", "empty", "notEmpty"] },
+        "value": {}
+      },
+      "oneOf": [
+        { "required": ["all"] }, { "required": ["any"] },
+        { "required": ["not"] }, { "required": ["field", "operator"] }
+      ]
+    },
+    "option": {
+      "type": "object", "required": ["value", "label"], "additionalProperties": false,
+      "properties": {
+        "value": { "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" }] },
+        "label": { "type": "string", "minLength": 1 },
+        "disabled": { "type": "boolean" }
+      }
+    },
+    "dataSource": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "items": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/definitions/option" } },
+        "params": { "type": "object" },
+        "cacheMs": { "type": "integer", "minimum": 0 },
+        "debounceMs": { "type": "integer", "minimum": 0 }
+      },
+      "oneOf": [{ "required": ["name"] }, { "required": ["items"] }]
+    },
+    "asyncValidator": {
+      "type": "object", "required": ["name"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" },
+        "debounceMs": { "type": "integer", "minimum": 0 },
+        "successMessage": { "type": "string" }
+      }
+    },
+    "fieldSchema": {
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "properties": {
+            "required": {
+              "anyOf": [
+                { "type": "boolean" },
+                { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+              ],
+              "description": "For a named property, true makes it required and false makes it optional. Standard object-level required arrays remain supported."
+            },
+            "onSubmit": { "$ref": "#/definitions/stepSubmission" },
+            "width": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Span within a 12-unit row, relative to the containing section. Fields stack on small screens." },
+            "placeholder": { "type": "string", "description": "Placeholder for controls that support one. Does not provide a default value." },
+            "widget": { "type": "string", "minLength": 1, "description": "Built-in widget or a registered custom widget name." },
+            "help": { "type": "string" },
+            "autocomplete": { "type": "string" },
+            "autofocus": { "type": "boolean" },
+            "disabled": { "type": "boolean" },
+            "readOnly": { "type": "boolean" },
+            "rows": { "type": "integer", "minimum": 1 },
+            "inline": { "type": "boolean" },
+            "inputType": { "type": "string", "minLength": 1 },
+            "accept": { "type": "string" },
+            "addable": { "type": "boolean" },
+            "removable": { "type": "boolean" },
+            "orderable": { "type": "boolean" },
+            "copyable": { "type": "boolean" },
+            "visibleWhen": { "$ref": "#/definitions/condition" },
+            "requiredWhen": { "$ref": "#/definitions/condition" },
+            "whenInactive": { "enum": ["omit", "clear"] },
+            "dataSource": { "$ref": "#/definitions/dataSource" },
+            "validators": { "type": "array", "items": { "$ref": "#/definitions/asyncValidator" } },
+            "matchesField": { "$ref": "#/definitions/fieldReference" },
+            "resetOnDependencyChange": { "type": "boolean" },
+            "freeText": { "type": "boolean" },
+            "leadingIcon": { "type": "string", "minLength": 1 },
+            "trailingIcon": { "type": "string", "minLength": 1 },
+            "mask": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "maskOnBlur": { "type": "boolean" },
+            "visibleDigits": { "type": "integer", "minimum": 0, "maximum": 64 },
+            "defaultCountry": { "type": "string", "pattern": "^[A-Z]{2}$" },
+            "units": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            "defaultUnit": { "type": "string", "minLength": 1 },
+            "hidden": { "type": "boolean" },
+            "sensitive": { "type": "boolean" },
+            "submit": { "type": "boolean" },
+            "properties": { "type": "object", "additionalProperties": { "$ref": "#/definitions/fieldSchema" } },
+            "items": {
+              "anyOf": [
+                { "$ref": "#/definitions/fieldSchema" },
+                { "type": "array", "items": { "$ref": "#/definitions/fieldSchema" } }
+              ]
+            },
+            "if": { "$ref": "#/definitions/fieldSchema" },
+            "then": { "$ref": "#/definitions/fieldSchema" },
+            "else": { "$ref": "#/definitions/fieldSchema" },
+            "allOf": { "type": "array", "items": { "$ref": "#/definitions/fieldSchema" } },
+            "anyOf": { "type": "array", "items": { "$ref": "#/definitions/fieldSchema" } },
+            "oneOf": { "type": "array", "items": { "$ref": "#/definitions/fieldSchema" } }
+          }
+        }
+      ]
+    }
+  }
+}

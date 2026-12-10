@@ -190,7 +190,8 @@ export default function ChartFigure(props) {
 }
 
 function LocalizedFigure({
-  data: suppliedData, type, columns, showLegend = true, showDataTable = true, showPreviewLabel = true,
+  data: suppliedData, type, columns, showTitle = true, showDescription = true,
+  showLegend = true, showDataTable = true, showFrame = true, showPreviewLabel = true,
   title: suppliedTitle, dividers, onDividersChange, headerActions,
 }) {
   const placeholders = useMessages();
@@ -231,21 +232,26 @@ function LocalizedFigure({
   const title = suppliedTitle ?? (sets ? labels.vennTitle : labels.figure(labels.types[type], category));
   const DataContainer = showDataTable ? "details" : "div";
 
-  return <figure className={styles.figure} lang={locale} dir={direction}>
-    <figcaption>
-      <div className={styles.figureHeading}>
-        <div className={styles.figureTitle}>
+  return <figure className={styles.figure} lang={locale} dir={direction} aria-label={title}>
+    {(showTitle || showDescription || headerActions) && <figcaption>
+      {(showTitle || headerActions) && <div className={styles.figureHeading}>
+        {showTitle && <div className={styles.figureTitle}>
           {showPreviewLabel && <span className={styles.eyebrow}>{labels.previewLabel}</span>}
           <strong>{title}</strong>
-        </div>
+        </div>}
         {headerActions}
-      </div>
-      <div className={styles.figureMetadata}>
+      </div>}
+      {showDescription && <div className={styles.figureMetadata}>
         <span>{labels.aggregations[data.aggregation]} / {series.join(", ")}</span>
         <small>{sets ? labels.vennSummary(number.format(data.rowCount), number.format(setFields.length))
           : labels.summary(number.format(data.rowCount), number.format(data.groups.length))}</small>
-      </div>
-    </figcaption>
+      </div>}
+    </figcaption>}
+    <div className={styles.chartFrame} data-framed={showFrame}>
+    {showLegend && type !== "quadrant" && <ul className={styles.legend} aria-label={labels.legend}>{legend.map((entry, index) => <li key={index}>
+      <i aria-hidden="true" style={{ background: entry.color }} /><span>{entry.label}</span>
+      {entry.detail && <strong>{entry.detail}</strong>}
+    </li>)}</ul>}
     {type === "venn" ? <VennPlot data={data} title={title} fields={setFields} number={number} />
       : type === "quadrant" ? <QuadrantPlot data={data} title={title} series={series} number={number} locale={locale}
         showLegend={showLegend} dividers={dividers} onDividersChange={onDividersChange} />
@@ -257,10 +263,6 @@ function LocalizedFigure({
           : type === "heatmap" ? <HeatmapPlot data={data} title={title} series={series} number={number} locale={locale} />
             : type === "waterfall" ? <WaterfallPlot data={data} title={title} number={number} locale={locale} />
         : <CartesianPlot data={data} type={type} title={title} series={series} number={number} locale={locale} />}
-    {showLegend && type !== "quadrant" && <ul className={styles.legend} aria-label={labels.legend}>{legend.map((entry, index) => <li key={index}>
-      <i aria-hidden="true" style={{ background: entry.color }} /><span>{entry.label}</span>
-      {entry.detail && <strong>{entry.detail}</strong>}
-    </li>)}</ul>}
     <DataContainer className={showDataTable ? styles.data : styles.visuallyHidden}>
       {showDataTable && <summary>{labels.data}</summary>}
       <div className={styles.tableScroll}>
@@ -275,5 +277,6 @@ function LocalizedFigure({
         </table>
       </div>
     </DataContainer>
+    </div>
   </figure>;
 }

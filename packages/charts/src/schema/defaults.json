@@ -27,8 +27,11 @@
   "defaultScope": "auto",
   "defaultType": "auto",
   "defaultAggregation": "auto",
+  "showTitle": true,
+  "showDescription": true,
   "showLegend": true,
   "showDataTable": true,
+  "showFrame": true,
   "limits": {
     "maxCategories": 50,
     "maxSeries": 12

@@ -9,7 +9,7 @@
 
 .design[data-design="inherit"] {
   --surface: var(--ui-surface, light-dark(#fff, #0a0a0a));
-  --muted-surface: light-dark(#fafbfe, #0a0a0a);
+  --muted-surface: var(--ui-muted-surface, light-dark(#fafbfe, #0a0a0a));
   --header-surface: var(--ui-subtle, light-dark(#f3f5f9, #141414));
   --text: var(--foreground, light-dark(#172033, #ededed));
   --muted: var(--ui-muted, light-dark(#526078, #b5b5b5));
@@ -17,11 +17,11 @@
   --accent: var(--ui-brand, light-dark(#4338ca, #b0b1ff));
   --accent-hover: var(--ui-brand-hover, light-dark(#3730a3, #cbcaff));
   --accent-text: var(--ui-on-brand, light-dark(#fff, #111));
-  --stripe: light-dark(#f8f9fc, #101010);
+  --stripe: var(--ui-stripe, light-dark(#f8f9fc, #101010));
   --hover: var(--ui-brand-soft, light-dark(#eef0ff, #222));
-  --tag: light-dark(#edf0f7, #222);
+  --tag: var(--ui-tag, light-dark(#edf0f7, #222));
   --button-surface: var(--surface);
-  --button-text: light-dark(#34425a, #e0e0e0);
+  --button-text: var(--ui-button-text, light-dark(#34425a, #e0e0e0));
   --grid-radius: 14px;
   --grid-shadow: 0 1px 2px #1720330b, 0 8px 24px #17203308;
 }

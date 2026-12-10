@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { filterRows, sortRows } from "../../data/grid-model.js";
 import { getClientPage, getPaginationOptions } from "../../data/pagination.js";
 import { useGridState } from "../../hooks/use-grid-state.js";
@@ -53,6 +53,8 @@ import RowDetails from "./RowDetails.jsx";
 import AggregateRow from "./AggregateRow.jsx";
 import { previewColumns, previewConfig, previewRows } from "../../data/grid-preview.js";
 
+const SchemaFormDrawer = lazy(() => import("@datagrid/dynamic-form/schema-drawer"));
+
 /**
  * Filters, sorts, and paginates rows locally or requests the results from a server.
  * Column and row IDs must be stable.
@@ -91,7 +93,9 @@ import { previewColumns, previewConfig, previewRows } from "../../data/grid-prev
  * @param {string} [props.exportFileName]
  * @param {string} [props.addLabel]
  * @param {() => void} [props.onAdd]
- * @param {(controls: {onClose: () => void}) => import("react").ReactNode} [props.renderAddForm] Render an AddRecordDrawer or another PushPanel inside this grid.
+ * @param {(controls: object) => import("react").ReactNode} [props.renderAddForm] Custom form controls include onClose, onCreate, columns, config and locale.
+ * @param {object} [props.addFormConfig] Optional standalone schema-form configuration for Add Row.
+ * @param {object} [props.addFormProps] Schema-form extensions, providers and optional mapValues. Creation remains owned by the grid.
  * @param {(controls: object) => import("react").ReactNode} [props.renderCharts] Optional chart integration. The charts entry point supplies this slot.
  * @param {{url?: string, queryRows?: Function, chartData?: Function, grouping?: boolean, config: object, revision?: number}} [props.server] Omit for client-side processing.
  */
@@ -233,6 +237,8 @@ function GridView({
   onAdd,
   onCreate,
   renderAddForm,
+  addFormConfig,
+  addFormProps,
   renderCharts,
   server,
 }) {
@@ -333,6 +339,11 @@ function GridView({
   const restoreLocalRows = localRecords.restore;
   const saveCell = onCellSave === undefined && !server && !missingDataMessage ? saveLocalCell : onCellSave;
   const createRow = onCreate === undefined && !server && !missingDataMessage ? createLocalRow : onCreate;
+
+  async function addValues(values) {
+    await createRow(values);
+    if (!serverSide) dispatchState({ type: "page", value: 1 });
+  }
 
   function applyQuery(next) {
     dispatchState({ type: "replace", state: next });
@@ -740,7 +751,8 @@ function GridView({
               }}><ClearAllIcon /></button>
             {features.allowAddRow && (renderAddForm || onAdd || createRow) && (
               <button type="button" className={`${styles.button} ${styles.iconButton} ${styles.primaryButton}`}
-                disabled={bulkPending || history.busy} onClick={() => renderAddForm || !onAdd ? setAdding(true) : onAdd()}>
+                disabled={bulkPending || history.busy}
+                onClick={() => renderAddForm || addFormConfig && createRow || !onAdd ? setAdding(true) : onAdd()}>
                 <AddIcon />
                 {rowAddLabel}
               </button>
@@ -778,13 +790,17 @@ function GridView({
         />
       )}
       {features.allowAddRow && adding && (renderAddForm
-        ? renderAddForm({ onClose: () => setAdding(false) })
-        : createRow && (
+        ? renderAddForm({ onClose: () => setAdding(false), onCreate: createRow ? addValues : null,
+          columns: localRecords.formColumns, config, locale })
+        : createRow && addFormConfig ? (
+          <Suspense fallback={<p role="status" aria-busy="true">{rowAddLabel}<SpinnerIcon /></p>}>
+            <SchemaFormDrawer title={rowAddLabel} formConfig={addFormConfig} formProps={addFormProps}
+              recordConfig={config} columns={localRecords.formColumns} locale={locale}
+              onClose={() => setAdding(false)} onCreate={addValues} />
+          </Suspense>
+        ) : createRow && (
           <AddRecordDrawer title={rowAddLabel} config={config} columns={localRecords.formColumns}
-            onClose={() => setAdding(false)} onCreate={async (values) => {
-              await createRow(values);
-              if (!serverSide) dispatchState({ type: "page", value: 1 });
-            }} />
+            onClose={() => setAdding(false)} onCreate={addValues} />
         ))}
       {toolbarContent}
       {config.toolbar.showColumnVisibility && (

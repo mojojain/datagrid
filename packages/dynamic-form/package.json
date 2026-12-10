@@ -8,11 +8,23 @@
   ],
   "exports": {
     ".": "./src/index.js",
-    "./drawer": "./src/components/AddRecordDrawer.jsx"
+    "./drawer": "./src/components/AddRecordDrawer.jsx",
+    "./schema-drawer": "./src/components/SchemaFormDrawer.jsx",
+    "./form": "./src/components/DynamicForm.jsx",
+    "./config": "./src/config/form-config.js",
+    "./schema.json": "./src/config/form.schema.json",
+    "./defaults.json": "./src/config/defaults.json"
   },
   "dependencies": {
     "@datagrid/core": "0.1.0",
-    "@datagrid/ui": "0.1.0"
+    "@datagrid/ui": "0.1.0",
+    "@rjsf/core": "^6.11.1",
+    "@rjsf/utils": "^6.11.1",
+    "@rjsf/validator-ajv8": "^6.11.1",
+    "ajv": "^8.17.1",
+    "ajv-i18n": "^4.2.0",
+    "libphonenumber-js": "^1.13.18",
+    "react-phone-number-input": "^3.4.18"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -10,13 +10,14 @@ export default function Charts({ type, data, columns, config = {}, locale, ...pr
   if (!data || Array.isArray(data) || !Array.isArray(data.series) || !Array.isArray(data.groups)) {
     throw new TypeError(labels.preparedDataRequired);
   }
-  const keys = ["showLegend", "showDataTable", "showPreviewLabel", "dividers", "title"];
+  const keys = ["showTitle", "showDescription", "showLegend", "showDataTable", "showFrame", "showPreviewLabel", "dividers", "title"];
   if (!config || Array.isArray(config) || typeof config !== "object" || Object.keys(config).some((key) => !keys.includes(key))) {
     throw new RangeError(labels.invalidConfig);
   }
   const display = { ...config };
   for (const key of keys) if (props[key] !== undefined) display[key] = props[key];
-  if (["showLegend", "showDataTable", "showPreviewLabel"].some((key) => display[key] !== undefined && typeof display[key] !== "boolean") ||
+  if (["showTitle", "showDescription", "showLegend", "showDataTable", "showFrame", "showPreviewLabel"]
+      .some((key) => display[key] !== undefined && typeof display[key] !== "boolean") ||
       display.title !== undefined && (typeof display.title !== "string" || !display.title.trim()) ||
       display.dividers !== undefined && (type !== "quadrant" || !display.dividers ||
         Object.keys(display.dividers).some((key) => !["x", "y"].includes(key)) ||

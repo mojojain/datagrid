@@ -132,6 +132,12 @@ export function QuadrantPlot({ data, title, series, number, locale, showLegend, 
   }
 
   return <>
+    {showLegend && <ul className={styles.legend} aria-label={labels.legend}>
+      {counts.map((count, index) => <li key={index}>
+        <i aria-hidden="true" style={{ background: colors[index] }} />
+        <span>{labels.quadrants[index]}</span><strong>{number.format(count)}</strong>
+      </li>)}
+    </ul>}
     <form className={styles.plotControls} onSubmit={apply} noValidate>
       <label>{labels.xDivider}
         <input type="number" step="any" value={current.draftX} min={x.minimum} max={x.maximum}
@@ -167,12 +173,6 @@ export function QuadrantPlot({ data, title, series, number, locale, showLegend, 
           fill={colors[quadrant(group)]} stroke="var(--surface)" strokeWidth="2" />
       </ChartMark>)}
     </Plot>
-    {showLegend && <ul className={styles.legend} aria-label={labels.legend}>
-      {counts.map((count, index) => <li key={index}>
-        <i aria-hidden="true" style={{ background: colors[index] }} />
-        <span>{labels.quadrants[index]}</span><strong>{number.format(count)}</strong>
-      </li>)}
-    </ul>}
   </>;
 }
 

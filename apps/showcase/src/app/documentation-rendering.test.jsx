@@ -4,20 +4,21 @@ import placeholders from "@/configs/placeholders";
 
 const serverUrl = process.env.GRID_TEST_URL;
 
-test.runIf(Boolean(serverUrl))("serves a standalone product demo with four grid tabs", async () => {
-  const response = await fetch(new URL("/demo", serverUrl), { cache: "no-store" });
+test.runIf(Boolean(serverUrl))("serves the grid showcase with shared product navigation and three workflows", async () => {
+  const response = await fetch(new URL("/advanced-data-grid/showcase", serverUrl), { cache: "no-store" });
   expect(response.status).toBe(200);
   const document = new DOMParser().parseFromString(await response.text(), "text/html");
-  expect(document.querySelector("h1").textContent).toBe("DataGrid, in action.");
+  expect(document.querySelector("h1").textContent).toBe("Your data. A better point of view.");
   expect(document.querySelector('table caption').textContent).toBe("Employee Management");
-  expect(document.querySelectorAll('[role="tab"]')).toHaveLength(4);
+  expect(document.querySelectorAll('[role="tab"]')).toHaveLength(3);
   expect(document.querySelector('option[value="rtl"]')).toBeNull();
-  expect(document.querySelector('nav[aria-label="Navigation"]')).toBeNull();
-  expect(document.querySelector('a[href="/demo"][aria-current="page"]')).not.toBeNull();
+  expect(document.querySelector('nav[aria-label="Navigation"]')).not.toBeNull();
+  expect(document.querySelectorAll("main")).toHaveLength(1);
+  expect(document.querySelector('a[href="/advanced-data-grid/showcase"][aria-current="page"]')).not.toBeNull();
 });
 
 test.runIf(Boolean(serverUrl))("serves shared documentation with expandable JSON, column options, and a TOC", async () => {
-  const response = await fetch(new URL("/configuration", serverUrl), { cache: "no-store" });
+  const response = await fetch(new URL("/advanced-data-grid/documentation/configuration", serverUrl), { cache: "no-store" });
   expect(response.status).toBe(200);
   const document = new DOMParser().parseFromString(await response.text(), "text/html");
   const json = document.querySelector('[role="region"][aria-label="Configuration"]');

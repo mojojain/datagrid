@@ -1,6 +1,5 @@
-import GridStructure from "@/components/GridStructure/GridStructure";
+import { redirect } from "next/navigation";
 
-// Show the schema reference and session settings without fetching records.
 export default function ConfigurationPage() {
-  return <GridStructure />;
+  redirect("/advanced-data-grid/documentation/configuration");
 }

@@ -6,7 +6,7 @@ import RecordsGrid from "@/components/RecordsGrid/RecordsGrid";
 import DemoApiSelect from "@/components/DemoApiSelect/DemoApiSelect";
 import { useDemoScenario } from "@/components/AppShell/AppShell";
 import { datasetConfigs } from "@/configs/app";
-import ConfigurationPage from "./configuration/page.js";
+import ConfigurationPage from "./advanced-data-grid/documentation/configuration/page.js";
 import { GET as sales } from "./api/sales/route.js";
 import { GET as blogs } from "./api/blogs/route.js";
 import { GET as employees } from "./api/employees/route.js";
@@ -33,7 +33,7 @@ test.each([
   name, title, addLabel, handler,
 ) => {
   vi.stubGlobal("fetch", vi.fn((url) => handler(new Request(`http://localhost${url}`))));
-  usePathname.mockReturnValue("/configuration");
+  usePathname.mockReturnValue("/advanced-data-grid/documentation/configuration");
   const view = renderWithApp(<ScenarioGrid name={name} />);
   const scenario = screen.getByRole("combobox", { name: "Demo API response" });
   expect(within(scenario).getByRole("option", { name: "10,000 records" })).toBeInTheDocument();
@@ -43,10 +43,11 @@ test.each([
 
   fireEvent.change(scenario, { target: { value: "empty" } });
   await screen.findByText("No records available.");
-  usePathname.mockReturnValue("/configuration");
+  usePathname.mockReturnValue("/advanced-data-grid/documentation/configuration");
   view.rerender(<ConfigurationPage />);
   expect(screen.getByRole("table", { name: "Column options" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Documentation" })).toHaveAttribute("aria-current", "page");
+  const navigation = within(screen.getByRole("group", { name: "Advanced Data Grid" }));
+  expect(navigation.getByRole("link", { name: "Documentation" })).toHaveAttribute("aria-current", "location");
   expect(screen.queryByLabelText("Demo API response")).not.toBeInTheDocument();
 
   view.rerender(<ScenarioGrid name={name} />);

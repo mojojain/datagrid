@@ -1,16 +1,22 @@
 :root {
-  --background: light-dark(#f7f8fb, #000);
-  --foreground: light-dark(#172033, #ededed);
-  --ui-surface: light-dark(#fff, #0a0a0a);
-  --ui-subtle: light-dark(#f3f5f9, #141414);
-  --ui-line: light-dark(#dce2eb, #333);
-  --ui-muted: light-dark(#526078, #b5b5b5);
-  --ui-brand: light-dark(#4338ca, #b0b1ff);
-  --ui-brand-hover: light-dark(#3730a3, #cbcaff);
-  --ui-brand-soft: light-dark(#eef0ff, #222);
-  --ui-on-brand: light-dark(#fff, #111);
+  --background: light-dark(#f8faf6, #0b1217);
+  --foreground: light-dark(#14221b, #e9f2ee);
+  --ui-surface: light-dark(#fff, #10191f);
+  --ui-subtle: light-dark(#f0f4ed, #152028);
+  --ui-muted-surface: light-dark(#f7faf4, #121c22);
+  --ui-line: light-dark(#dce5dd, #2c3c43);
+  --ui-muted: light-dark(#526459, #9fafaa);
+  --ui-accent: #C4F168;
+  --ui-accent-text: #162207;
+  --ui-brand: light-dark(#47721e, #C4F168);
+  --ui-brand-hover: light-dark(#355817, #dbff98);
+  --ui-brand-soft: light-dark(#edf5df, #213027);
+  --ui-on-brand: light-dark(#fff, #162207);
+  --ui-stripe: light-dark(#f5f8f1, #131e25);
+  --ui-tag: light-dark(#edf4e5, #20332b);
+  --ui-button-text: var(--ui-brand);
   --ui-danger: light-dark(#ae2e24, #fca5a5);
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 :root[data-color-mode="light"] {
@@ -47,4 +53,15 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
 }

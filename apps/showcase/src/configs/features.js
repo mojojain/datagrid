@@ -4,7 +4,7 @@ const featureCategories = [
     id: "sorting-filtering",
     title: "Sorting & Filtering",
     description: "Find the right records, refine the result set, and control its order.",
-    href: "/demo",
+    href: "/advanced-data-grid/showcase",
     features: [
       { name: "Standard sorting", status: "available", details: "Ascending, descending and unsorted states; missing values stay last." },
       { name: "Multi-column sorting", status: "available", details: "Combine sort columns with visible priority indicators." },
@@ -29,7 +29,7 @@ const featureCategories = [
     id: "modeling-hierarchy",
     title: "Data Modeling & Hierarchy",
     description: "Group related records and explore the relationships underneath them.",
-    href: "/showcase",
+    href: "/advanced-data-grid/playground",
     features: [
       { name: "Pivot tables", status: "unavailable", details: "No row-to-column pivot transformation or pivot configuration UI." },
       { name: "Tree data", status: "unavailable", details: "No recursive parent/child tree-data row model." },
@@ -55,7 +55,7 @@ const featureCategories = [
     id: "editing-workflows",
     title: "Editing & Spreadsheet Workflows",
     description: "Update records with validation, while keeping spreadsheet-only workflows explicit.",
-    href: "/configuration",
+    href: "/advanced-data-grid/documentation/configuration",
     features: [
       { name: "Bulk editing", status: "partial", details: "Update one configured field across selected rows. Dropdown-only by default; Employee Management opts into typed editors, partial success/failure reporting and retry of failed rows. No arbitrary spreadsheet-style multi-cell batch editing." },
       { name: "Cell validation", status: "available", details: "Required/nullable values, numeric limits, choices, lengths, dates, email, HTTP(S) URLs and trusted per-column regex patterns with custom error text shared by Add Row, inline/bulk editing and API record validation." },
@@ -85,7 +85,7 @@ const featureCategories = [
     id: "layout-rendering",
     title: "Layout, Columns & Rendering",
     description: "Arrange the grid, control loading, and choose how values are presented.",
-    href: "/showcase",
+    href: "/advanced-data-grid/playground",
     features: [
       { name: "Row virtualization", status: "unavailable", details: "Loaded rows remain mounted. Pagination and lazy loading are not viewport virtualization." },
       { name: "Canvas-based rendering", status: "unavailable", details: "The grid uses semantic HTML tables, not a canvas renderer." },
@@ -118,7 +118,7 @@ const featureCategories = [
     id: "exports-platform",
     title: "Exports, UI & Platform Support",
     description: "Understand export formats, accessibility boundaries, and platform integration.",
-    href: "/configuration",
+    href: "/advanced-data-grid/documentation/configuration",
     features: [
       { name: "CSV export", status: "available", details: "Export filtered or selected records using visible columns and raw values; server export requires a supported endpoint." },
       { name: "Excel export", status: "available", details: "Native single-sheet XLSX with typed values, visible-column order and selected/filtered scope. Server output is streamed; Excel's native row limit applies." },
@@ -143,7 +143,7 @@ const featureCategories = [
     id: "additional-capabilities",
     title: "Additional Capabilities",
     description: "Useful features already in this grid that were not explicit in the original checklist.",
-    href: "/showcase",
+    href: "/advanced-data-grid/playground",
     features: [
       { name: "Row selection across pages", status: "available", details: "Select individual records or a page and keep a selection while changing pages or filters." },
       { name: "Saved column preferences", status: "available", details: "Persist widths, order, visibility and pin sides with independent grid keys." },

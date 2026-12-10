@@ -6,18 +6,15 @@ import { usePathname } from "next/navigation";
 import placeholders from "@/configs/placeholders";
 import styles from "./AppShell.module.css";
 import ThemeToggle from "./ThemeToggle.jsx";
-import { BlogsIcon, CloseIcon, ColumnsIcon, GridIcon, MenuIcon } from "@datagrid/ui/icons";
+import { ChartIcon, CloseIcon, ColumnsIcon, GridIcon, MenuIcon, RowsIcon } from "@datagrid/ui/icons";
 import { useConfig } from "@/components/ConfigProvider/ConfigProvider";
 import ConfigEditor from "@/components/ConfigEditor/ConfigEditor";
 import { PushPanelOutlet, PushPanelProvider } from "@datagrid/ui/push-panel";
 import demoApi from "@/configs/demo-api.json";
+import { getProduct, products, productSections } from "@/configs/products";
+import { ProductBrand } from "@/components/common/ProductHeader/ProductHeader";
+import productStyles from "@/components/common/ProductHeader/ProductHeader.module.css";
 
-const guideLinks = [
-  { href: "/features", label: placeholders.app.features, Icon: GridIcon },
-  { href: "/configuration", label: placeholders.app.documentation, Icon: ColumnsIcon },
-  { href: "/apis", label: placeholders.app.apis, Icon: BlogsIcon },
-  { href: "/architecture", label: placeholders.app.architecture, Icon: GridIcon },
-];
 const DemoContext = createContext(null);
 
 // Scope the scenario by both dataset label and API endpoint.
@@ -48,6 +45,14 @@ export default function AppShell({ children }) {
 function WorkspaceContent({ children }) {
   const { error } = useConfig();
   const pathname = usePathname();
+  const product = getProduct(pathname);
+  const section = product && productSections.find((entry) => {
+    const href = `/${product.id}/${entry.id}`;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  });
+  const sectionCopy = section && product.sections[section.id];
+  const productIcons = { grid: GridIcon, form: RowsIcon, chart: ChartIcon };
+  const showGridConfig = !product || pathname === "/advanced-data-grid/documentation/configuration";
   const [scenarios, setScenarios] = useState({});
   const [configsOpen, setConfigsOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(null);
@@ -100,7 +105,8 @@ function WorkspaceContent({ children }) {
   return (
     <DemoContext.Provider value={{ scenarios, setScenario }}>
       {pathname === "/" || pathname === "/demo" ? children : (
-      <div className={styles.shell}>
+      <div className={`${productStyles.surface} ${styles.shell}`} data-product={product?.id}>
+        <a href="#workspace-content" className={styles.skipLink}>{placeholders.home.skip}</a>
         <header className={styles.header}>
           <div className={styles.brand}>
             <button type="button" ref={toggleRef} className={styles.menuButton}
@@ -108,24 +114,19 @@ function WorkspaceContent({ children }) {
               onClick={() => menuOpen ? closeMenu() : setMenuPath(pathname)} onKeyDown={dismissWithEscape}>
               {menuOpen ? <CloseIcon width={20} /> : <MenuIcon />}
             </button>
-            <Link href="/" className={styles.wordmark} aria-label="DataGrid home">
-              <span className={styles.brandMark} aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" focusable="false">
-                  <rect x="2" y="2" width="7" height="7" rx="2" />
-                  <rect x="11" y="2" width="7" height="7" rx="2" opacity=".55" />
-                  <rect x="2" y="11" width="7" height="7" rx="2" opacity=".55" />
-                  <rect x="11" y="11" width="7" height="7" rx="2" />
-                </svg>
-              </span>
-              <h1>{placeholders.app.title}</h1>
-            </Link>
+            <ProductBrand compact />
           </div>
-          <ThemeToggle />
+          <nav className={styles.productNavigation} aria-label={placeholders.site.products}>
+            {products.map((entry) => <Link key={entry.id} href={`/${entry.id}/showcase`}
+              data-active={product?.id === entry.id || undefined}
+              aria-current={product?.id === entry.id ? "location" : undefined}>{entry.shortName}</Link>)}
+          </nav>
           <div className={styles.headerActions}>
-            <button type="button" className={styles.configButton} onClick={() => setConfigsOpen(true)}>
+            <ThemeToggle />
+            {showGridConfig && <button type="button" className={styles.configButton} onClick={() => setConfigsOpen(true)}>
               <ColumnsIcon />
               {placeholders.configs.open}
-            </button>
+            </button>}
           </div>
         </header>
         <nav id={menuId} ref={sidebarRef} className={styles.sidebar} aria-label={placeholders.app.templates}
@@ -134,41 +135,50 @@ function WorkspaceContent({ children }) {
             if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) &&
                 event.relatedTarget !== toggleRef.current) setMenuPath(null);
           }}>
-          <div className={styles.sidebarHeading}>
-            <span>{placeholders.app.templates}</span>
-          </div>
           <div className={styles.sidebarNav}>
-            <Link href="/demo" className={styles.templateLink} onClick={followLink}>
+            <Link href="/" className={styles.templateLink} onClick={followLink}>
               <GridIcon />
-              <span className={styles.navLabel}>{placeholders.app.demo}</span>
+              <span className={styles.navLabel}>{placeholders.site.overview}</span>
             </Link>
-            <Link href="/showcase" className={styles.templateLink}
-              data-active={pathname === "/showcase" || undefined}
-              aria-current={pathname === "/showcase" ? "page" : undefined} onClick={followLink}>
-              <GridIcon />
-              <span className={styles.navLabel}>{placeholders.app.showcase}</span>
-            </Link>
-            <div className={styles.documentationGroup}>
-              <p className={styles.sidebarHeading}>{placeholders.app.config}</p>
-              {guideLinks.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={styles.templateLink}
-                  data-active={pathname === href || undefined}
-                  aria-current={pathname === href ? "page" : undefined} onClick={followLink}>
-                  <Icon />
-                  <span className={styles.navLabel}>{label}</span>
-                </Link>
-              ))}
-            </div>
+            {products.map((entry) => {
+              const Icon = productIcons[entry.icon];
+              return <div key={entry.id} role="group" aria-label={entry.name}
+                className={styles.productGroup} data-current={product?.id === entry.id || undefined}>
+                <p className={styles.groupTitle}><Icon />{entry.name}</p>
+                {productSections.map((item) => {
+                  const href = `/${entry.id}/${item.id}`;
+                  const active = pathname === href || pathname?.startsWith(`${href}/`);
+                  return <Link key={item.id} href={href} className={`${styles.templateLink} ${styles.sectionLink}`}
+                    data-active={active || undefined}
+                    aria-current={pathname === href ? "page" : active ? "location" : undefined} onClick={followLink}>
+                    <span className={styles.navLabel}>{item.title}</span>
+                    {active && <span className={styles.activeDot} aria-hidden="true" />}
+                  </Link>;
+                })}
+              </div>;
+            })}
           </div>
         </nav>
         <div className={styles.workspace}>
-          <main className={styles.main}>
+          <main id="workspace-content" tabIndex={-1} className={styles.main}>
             {error && <p role="alert">{error}</p>}
+            {sectionCopy && <header className={styles.pageHeader}>
+              <p className={styles.breadcrumb}><Link href="/">{placeholders.site.products}</Link><span>/</span>{product.name}<span>/</span>{section.title}</p>
+              <div className={styles.pageHeading}>
+                <div><p className={styles.pageEyebrow}>{product.category}</p><h1>{sectionCopy.title}</h1><p>{sectionCopy.description}</p></div>
+                <span className={styles.packageName}>{product.packageName}</span>
+              </div>
+              <nav className={styles.pageTabs} aria-label={placeholders.site.sections}>
+                {productSections.map((item) => <Link key={item.id} href={`/${product.id}/${item.id}`}
+                  aria-current={section.id === item.id
+                    ? pathname === `/${product.id}/${item.id}` ? "page" : "location" : undefined}>{item.title}</Link>)}
+              </nav>
+            </header>}
             {children}
           </main>
           <PushPanelOutlet className={styles.panelSlot} />
         </div>
-        {configsOpen && <ConfigEditor onClose={() => setConfigsOpen(false)} />}
+        {configsOpen && showGridConfig && <ConfigEditor onClose={() => setConfigsOpen(false)} />}
       </div>
       )}
     </DemoContext.Provider>

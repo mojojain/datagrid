@@ -2,6 +2,32 @@
   container-type: inline-size;
 }
 
+.documentationNav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 24px;
+  padding: 5px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: var(--ui-surface);
+  scrollbar-width: thin;
+}
+
+.documentationNav a {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border-radius: 6px;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.documentationNav a:hover,
+.documentationNav a[aria-current] {
+  background: var(--ui-brand-soft);
+  color: var(--ui-brand);
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;

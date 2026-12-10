@@ -1,0 +1,25 @@
+.showcase { display: grid; min-width: 0; gap: 24px; }
+.workflows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.workflows button { display: flex; align-items: center; gap: 12px; min-height: 65px; padding: 16px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-surface); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; }
+.workflows button > span { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: var(--ui-subtle); color: var(--ui-muted); font: 10px var(--font-geist-mono), monospace; }
+.workflows strong { font-size: 12px; font-weight: 600; }
+.workflows button > svg { flex-shrink: 0; width: 14px; height: 14px; margin-inline-start: auto; color: var(--ui-muted); }
+.workflows button[aria-pressed="true"] { border-color: var(--ui-brand); background: var(--ui-brand-soft); }
+.workflows button[aria-pressed="true"] > span { background: var(--ui-surface); color: var(--ui-brand); }
+.workflows button:disabled { opacity: .6; cursor: wait; }
+.layout { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.5fr); align-items: start; gap: 32px; }
+.context { padding: 22px 4px; }
+.eyebrow { color: var(--ui-brand); font: 10px var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
+.context h2 { margin-top: 15px; font-size: 26px; font-weight: 600; letter-spacing: -.04em; }
+.context h2 + p { max-width: 360px; margin-top: 14px; color: var(--ui-muted); font-size: 13px; line-height: 1.85; }
+.context ul { display: grid; gap: 14px; margin-block: 26px; list-style: none; }
+.context li { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.context li svg { width: 14px; height: 14px; color: var(--ui-brand); }
+.context > a { display: inline-flex; align-items: center; gap: 10px; color: var(--ui-brand); font-size: 12px; font-weight: 550; }
+.context .notice { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--ui-line); color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
+.preview { display: grid; min-width: 0; gap: 20px; }
+.result { min-width: 0; padding: 20px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-surface); }
+.result h3 { font-size: 12px; font-weight: 600; }
+.result pre { max-height: 300px; overflow: auto; margin-top: 12px; color: var(--ui-muted); font: 11px/1.8 var(--font-geist-mono), monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (width <= 1050px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } .context { padding-block: 8px; } .context h2 + p { max-width: 700px; } .context ul { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-block: 18px; } .context .notice { margin-top: 18px; padding-top: 14px; } }
+@media (width <= 640px) { .workflows { grid-template-columns: minmax(0, 1fr); gap: 8px; } .workflows button { min-height: 50px; padding: 10px 12px; } }

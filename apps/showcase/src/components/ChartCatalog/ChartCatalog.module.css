@@ -1,0 +1,138 @@
+.gallery {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  color: var(--text);
+}
+
+.intro h2 {
+  margin-bottom: 10px;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -.04em;
+}
+
+.intro p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.navigation a {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.navigation a:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.navigation a:focus-visible,
+.displayOptions input:focus-visible,
+.card:focus-visible,
+.card :is(input, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.displayOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.displayOptions legend {
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.displayOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.displayOptions input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-block-start: 16px;
+}
+
+.card[data-framed="false"] {
+  border: 0;
+  background: transparent;
+}
+
+.card figure {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.card figure [data-scrollable] {
+  flex: 0 0 340px;
+  height: 340px;
+  max-height: 420px;
+}
+
+.card [data-scrollable="false"] svg {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card :is(input, button) {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.card button {
+  cursor: pointer;
+}
+
+.card button:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}

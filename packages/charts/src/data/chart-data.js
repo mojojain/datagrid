@@ -14,13 +14,16 @@ export function readChartDefinition(value, locale) {
   const text = (value) => typeof value === "string" && Boolean(value.trim());
   if (!object(value) || Object.keys(value).some((key) => ![
     "id", "title", "type", "scope", "mode", "category", "fields", "aggregation",
-    "showLegend", "showDataTable", "dividers",
+    "showTitle", "showDescription", "showLegend", "showDataTable", "showFrame", "dividers",
   ].includes(key)) || !text(value.id) || !chartTypes.includes(value.type) ||
       value.title !== undefined && !text(value.title) ||
       !Array.isArray(value.fields) || value.fields.length > chartSeriesLimit ||
       !value.fields.every(text) || new Set(value.fields).size !== value.fields.length ||
       !chartAggregations.includes(value.aggregation) ||
+      value.showTitle !== undefined && typeof value.showTitle !== "boolean" ||
+      value.showDescription !== undefined && typeof value.showDescription !== "boolean" ||
       value.showLegend !== undefined && typeof value.showLegend !== "boolean" ||
+      value.showFrame !== undefined && typeof value.showFrame !== "boolean" ||
       value.showDataTable !== undefined && typeof value.showDataTable !== "boolean") {
     throw new RangeError(labels.invalidDefinition);
   }
@@ -43,7 +46,7 @@ export function readChartSettings(value = {}, locale) {
   const labels = getMessages(locale).charts;
   if (!object(value) || Object.keys(value).some((key) => ![
     "allowedTypes", "allowedAggregations", "defaultScope", "defaultType", "defaultAggregation",
-    "showLegend", "showDataTable", "limits", "items", "persistence",
+    "showTitle", "showDescription", "showLegend", "showDataTable", "showFrame", "limits", "items", "persistence",
   ].includes(key))) throw new RangeError(labels.invalidConfig);
   if (value.limits !== undefined && (!object(value.limits) ||
       Object.keys(value.limits).some((key) => !["maxCategories", "maxSeries"].includes(key)))) {
@@ -64,7 +67,9 @@ export function readChartSettings(value = {}, locale) {
       !["auto", "selected", "filtered"].includes(settings.defaultScope) ||
       settings.defaultType !== "auto" && !settings.allowedTypes.includes(settings.defaultType) ||
       settings.defaultAggregation !== "auto" && !settings.allowedAggregations.includes(settings.defaultAggregation) ||
+      typeof settings.showTitle !== "boolean" || typeof settings.showDescription !== "boolean" ||
       typeof settings.showLegend !== "boolean" || typeof settings.showDataTable !== "boolean" ||
+      typeof settings.showFrame !== "boolean" ||
       !Number.isSafeInteger(settings.limits.maxCategories) || settings.limits.maxCategories < 1 ||
       settings.limits.maxCategories > chartCategoryLimit ||
       !Number.isSafeInteger(settings.limits.maxSeries) || settings.limits.maxSeries < 1 ||

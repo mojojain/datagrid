@@ -1,4 +1,8 @@
 .demo { height: 100dvh; overflow: auto; isolation: isolate; scroll-padding-top: 110px; background: var(--home-bg); color: var(--home-text); }
+.demo[data-embedded] { height: auto; overflow: visible; background: transparent; }
+.demo[data-embedded] .content { width: 100%; }
+.demo[data-embedded] .tabs { margin-inline: 0; }
+.demo[data-embedded] .frame { box-shadow: none; }
 .content { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
 .intro { position: relative; padding: 38px 24px 35px; text-align: center; }
 .introGrid { position: absolute; z-index: -1; inset: 0; pointer-events: none; background-image: linear-gradient(var(--home-line) 1px, transparent 1px), linear-gradient(90deg, var(--home-line) 1px, transparent 1px); background-size: 90px 70px; mask-image: radial-gradient(ellipse at 50% 40%, #0009, transparent 70%); }

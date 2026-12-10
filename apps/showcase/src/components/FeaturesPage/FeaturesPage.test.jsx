@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import Features from "@/app/features/page";
+import Features from "./FeaturesPage";
 
 function featureRow(name) {
   return screen.getByRole("rowheader", { name, exact: true }).closest("tr");
@@ -28,7 +28,7 @@ test("covers the requested categories with honest boundaries and additional impl
     "Excel export", "PDF export", "Undo / redo history", "Right-to-left (RTL) layouts", "High-contrast theme"]) {
     expect(within(featureRow(name)).getByText("Available", { exact: true })).toBeInTheDocument();
   }
-  expect(screen.getByRole("link", { name: "Explore the grid" })).toHaveAttribute("href", "/demo");
+  expect(screen.getByRole("link", { name: "Explore the grid" })).toHaveAttribute("href", "/advanced-data-grid/showcase");
 });
 
 test("summary and category counts match the unique capability rows", () => {

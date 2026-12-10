@@ -6,15 +6,10 @@ import placeholders from "@/configs/placeholders";
 import styles from "./AppShell.module.css";
 
 const storageKey = "datagrid:color-mode";
-const systemQuery = "(prefers-color-scheme: dark)";
-
 function subscribe(notify) {
-  const media = window.matchMedia?.(systemQuery);
-  media?.addEventListener("change", notify);
   window.addEventListener("storage", notify);
   window.addEventListener(storageKey, notify);
   return () => {
-    media?.removeEventListener("change", notify);
     window.removeEventListener("storage", notify);
     window.removeEventListener(storageKey, notify);
   };
@@ -27,13 +22,13 @@ function readMode() {
   } catch (error) {
     console.warn("Could not read the saved color mode.", error);
   }
-  return window.matchMedia?.(systemQuery).matches ? "dark" : "light";
+  return "dark";
 }
 
 export default function ThemeToggle() {
-  const savedOrSystem = useSyncExternalStore(subscribe, readMode, () => null);
+  const savedMode = useSyncExternalStore(subscribe, readMode, () => "dark");
   const [temporaryMode, setTemporaryMode] = useState(null);
-  const mode = temporaryMode ?? savedOrSystem;
+  const mode = temporaryMode ?? savedMode;
   const dark = mode === "dark";
   const label = placeholders.app.darkMode;
 

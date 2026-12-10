@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { usePathname } from "next/navigation";
 import { renderWithApp } from "@/test-utils";
-import Demo from "@/app/demo/page";
+import Demo from "./DemoPage";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 beforeEach(() => usePathname.mockReturnValue("/demo"));
@@ -78,7 +78,7 @@ test("the dedicated demo uses product navigation and the real DataGrid instead o
   renderStockDemo();
   expect(screen.getByRole("heading", { level: 1, name: "DataGrid, in action." })).toBeInTheDocument();
   expect(screen.getByRole("table", { name: "Stock Ticker" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Live demos" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Data Grid", exact: true })).toHaveAttribute("aria-current", "location");
   expect(screen.queryByRole("navigation", { name: "Navigation" })).not.toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Analyst rating: 5 out of 5" })).toBeInTheDocument();
   expect(screen.getByText("Fictional companies", { exact: false })).toBeInTheDocument();

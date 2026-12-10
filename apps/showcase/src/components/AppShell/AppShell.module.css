@@ -1,7 +1,7 @@
 .shell {
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
@@ -32,7 +32,7 @@
   container-type: size;
   min-width: 0;
   min-height: 0;
-  padding: clamp(24px, 3vw, 40px);
+  padding: 30px clamp(24px, 3vw, 48px) 48px;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -76,9 +76,9 @@
   flex: none;
   place-items: center;
   border-radius: 11px;
-  background: linear-gradient(145deg, #5b50e9, #3730a3);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px #ffffff30, 0 2px 6px #312e8130;
+  background: var(--ui-accent);
+  color: var(--ui-accent-text);
+  box-shadow: inset 0 0 0 1px #ffffff30;
 }
 
 .menuButton {
@@ -99,6 +99,33 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.skipLink { position: absolute; z-index: 200; inset: -100px auto auto 20px; padding: 12px 18px; border-radius: 8px; background: var(--ui-brand); color: var(--ui-on-brand); }
+.skipLink:focus { top: 12px; }
+.productNavigation { display: flex; align-items: center; gap: 6px; margin-inline: auto; }
+.productNavigation a { padding: 8px 14px; border-radius: 7px; color: var(--ui-muted); font-size: 12px; font-weight: 550; }
+.productNavigation a:hover { background: var(--ui-subtle); color: var(--foreground); }
+.productNavigation a[data-active] { background: var(--ui-brand-soft); color: var(--ui-brand); }
+.productGroup { padding-top: 22px; }
+.groupTitle { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; padding-inline: 12px; color: var(--foreground); font-size: 12px; font-weight: 650; }
+.groupTitle svg { width: 16px; height: 16px; color: var(--ui-muted); }
+.productGroup[data-current] .groupTitle svg { color: var(--ui-brand); }
+.sidebar .sectionLink { min-height: 36px; margin-block: 2px; padding-block: 8px; padding-inline-start: 37px; font-size: 12px; }
+.activeDot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.pageHeader { margin-bottom: 28px; }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 30px; color: var(--ui-muted); font-size: 11px; }
+.breadcrumb span { opacity: .5; }
+.breadcrumb a:hover { color: var(--ui-brand); }
+.pageHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.pageEyebrow { margin-bottom: 12px; color: var(--ui-brand); font: 10px var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; }
+.pageHeading h1 { max-width: 760px; font-size: clamp(28px, 3vw, 42px); font-weight: 620; line-height: 1.15; letter-spacing: -.05em; }
+.pageHeading h1 + p { max-width: 730px; margin-top: 14px; color: var(--ui-muted); font-size: 13px; line-height: 1.8; }
+.packageName { flex-shrink: 0; margin-top: 2px; padding: 7px 10px; border: 1px solid var(--ui-line); border-radius: 6px; color: var(--ui-muted); background: var(--ui-surface); font: 10px var(--font-geist-mono), monospace; }
+.pageTabs { display: flex; gap: 24px; overflow-x: auto; margin-top: 28px; border-bottom: 1px solid var(--ui-line); scrollbar-width: thin; }
+.pageTabs a { position: relative; flex-shrink: 0; padding: 12px 2px 14px; color: var(--ui-muted); font-size: 12px; font-weight: 550; }
+.pageTabs a[aria-current] { color: var(--ui-brand); }
+.pageTabs a:focus-visible { outline-offset: -3px; }
+.pageTabs a[aria-current]::after { position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: var(--ui-brand); content: ""; }
 
 .configButton,
 .themeButton {
@@ -152,16 +179,6 @@
   color: var(--ui-muted);
 }
 
-.sidebarHeading {
-  margin-bottom: 10px;
-  padding-inline: 12px;
-  color: var(--ui-muted);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-}
-
 .sidebarNav {
   display: flex;
   flex-direction: column;
@@ -170,17 +187,6 @@
 
 .templateGroup {
   min-width: 0;
-}
-
-.documentationGroup {
-  min-width: 0;
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--ui-line);
-}
-
-.documentationGroup .sidebarHeading {
-  margin-bottom: 6px;
 }
 
 .sidebar a {
@@ -248,6 +254,8 @@
     display: grid;
   }
 
+  .packageName { display: none; }
+
   .workspace,
   .sidebar {
     grid-area: 2 / 1;
@@ -291,8 +299,13 @@
 }
 
 @media (max-width: 600px) {
-  .headerActions {
-    width: 100%;
-    flex-wrap: nowrap;
-  }
+  .header { padding-inline: 12px; }
+  .brand { gap: 6px; }
+  .menuButton { width: 36px; height: 36px; }
+  .productNavigation { display: none; }
+  .headerActions { flex-wrap: nowrap; margin-inline-start: auto; }
+  .configButton { padding: 6px 9px; font-size: 11px; }
+  .configButton svg { display: none; }
+  .pageHeading h1 { font-size: 29px; }
+  .breadcrumb { margin-bottom: 24px; font-size: 10px; }
 }

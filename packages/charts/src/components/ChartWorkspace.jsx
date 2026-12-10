@@ -90,7 +90,9 @@ function ChartDialog({ id, columns, selectedCount, total, locale, config, availa
   const definition = result ? readChartDefinition({
     id: result.id, type: result.type, scope: result.scope, fields: result.spec.fields, aggregation: result.spec.aggregation,
     ...(result.spec.mode === "sets" ? { mode: "sets" } : { category: result.spec.category }),
+    showTitle: config.showTitle, showDescription: config.showDescription,
     showLegend: config.showLegend, showDataTable: config.showDataTable,
+    showFrame: config.showFrame,
     ...(result.type === "quadrant" && result.dividers ? { dividers: result.dividers } : {}),
   }, locale) : null;
   function pin() {
@@ -178,7 +180,9 @@ function ChartDialog({ id, columns, selectedCount, total, locale, config, availa
               <p role="status" className={styles.hint}>{labels.typeFallback(labels.types[result.type])}</p>
             )}
             <Charts type={result.type} data={result.data} columns={result.columns} locale={locale}
-              config={{ showLegend: config.showLegend, showDataTable: config.showDataTable, showPreviewLabel: false,
+              config={{ showTitle: config.showTitle, showDescription: config.showDescription,
+                showLegend: config.showLegend, showDataTable: config.showDataTable,
+                showFrame: config.showFrame, showPreviewLabel: false,
                 ...(result.type === "quadrant" && result.dividers ? { dividers: result.dividers } : {}) }}
               onDividersChange={(dividers) => setResult((current) => ({ ...current, dividers }))} />
             <div className={styles.chartActions}>

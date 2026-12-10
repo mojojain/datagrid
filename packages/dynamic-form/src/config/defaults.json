@@ -1,0 +1,8 @@
+{
+  "layout": { "density": "comfortable" },
+  "appearance": { "design": "inherit", "showFrame": true, "showTitle": true, "showDescription": true, "showStepper": true },
+  "validation": { "mode": "submit", "showSummary": true },
+  "behavior": { "disabled": false, "readOnly": false, "omitExtraData": true, "resetOnSuccess": false },
+  "actions": { "showSubmit": true, "showReset": true },
+  "steps": []
+}

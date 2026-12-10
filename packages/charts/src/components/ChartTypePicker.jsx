@@ -234,7 +234,7 @@ export default function ChartTypePicker({ choices, value, onChange, locale }) {
       {orderedChoices.map(({ type, reason, recommended }) => (
         <button key={type} type="button" className={styles.chartCard} disabled={Boolean(reason)}
           aria-label={labels.types[type]} aria-describedby={`${id}-${type}`} aria-pressed={value === type}
-          title={`${labels.types[type]} / ${reason ?? (recommended ? labels.recommended : labels.chartDescriptions[type])}`}
+          title={`${labels.types[type]} / ${reason ?? (recommended ? labels.recommended : labels.supported)}`}
           onClick={() => onChange(type)}>
           <span className={styles.thumbnail}><Thumbnail type={type} /></span>
           <span className={styles.cardName}>{labels.types[type]}</span>

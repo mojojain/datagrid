@@ -105,7 +105,7 @@ function DemoGrid({ dataset, onSizeChange }) {
   );
 }
 
-export default function DemoPage() {
+export default function DemoPage({ embedded = false }) {
   const labels = placeholders.demo;
   const [activeId, setActiveId] = useState(demoDatasets[0].id);
   const [sizes, setSizes] = useState(() => Object.fromEntries(demoDatasets.map((dataset) => [
@@ -114,6 +114,7 @@ export default function DemoPage() {
   const changeSize = useCallback((id, size) => setSizes((current) => current[id] === size ? current : { ...current, [id]: size }), []);
   const activeDataset = demoDatasets.find((dataset) => dataset.id === activeId) ?? demoDatasets[0];
   const tabRefs = useRef([]);
+  const Content = embedded ? "div" : "main";
 
   function navigateTabs(event) {
     const index = demoDatasets.findIndex((dataset) => dataset.id === activeDataset.id);
@@ -131,18 +132,18 @@ export default function DemoPage() {
   }
 
   return (
-    <div className={`${productStyles.surface} ${styles.demo}`} data-demo-page>
-      <a href="#demo-content" className={styles.skipLink}>{placeholders.home.skip}</a>
-      <ProductHeader activePath="/demo" wide />
-      <main id="demo-content" className={styles.content}>
-        <header className={styles.intro}>
+    <div className={`${productStyles.surface} ${styles.demo}`} data-demo-page data-embedded={embedded || undefined}>
+      {!embedded && <><a href="#demo-content" className={styles.skipLink}>{placeholders.home.skip}</a>
+        <ProductHeader activePath="/advanced-data-grid/showcase" wide /></>}
+      <Content id="demo-content" className={styles.content}>
+        {!embedded && <header className={styles.intro}>
           <div className={styles.introGrid} aria-hidden="true" />
           <span className={styles.demoMark} aria-hidden="true"><GridIcon /></span>
           <p className={styles.eyebrow}>{labels.eyebrow}</p>
           <h1>{labels.title}</h1>
           <p className={styles.description}>{labels.description}</p>
           <div className={styles.introMeta}><span><i />{labels.interactive}</span><span>{labels.sampleCount(sizes[activeDataset.id].toLocaleString(), activeDataset.noun)}</span><span>{labels.builtWith}</span></div>
-        </header>
+        </header>}
         <div className={styles.tabs} role="tablist" aria-label={labels.tabs} onKeyDown={navigateTabs}>
           {demoDatasets.map((dataset, index) => {
             const Icon = tabIcons[dataset.id];
@@ -167,9 +168,9 @@ export default function DemoPage() {
         ))}
         <footer className={styles.footer}>
           <p>{activeDataset.disclaimer}</p>
-          <div><Link href="/showcase">{labels.moreExamples}</Link><Link href="/features">{labels.features}<ChevronRightIcon /></Link></div>
+          <div><Link href="/advanced-data-grid/playground">{labels.moreExamples}</Link><Link href="/advanced-data-grid/components">{labels.features}<ChevronRightIcon /></Link></div>
         </footer>
-      </main>
+      </Content>
     </div>
   );
 }

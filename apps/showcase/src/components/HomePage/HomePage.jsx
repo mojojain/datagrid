@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { createColumns } from "@datagrid/data-grid/columns";
 import { filterRows, sortRows } from "@datagrid/data-grid/model";
@@ -8,13 +9,16 @@ import { gridReducer } from "@datagrid/data-grid/state";
 import GridCellValue from "@datagrid/data-grid/cell-value";
 import ProductHeader, { ProductBrand } from "@/components/common/ProductHeader/ProductHeader";
 import productStyles from "@/components/common/ProductHeader/ProductHeader.module.css";
-import { CheckIcon, ChevronRightIcon, CloseIcon, ColumnsIcon, EmployeesIcon, ExportIcon, FilterIcon, GridIcon, SalesIcon, SearchIcon, SortIcon } from "@datagrid/ui/icons";
-import categories from "@/configs/features";
-import schema from "@datagrid/data-grid/schema.json";
+import { ChartIcon, CheckIcon, ChevronRightIcon, CloseIcon, GridIcon, RowsIcon, SearchIcon, SortIcon } from "@datagrid/ui/icons";
 import { marketRows } from "@/configs/market-data";
+import { products, productSections } from "@/configs/products";
 import placeholders from "@/configs/placeholders";
 import styles from "./HomePage.module.css";
 
+const loading = () => <p role="status" className={styles.loading}>{placeholders.site.loading}</p>;
+const FormPreview = dynamic(() => import("./ProductPreviews").then((module) => module.FormPreview), { loading });
+const ChartPreview = dynamic(() => import("./ProductPreviews").then((module) => module.ChartPreview), { loading });
+const icons = { grid: GridIcon, form: RowsIcon, chart: ChartIcon };
 const sampleRows = marketRows.filter((row) => ["NOVA", "HELI", "VERD", "ORBT", "TIDE"].includes(row.symbol))
   .map((row) => ({ ...row, id: row.symbol }));
 const previewColumns = createColumns([
@@ -25,211 +29,265 @@ const previewColumns = createColumns([
   { id: "volume", field: "volume", header: "Volume", sortable: false, display: { type: "barChart" } },
   { id: "rating", field: "rating", header: "Rating", type: "number", display: { type: "rating" } },
 ], { locale: "en-US", currency: "USD", maximumFractionDigits: 2 });
-const implementedCount = categories.flatMap((category) => category.features).filter((feature) => feature.status === "available").length;
-const featureIcons = { columns: ColumnsIcon, workflows: CheckIcon, server: SalesIcon, filters: FilterIcon, people: EmployeesIcon, exports: ExportIcon };
-const example = `import DataGrid from "@datagrid/data-grid";
+const examples = {
+  "advanced-data-grid": `import DataGrid from "@datagrid/data-grid";
 
-const columns = [
-  { id: "company", field: "company", header: "Company" },
-  { id: "price", field: "price", type: "number",
-    format: "currency" },
-];
+<DataGrid
+  rows={rows}
+  columns={columns}
+  config={{ rowId: "id" }}
+/>`,
+  "dynamic-form": `import { DynamicForm } from "@datagrid/dynamic-form";
 
-export default function Portfolio({ rows }) {
-  return (
-    <DataGrid rows={rows} columns={columns}
-      config={{ rowId: "id" }} />
-  );
-}`;
+<DynamicForm
+  config={formConfig}
+  onSubmit={async (values) => save(values)}
+/>`,
+  charts: `import Charts from "@datagrid/charts";
 
-export default function HomePage() {
+<Charts
+  type="bar"
+  data={preparedData}
+  columns={columns}
+/>`,
+};
+
+function ProductVisual({ type }) {
+  return <div className={styles.visual} data-type={type} aria-hidden="true">
+    <div className={styles.visualTop}><span /><span /><span /><i /></div>
+    {type === "grid" && <div className={styles.miniGrid}>
+      <div className={styles.miniGridHead}><i /><i /><i /></div>
+      {[72, 48, 86, 62].map((width, index) => <div key={width} className={styles.miniRow}>
+        <b>{["NV", "HE", "VR", "OR"][index]}</b><span /><i style={{ "--fill": `${width}%` }} /><em />
+      </div>)}
+    </div>}
+    {type === "form" && <div className={styles.miniForm}>
+      <div className={styles.miniSteps}><b>1</b><i /><b>2</b><i /><b>3</b></div>
+      <span /><div><i /><i /></div><span /><i /><p><CheckIcon /><i /></p><strong />
+    </div>}
+    {type === "chart" && <div className={styles.miniChart}>
+      <div><span /><b /></div>
+      <svg viewBox="0 0 300 110" preserveAspectRatio="none" focusable="false">
+        <path d="M0 95 L40 70 L85 79 L130 38 L175 48 L220 20 L265 30 L300 6 L300 110 L0 110Z" fill="currentColor" opacity=".12" />
+        <path d="M0 95 L40 70 L85 79 L130 38 L175 48 L220 20 L265 30 L300 6" fill="none" stroke="currentColor" strokeWidth="3" />
+        <path d="M0 100 L40 89 L85 95 L130 72 L175 80 L220 57 L265 64 L300 44" fill="none" stroke="currentColor" strokeWidth="2" opacity=".4" strokeDasharray="5 5" />
+      </svg>
+      <div className={styles.miniLegend}><i /><span /><i /><span /></div>
+    </div>}
+  </div>;
+}
+
+function GridPreview() {
   const labels = placeholders.home;
   const [search, setSearch] = useState("");
   const [sector, setSector] = useState("");
   const [sorting, setSorting] = useState([]);
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
   const visibleRows = sortRows(filterRows(sampleRows, previewColumns, { sector }, [], "and", "UTC", search), previewColumns, sorting);
+  return <section className={styles.gridPreview} aria-label={labels.previewRegion}>
+    <div className={styles.previewToolbar}>
+      <div><h3>{labels.previewTitle}</h3><p>{labels.previewDescription}</p></div>
+      <div className={styles.previewControls}>
+        <label className={styles.searchField}><SearchIcon />
+          <input type="search" aria-label={labels.previewSearch} placeholder={labels.previewSearchPlaceholder}
+            value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <select aria-label={labels.previewSector} value={sector} onChange={(event) => setSector(event.target.value)}>
+          <option value="">{labels.allSectors}</option><option>Technology</option><option>Energy</option><option>Healthcare</option>
+        </select>
+        <button type="button" className={styles.previewReset} aria-label={labels.resetPreview}
+          title={labels.resetPreview} disabled={!search && !sector && !sorting.length}
+          onClick={() => { setSearch(""); setSector(""); setSorting([]); }}><CloseIcon /></button>
+      </div>
+    </div>
+    <div className={styles.previewScroll} role="region" tabIndex={0} aria-label={labels.previewScroll}>
+      <table className={styles.previewTable}>
+        <caption className={styles.visuallyHidden}>{labels.previewTable}</caption>
+        <thead><tr>{previewColumns.map((column) => {
+          const sort = sorting.find((entry) => entry.columnId === column.id);
+          return <th key={column.id} scope="col" aria-sort={sorting[0]?.columnId === column.id
+            ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>
+            {column.sortable === false ? column.header : <button type="button" aria-label={labels.previewSort(column.header)}
+              onClick={() => setSorting((current) => gridReducer({ sorting: current }, { type: "sort", columnId: column.id }).sorting)}>
+              {column.header}<SortIcon direction={sort?.direction} />
+            </button>}
+          </th>;
+        })}</tr></thead>
+        <tbody>
+          {visibleRows.map((row) => <tr key={row.id}>{previewColumns.map((column) =>
+            <td key={column.id}><GridCellValue value={column.accessor(row)} row={row} column={column} locale="en-US" /></td>)}</tr>)}
+          {!visibleRows.length && <tr><td colSpan={previewColumns.length} className={styles.empty}>{labels.emptyPreview}</td></tr>}
+        </tbody>
+      </table>
+    </div>
+    <p className={styles.previewCount} role="status">{labels.previewCount(visibleRows.length, sampleRows.length)}</p>
+  </section>;
+}
+
+export default function HomePage() {
+  const labels = placeholders.site;
+  const [activeId, setActiveId] = useState(products[0].id);
+  const [visitedIds, setVisitedIds] = useState([products[0].id]);
+  const [copyState, setCopyState] = useState({ id: null, status: null });
+  const previewTabs = useRef([]);
+  const activeIndex = products.findIndex((product) => product.id === activeId);
+  const active = products[activeIndex];
+
+  function showPreview(index) {
+    const next = products[(index + products.length) % products.length];
+    setActiveId(next.id);
+    setVisitedIds((current) => current.includes(next.id) ? current : [...current, next.id]);
+  }
+
+  function navigatePreviews(event) {
+    let next;
+    switch (event.key) {
+      case "ArrowLeft": next = (activeIndex - 1 + products.length) % products.length; break;
+      case "ArrowRight": next = (activeIndex + 1) % products.length; break;
+      case "Home": next = 0; break;
+      case "End": next = products.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    showPreview(next);
+    previewTabs.current[next].focus();
+  }
 
   async function copyExample() {
+    const id = activeId;
     try {
-      await navigator.clipboard.writeText(example);
-      setCopied(true);
-      setCopyError(false);
+      await navigator.clipboard.writeText(examples[id]);
+      setCopyState({ id, status: "copied" });
     } catch {
-      setCopied(false);
-      setCopyError(true);
+      setCopyState({ id, status: "error" });
     }
   }
 
-  return (
-    <div className={`${productStyles.surface} ${styles.landing}`} data-homepage>
-      <a href="#home-content" className={styles.skipLink}>{labels.skip}</a>
-      <ProductHeader />
+  return <div className={`${productStyles.surface} ${styles.landing}`} data-homepage>
+    <a href="#home-content" className={styles.skipLink}>{placeholders.home.skip}</a>
+    <ProductHeader />
+    <main id="home-content" tabIndex={-1} className={styles.main}>
+      <section className={styles.hero} aria-labelledby="home-title">
+        <p className={styles.badge}><span />{labels.eyebrow}</p>
+        <h1 id="home-title">{labels.headline}<br /><span>{labels.headlineAccent}</span></h1>
+        <p className={styles.heroDescription}>{labels.introduction}</p>
+        <div className={styles.heroActions}>
+          <a href="#products" className={styles.primaryButton}>{labels.explore}<ChevronRightIcon /></a>
+          <a href="#interactive" className={styles.secondaryButton}>{labels.start}<span aria-hidden="true">{"</>"}</span></a>
+        </div>
+        <div className={styles.heroNotes}>
+          {[placeholders.home.react, placeholders.home.configurable, placeholders.home.yourBackend].map((note) =>
+            <span key={note}><CheckIcon />{note}</span>)}
+        </div>
+      </section>
 
-      <main id="home-content" className={styles.main}>
-        <section className={styles.hero} aria-labelledby="home-title">
-          <div className={styles.heroGrid} aria-hidden="true" />
-          <Link href="/features" className={styles.release}>
-            <span className={styles.releaseDot} />{labels.release}<ChevronRightIcon />
-          </Link>
-          <h1 id="home-title">{labels.headline}{" "}<span>{labels.headlineAccent}</span></h1>
-          <p className={styles.heroDescription}>{labels.introduction}</p>
-          <div className={styles.heroActions}>
-            <Link href="/demo" className={styles.primaryButton}>{labels.explore}<ChevronRightIcon /></Link>
-            <Link href="/configuration" className={styles.secondaryButton}>{labels.start}<span aria-hidden="true">{"</>"}</span></Link>
-          </div>
-          <div className={styles.heroNotes}>
-            <span><CheckIcon />{labels.react}</span>
-            <span><CheckIcon />{labels.configurable}</span>
-            <span><CheckIcon />{labels.yourBackend}</span>
-          </div>
-        </section>
-
-        <section className={styles.product} aria-label={labels.previewRegion}>
-          <div className={styles.productTopbar}>
-            <div className={styles.windowDots} aria-hidden="true"><i /><i /><i /></div>
-            <span className={styles.productPath}><GridIcon />{labels.previewPath}</span>
-            <span className={styles.liveLabel}><span />{labels.interactive}</span>
-          </div>
-          <div className={styles.previewToolbar}>
-            <div><h2>{labels.previewTitle}</h2><p>{labels.previewDescription}</p></div>
-            <div className={styles.previewControls}>
-              <div className={styles.searchField}>
-                <SearchIcon />
-                <input type="search" aria-label={labels.previewSearch} placeholder={labels.previewSearchPlaceholder}
-                  value={search} onChange={(event) => setSearch(event.target.value)} />
+      <section id="products" className={styles.products} aria-labelledby="products-title">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.eyebrow}>{labels.productEyebrow}</p><h2 id="products-title">{labels.productTitle}</h2></div>
+          <p>{labels.productDescription}</p>
+        </div>
+        <div className={styles.productGrid}>
+          {products.map((product, index) => {
+            const Icon = icons[product.icon];
+            return <article key={product.id} className={styles.productCard} data-product={product.icon}>
+              <div className={styles.productMeta}><span><Icon />{product.category}</span><b>0{index + 1}</b></div>
+              <ProductVisual type={product.icon} />
+              <div className={styles.productBody}>
+                <h3>{product.name}</h3><p className={styles.tagline}>{product.tagline}</p><p>{product.description}</p>
+                <ul className={styles.tags}>{product.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                <Link href={`/${product.id}/showcase`} className={styles.productAction}>{labels.showcase}<ChevronRightIcon /></Link>
               </div>
-              <select aria-label={labels.previewSector} value={sector} onChange={(event) => setSector(event.target.value)}>
-                <option value="">{labels.allSectors}</option>
-                <option>Technology</option><option>Energy</option><option>Healthcare</option>
-              </select>
-              <button type="button" className={styles.previewReset} aria-label={labels.resetPreview}
-                title={labels.resetPreview} disabled={!search && !sector && !sorting.length}
-                onClick={() => { setSearch(""); setSector(""); setSorting([]); }}>
-                <CloseIcon />
-              </button>
+            </article>;
+          })}
+        </div>
+      </section>
+
+      <section id="interactive" className={styles.interactive} aria-labelledby="interactive-title">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.eyebrow}>{labels.previewEyebrow}</p><h2 id="interactive-title">{labels.previewTitle}</h2></div>
+          <p>{labels.previewDescription}</p>
+        </div>
+        <div className={styles.previewWindow}>
+          <div className={styles.previewTop}>
+            <div className={styles.previewTabs} role="tablist" aria-label={labels.previewTabs} onKeyDown={navigatePreviews}>
+              {products.map((product, index) => {
+                const Icon = icons[product.icon];
+                const selected = activeId === product.id;
+                return <button key={product.id} type="button" role="tab" data-product={product.icon}
+                  ref={(element) => { previewTabs.current[index] = element; }}
+                  id={`home-preview-tab-${product.id}`} aria-controls={`home-preview-${product.id}`}
+                  aria-selected={selected} tabIndex={selected ? 0 : -1} onClick={() => showPreview(index)}>
+                  <Icon />{product.shortName}
+                </button>;
+              })}
             </div>
+            <span className={styles.previewLive}><i />{placeholders.home.interactive}</span>
           </div>
-          <div className={styles.previewScroll} role="region" tabIndex={0} aria-label={labels.previewScroll}>
-            <table className={styles.previewTable}>
-              <caption className={styles.visuallyHidden}>{labels.previewTable}</caption>
-              <thead>
-                <tr>{previewColumns.map((column) => {
-                  const sort = sorting.find((sort) => sort.columnId === column.id);
-                  return (
-                    <th key={column.id} scope="col" aria-sort={sorting[0]?.columnId === column.id
-                      ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}>
-                      {column.sortable === false ? column.header : (
-                        <button type="button" aria-label={labels.previewSort(column.header)}
-                          onClick={() => setSorting((current) => gridReducer({ sorting: current }, { type: "sort", columnId: column.id }).sorting)}>
-                          {column.header}<SortIcon direction={sort?.direction} />
-                        </button>
-                      )}
-                    </th>
-                  );
-                })}</tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row) => (
-                  <tr key={row.id}>{previewColumns.map((column) => (
-                    <td key={column.id}><GridCellValue value={column.accessor(row)} row={row} column={column} locale="en-US" /></td>
-                  ))}</tr>
-                ))}
-                {!visibleRows.length && <tr><td colSpan={previewColumns.length} className={styles.empty}>{labels.emptyPreview}</td></tr>}
-              </tbody>
-            </table>
+          {products.map((product) => <div key={product.id} id={`home-preview-${product.id}`}
+            role="tabpanel" aria-labelledby={`home-preview-tab-${product.id}`} tabIndex={0}
+            hidden={activeId !== product.id} className={styles.previewPanel}>
+            {visitedIds.includes(product.id) && (product.id === "advanced-data-grid" ? <GridPreview />
+              : product.id === "dynamic-form" ? <FormPreview /> : <ChartPreview />)}
+          </div>)}
+          <div className={styles.previewFooter}><span>{active.packageName}</span>
+            <Link href={`/${active.id}/playground`}>{labels.playground}<ChevronRightIcon /></Link>
           </div>
-          <div className={styles.previewFooter}>
-            <p role="status">{labels.previewCount(visibleRows.length, sampleRows.length)}</p>
-            <Link href="/demo">{labels.fullPlayground}<ChevronRightIcon /></Link>
+        </div>
+        <div className={styles.codeStrip}>
+          <div><span className={styles.eyebrow}>{placeholders.home.configurable}</span><h3>{active.name}</h3>
+            <button type="button" onClick={copyExample}>{copyState.id === activeId && copyState.status === "copied"
+              ? placeholders.home.copiedButton : placeholders.home.copy}</button>
+            {copyState.id === activeId && copyState.status === "copied" && <p role="status">{placeholders.home.copied}</p>}
+            {copyState.id === activeId && copyState.status === "error" && <p role="alert">{placeholders.home.copyFailed}</p>}
           </div>
-          <span className={styles.previewGlow} aria-hidden="true" />
-        </section>
+          <pre><code>{examples[activeId]}</code></pre>
+        </div>
+      </section>
 
-        <section className={styles.proof} aria-label={labels.atAGlance}>
-          <div><strong>{implementedCount}<span>+</span></strong><p>{labels.available}</p></div>
-          <div><strong>{schema.definitions.appearance.properties.design.enum.length}</strong><p>{labels.designs}</p></div>
-          <div><strong>CSV<span> / </span>XLSX<span> / </span>PDF</strong><p>{labels.exports}</p></div>
-          <div><strong>{labels.processingValue}</strong><p>{labels.processing}</p></div>
-        </section>
+      <section className={styles.foundation} aria-labelledby="foundation-title">
+        <p className={styles.eyebrow}>{labels.foundationEyebrow}</p>
+        <h2 id="foundation-title">{labels.foundationTitle}</h2>
+        <div>{labels.foundations.map((item, index) => <article key={item.title}>
+          <span>0{index + 1}</span><h3>{item.title}</h3><p>{item.description}</p>
+        </article>)}</div>
+      </section>
 
-        <section id="capabilities" className={styles.capabilities} aria-labelledby="capabilities-title">
-          <div className={styles.sectionHeading}>
-            <div><p className={styles.eyebrow}>{labels.capabilitiesEyebrow}</p><h2 id="capabilities-title">{labels.capabilitiesTitle}</h2></div>
-            <p>{labels.capabilitiesDescription}</p>
+      <section className={styles.developer} aria-labelledby="developer-title">
+        <header className={styles.developerTopline}>
+          <p className={styles.developerLabel}><span aria-hidden="true" />{labels.developer.eyebrow}</p>
+          <span className={styles.developerReference} aria-hidden="true">{labels.developer.reference}</span>
+        </header>
+        <div className={styles.developerBody}>
+          <div className={styles.developerIdentity}>
+            <h2 id="developer-title">{labels.developer.name}<span aria-hidden="true">.</span></h2>
+            <p className={styles.developerRole}>{labels.developer.role}</p>
+            <p className={styles.developerSignature}><span aria-hidden="true">{"//"}</span>{labels.developer.signature}</p>
           </div>
-          <div className={styles.featureGrid}>
-            {labels.features.map((feature, index) => {
-              const Icon = featureIcons[feature.icon];
-              return (
-                <article key={feature.title} className={styles.feature}>
-                  <div className={styles.featureTop}><Icon /><span>0{index + 1}</span></div>
-                  <h3>{feature.title}</h3><p>{feature.description}</p>
-                  <div className={styles.featureTags}>{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                </article>
-              );
-            })}
+          <div className={styles.developerArtwork} aria-hidden="true">
+            <svg viewBox="0 0 280 260" fill="none" focusable="false">
+              <path className={styles.creatorBezel} d="M79 19H201L251 69V191L201 241H79L29 191V69Z" />
+              <path className={styles.creatorOrbit} d="M140 4V36M140 224V256M14 130H46M234 130H266M54 44L71 61M209 199L226 216M54 216L71 199M209 61L226 44" />
+              <rect className={styles.creatorCore} x="78" y="68" width="124" height="124" rx="14" transform="rotate(45 140 130)" />
+              <path className={styles.creatorCircuit} d="M29 97H61L83 75M197 185L219 163H251M97 241V217L119 195M183 19V43L161 65" />
+              <path className={styles.creatorBrackets} d="M98 94H89V103M182 94H191V103M98 166H89V157M182 166H191V157" />
+              <text x="140" y="146" textAnchor="middle" className={styles.creatorInitials}>MJ</text>
+              <path className={styles.creatorNodes} d="M25 93H33V101H25ZM247 159H255V167H247ZM179 15H187V23H179ZM93 237H101V245H93Z" />
+            </svg>
           </div>
-          <Link href="/features" className={styles.textLink}>{labels.capabilityLink}<ChevronRightIcon /></Link>
-        </section>
-
-        <section id="build" className={styles.developer} aria-labelledby="build-title">
-          <div className={styles.developerCopy}>
-            <p className={styles.eyebrow}>{labels.developerEyebrow}</p>
-            <h2 id="build-title">{labels.developerTitle}</h2>
-            <p>{labels.developerDescription}</p>
-            <ul>{labels.developerPoints.map((point) => <li key={point}><CheckIcon />{point}</li>)}</ul>
-            <Link href="/configuration" className={styles.textLink}>{labels.integrationLink}<ChevronRightIcon /></Link>
-          </div>
-          <div className={styles.codeCard}>
-            <div className={styles.codeHeader}><span><span aria-hidden="true">{"</>"}</span> GridExample.jsx</span>
-              <button type="button" onClick={copyExample}>{copied ? labels.copiedButton : labels.copy}</button>
-            </div>
-            <pre><code>{example}</code></pre>
-            <div className={styles.codeFooter}>
-              <span>{labels.exampleNote}</span>
-              {copied && <span role="status">{labels.copied}</span>}
-              {copyError && <span role="alert">{labels.copyFailed}</span>}
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.useCases} aria-labelledby="use-cases-title">
-          <div className={styles.sectionHeading}>
-            <div><p className={styles.eyebrow}>{labels.examplesEyebrow}</p><h2 id="use-cases-title">{labels.examplesTitle}</h2></div>
-            <p>{labels.examplesDescription}</p>
-          </div>
-          <div className={styles.exampleGrid}>
-            {labels.examples.map((item, index) => (
-              <Link key={item.title} href={item.href} className={styles.exampleCard}>
-                <div className={styles.exampleVisual} data-variant={index} aria-hidden="true">
-                  <div className={styles.miniHeader}><i /><i /><i /></div>
-                  {Array.from({ length: 4 }, (_, row) => (
-                    <div className={styles.miniRow} key={row}><i /><span /><span /><b style={{ "--bar-width": `${30 + (row * 17 + index * 23) % 65}%` }} /></div>
-                  ))}
-                </div>
-                <div className={styles.exampleBody}><div><h3>{item.title}</h3><p>{item.description}</p></div><ChevronRightIcon /></div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className={styles.bottomCta} aria-labelledby="next-step-title">
-          <div className={styles.ctaGrid} aria-hidden="true" />
-          <p className={styles.eyebrow}>{labels.nextStepEyebrow}</p>
-          <h2 id="next-step-title">{labels.nextStepTitle}</h2>
-          <p>{labels.nextStepDescription}</p>
-          <Link href="/demo" className={styles.primaryButton}>{labels.nextStepAction}<ChevronRightIcon /></Link>
-        </section>
-      </main>
-      <footer className={styles.footer}>
-        <div><ProductBrand compact /><p>{labels.footer}</p></div>
-        <nav aria-label={labels.footerNavigation}>
-          <Link href="/features">{labels.featuresLink}</Link><Link href="/apis">{labels.apis}</Link><Link href="/architecture">{labels.architecture}</Link>
-        </nav>
-        <span>{labels.builtWith}</span>
-      </footer>
-    </div>
-  );
+        </div>
+        <div className={styles.developerBottomline}>
+          <div className={styles.developerDisciplines}>{labels.developer.disciplines.map((item, index) =>
+            <span key={item}>{index > 0 && <b aria-hidden="true">/</b>}{item}</span>)}</div>
+          <span className={styles.developerProductCount}><b>{String(products.length).padStart(2, "0")}</b>{labels.developer.products}</span>
+        </div>
+      </section>
+    </main>
+    <footer className={styles.footer}>
+      <div><ProductBrand compact /><p>{labels.footer}</p></div>
+      <div className={styles.footerProducts}>{products.map((product) => <nav key={product.id} aria-label={product.name}>
+        <h2>{product.name}</h2>
+        {productSections.map((section) => <Link key={section.id} href={`/${product.id}/${section.id}`}>{section.title}</Link>)}
+      </nav>)}</div>
+      <div className={styles.footerBottom}><span>{labels.builtWith}</span><a href="#products">{labels.overview}</a></div>
+    </footer>
+  </div>;
 }

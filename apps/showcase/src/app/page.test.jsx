@@ -11,21 +11,75 @@ vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 beforeEach(() => usePathname.mockReturnValue("/"));
 afterEach(() => vi.unstubAllGlobals());
 
-test("the index is a standalone product homepage with working routes and no demo API requests", () => {
+test("the product cards link only to their showcases and the developer credit is present", () => {
   vi.stubGlobal("fetch", vi.fn());
   renderWithApp(<Home />);
-  expect(screen.getByRole("heading", { level: 1, name: /Complex data.*Clear possibilities/ })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: /Better interfaces.*From data to decisions/ })).toBeInTheDocument();
   const navigation = within(screen.getByRole("navigation", { name: "Primary" }));
-  expect(navigation.getByRole("link", { name: "Features", exact: true })).toHaveAttribute("href", "/features");
-  expect(navigation.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute("href", "/configuration");
-  expect(screen.getByRole("link", { name: "Explore live demos", exact: true })).toHaveAttribute("href", "/demo");
-  expect(navigation.getByRole("link", { name: "Live demos", exact: true })).toHaveAttribute("href", "/demo");
-  expect(screen.getByRole("link", { name: "Start building", exact: true })).toHaveAttribute("href", "/configuration");
+  const catalog = within(screen.getByRole("region", { name: "Great on their own. Better together." }));
+  for (const [name, id, label] of [
+    ["Advanced Data Grid", "advanced-data-grid", "Data Grid"],
+    ["Dynamic Form", "dynamic-form", "Forms"],
+    ["Charts", "charts", "Charts"],
+  ]) {
+    expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", `/${id}/showcase`);
+    const card = within(catalog.getByRole("heading", { level: 3, name, exact: true }).closest("article"));
+    expect(card.getByRole("link", { name: "Explore showcase" })).toHaveAttribute("href", `/${id}/showcase`);
+    expect(card.getAllByRole("link")).toHaveLength(1);
+    expect(card.queryByRole("link", { name: "Open playground" })).not.toBeInTheDocument();
+    expect(card.queryByRole("link", { name: "Browse components" })).not.toBeInTheDocument();
+    expect(card.queryByRole("link", { name: "Documentation" })).not.toBeInTheDocument();
+  }
+  const credit = within(screen.getByRole("region", { name: "Manoj Jain" }));
+  expect(credit.getByText("Developed by")).toBeInTheDocument();
+  expect(credit.getByText("Senior UI Developer at Adobe")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Explore the products" })).toHaveAttribute("href", "#products");
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(screen.queryByRole("navigation", { name: "Navigation" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Configs" })).not.toBeInTheDocument();
   expect(screen.queryByLabelText("Demo API response")).not.toBeInTheDocument();
   expect(fetch).not.toHaveBeenCalled();
+});
+
+test("the product preview tabs select one panel and support keyboard navigation", () => {
+  renderWithApp(<Home />);
+  const tabs = within(screen.getByRole("tablist", { name: "Interactive product previews" }));
+  const grid = tabs.getByRole("tab", { name: "Data Grid" });
+  const forms = tabs.getByRole("tab", { name: "Forms" });
+  const charts = tabs.getByRole("tab", { name: "Charts" });
+  expect(grid).toHaveAttribute("aria-selected", "true");
+  expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+  expect(screen.getByRole("tabpanel", { name: "Data Grid" })).toHaveAttribute("id", grid.getAttribute("aria-controls"));
+  fireEvent.keyDown(grid, { key: "ArrowLeft" });
+  expect(charts).toHaveFocus();
+  expect(charts).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("tabpanel", { name: "Charts" })).toBeInTheDocument();
+  fireEvent.keyDown(charts, { key: "ArrowRight" });
+  expect(grid).toHaveFocus();
+  fireEvent.click(forms);
+  expect(screen.getByRole("tabpanel", { name: "Forms" })).toBeInTheDocument();
+  expect(grid).toHaveAttribute("tabindex", "-1");
+  fireEvent.keyDown(forms, { key: "End" });
+  expect(charts).toHaveFocus();
+  fireEvent.keyDown(charts, { key: "Home" });
+  expect(grid).toHaveFocus();
+  expect(screen.queryByRole("button", { name: "Previous product preview" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Next product preview" })).not.toBeInTheDocument();
+});
+
+test("preview tabs retain input and hide inactive panels", () => {
+  renderWithApp(<Home />);
+  const search = screen.getByRole("searchbox", { name: "Search preview companies" });
+  fireEvent.change(search, { target: { value: "nova" } });
+  const tabs = within(screen.getByRole("tablist", { name: "Interactive product previews" }));
+  const panel = screen.getByRole("tabpanel", { name: "Data Grid" });
+  fireEvent.click(tabs.getByRole("tab", { name: "Forms" }));
+  expect(panel).toHaveAttribute("hidden");
+  expect(screen.queryByRole("searchbox", { name: "Search preview companies" })).not.toBeInTheDocument();
+  fireEvent.click(tabs.getByRole("tab", { name: "Data Grid" }));
+  expect(panel).not.toHaveAttribute("hidden");
+  expect(screen.getByRole("searchbox", { name: "Search preview companies" })).toHaveValue("nova");
+  expect(screen.getByRole("cell", { name: "Nova Systems", exact: true })).toBeInTheDocument();
 });
 
 test("the homepage preview searches, filters and sorts real sample values", () => {
