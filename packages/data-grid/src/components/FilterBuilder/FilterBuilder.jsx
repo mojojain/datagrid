@@ -1,7 +1,7 @@
 "use client";
 
 import { filterOperatorLabel, filterOperators, filterType, needsFilterValue } from "../../data/filter-model.js";
-import { getColumnOptions } from "@datagrid/core/column-options";
+import { getColumnOptions, getOptionLabel } from "@datagrid/core/column-options";
 import { useMessages } from "../../locales/use-messages.js";
 import styles from "@datagrid/ui/styles/grid.css";
 
@@ -53,7 +53,7 @@ export default function FilterBuilder({ id, columns, rows, conditions, match, di
                       <select aria-label={labels.valueAt(index + 1)} value={condition.value}
                         onChange={(event) => update({ value: event.target.value })}>
                         <option value="">{placeholders.edit.chooseOption}</option>
-                        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+                        {options.map((option) => <option key={option} value={option}>{getOptionLabel(column, option)}</option>)}
                       </select>
                     ) : (
                       <input aria-label={labels.valueAt(index + 1)} type={type === "date" || type === "number" ? type : "text"}

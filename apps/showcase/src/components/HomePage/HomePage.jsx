@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { createColumns } from "@datagrid/data-grid/columns";
@@ -121,6 +121,92 @@ function GridPreview() {
     </div>
     <p className={styles.previewCount} role="status">{labels.previewCount(visibleRows.length, sampleRows.length)}</p>
   </section>;
+}
+
+const gaugeCircumference = 2 * Math.PI * 56;
+const gaugeDuration = 1200;
+
+// Mirrors the Chrome DevTools Lighthouse gauge: a score ring, or a fraction for pass/total categories.
+function LighthouseGauge({ label, score, passed, total, progress }) {
+  const copy = placeholders.site.lighthouse;
+  const fraction = score === undefined;
+  const ratio = fraction ? passed / total : score / 100;
+  const shown = ratio * progress;
+  const rating = shown >= .9 ? "pass" : shown >= .5 ? "average" : "fail";
+  return <div className={styles.gauge} data-rating={rating} data-fraction={fraction || undefined}>
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle className={styles.gaugeBase} r="56" cx="60" cy="60" />
+      {shown > 0 && <circle className={styles.gaugeArc} r="56" cx="60" cy="60" transform="rotate(-90 60 60)"
+        strokeDasharray={`${shown * gaugeCircumference} ${gaugeCircumference}`} />}
+    </svg>
+    <span className={styles.gaugeValue}>
+      <span aria-hidden="true">{fraction ? `${Math.round(passed * progress)}/${total}` : Math.round(score * progress)}</span>
+      <span className={styles.visuallyHidden}>{fraction ? `${passed}/${total} ${copy.passed}` : `${score} ${copy.outOf} 100`}</span>
+    </span>
+    <span className={styles.gaugeLabel}>{label}</span>
+  </div>;
+}
+
+// Fill the gauges once the report scrolls into view.
+function LighthouseReport() {
+  const copy = placeholders.site.lighthouse;
+  const report = useRef(null);
+  const [progress, setProgress] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const element = report.current;
+    let frame;
+    if (typeof IntersectionObserver === "undefined") {
+      frame = requestAnimationFrame(() => setProgress(1));
+      return () => cancelAnimationFrame(frame);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        frame = requestAnimationFrame(() => setProgress(1));
+        return;
+      }
+      const start = performance.now();
+      const step = (now) => {
+        const linear = Math.min(1, (now - start) / gaugeDuration);
+        setProgress(1 - (1 - linear) ** 3);
+        if (linear < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    }, { threshold: .35 });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <div ref={report} className={styles.lighthouseReport}>
+    <ul className={styles.gauges}>
+      {copy.categories.map((category) => <li key={category.label}>
+        <LighthouseGauge {...category} progress={progress} />
+      </li>)}
+    </ul>
+    <div className={styles.lighthouseMetrics}>
+      <div className={styles.metricsHeader}>
+        <h3 id="lighthouse-metrics">{copy.metricsTitle}</h3>
+        <button type="button" aria-expanded={expanded} aria-controls="lighthouse-metric-list"
+          onClick={() => setExpanded(!expanded)}>{expanded ? copy.collapse : copy.expand}</button>
+      </div>
+      <dl id="lighthouse-metric-list" aria-labelledby="lighthouse-metrics">
+        {copy.metrics.map((metric) => <div key={metric.label} data-rating="pass">
+          <dt><i aria-hidden="true" />{metric.label}</dt>
+          <dd>{metric.value}</dd>
+          {expanded && <dd className={styles.metricDescription}>{metric.description}</dd>}
+        </div>)}
+      </dl>
+    </div>
+    <ul className={styles.lighthouseLegend} aria-hidden="true">
+      {copy.legend.map(([rating, range]) => <li key={rating} data-rating={rating}><i />{range}</li>)}
+    </ul>
+  </div>;
 }
 
 export default function HomePage() {
@@ -249,6 +335,17 @@ export default function HomePage() {
         <div>{labels.foundations.map((item, index) => <article key={item.title}>
           <span>0{index + 1}</span><h3>{item.title}</h3><p>{item.description}</p>
         </article>)}</div>
+      </section>
+
+      <section className={styles.lighthouse} aria-labelledby="lighthouse-title">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.eyebrow}>{labels.lighthouse.eyebrow}</p><h2 id="lighthouse-title">{labels.lighthouse.title}</h2></div>
+          <p>{labels.lighthouse.description}</p>
+        </div>
+        <LighthouseReport />
+        <p className={styles.lighthouseSummary}>
+          <strong>{labels.lighthouse.summaryLead}</strong> {labels.lighthouse.summary}
+        </p>
       </section>
 
       <section className={styles.developer} aria-labelledby="developer-title">

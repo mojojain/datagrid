@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMessages } from "../../locales/use-messages.js";
 import { parseEditValue, validateEdit } from "@datagrid/core/validation";
-import { getColumnOptions } from "@datagrid/core/column-options";
+import { getColumnOptions, getOptionLabel } from "@datagrid/core/column-options";
 import styles from "@datagrid/ui/styles/grid.css";
 
 export default function SelectionToolbar({
@@ -110,7 +110,7 @@ export default function SelectionToolbar({
             {column.editor.type === "select" ? <select value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setPartial(null); setError(null); }}>
               <option value="">{labels.chooseValue}</option>
-              {getColumnOptions(column).map((option) => <option key={option} value={option}>{option}</option>)}
+              {getColumnOptions(column).map((option) => <option key={option} value={option}>{getOptionLabel(column, option)}</option>)}
             </select> : column.editor.type === "textarea"
               ? <textarea value={value} disabled={busy} maxLength={column.editor.maxLength}
                 onChange={(event) => { setValue(event.target.value); setPartial(null); setError(null); }} />

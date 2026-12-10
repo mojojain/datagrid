@@ -4,7 +4,7 @@ import { CheckIcon, CloseIcon, SpinnerIcon } from "@datagrid/ui/icons";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { parseEditValue, validateEdit } from "@datagrid/core/validation";
-import { getColumnOptions } from "@datagrid/core/column-options";
+import { getColumnOptions, getOptionLabel } from "@datagrid/core/column-options";
 import { useMessages } from "../../locales/use-messages.js";
 import styles from "@datagrid/ui/styles/grid.css";
 
@@ -110,7 +110,7 @@ export default function EditableCell({ value, column, onSave, options, children 
             <select {...inputProps}>
               <option value="">{placeholders.edit.chooseOption}</option>
               {getColumnOptions(column).map((option) => (
-                <option key={option} value={option}>{option}</option>
+                <option key={option} value={option}>{getOptionLabel(column, option)}</option>
               ))}
             </select>
           ) : type === "textarea" ? (

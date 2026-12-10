@@ -15,7 +15,7 @@ import { recoverGridColumns, recoverGridSettings, resolveGridOptions } from "../
 import { GridDesignContext, GridDirectionContext } from "@datagrid/ui/theme";
 import designStyles from "@datagrid/ui/styles/design.css";
 import { LocaleProvider, useLocale } from "@datagrid/core/i18n";
-import { isDetailColumn } from "@datagrid/core/column-options";
+import { getOptionLabel, isDetailColumn } from "@datagrid/core/column-options";
 import { useMessages } from "../../locales/use-messages.js";
 import styles from "@datagrid/ui/styles/grid.css";
 import scrollbarStyles from "@datagrid/ui/styles/scrollbar.css";
@@ -967,7 +967,7 @@ function GridView({
                       aria-expanded={!collapsedGroups.has(group.key)}
                       onClick={() => toggleGroup(group.key)}>
                       <span aria-hidden="true">{collapsedGroups.has(group.key) ? "+" : "-"}</span>
-                      {placeholders.grouping.group(group.column.header, group.value ?? placeholders.grid.notProvided, group.count)}
+                      {placeholders.grouping.group(group.column.header, group.value == null ? placeholders.grid.notProvided : getOptionLabel(group.column, group.value), group.count)}
                     </button>
                     {renderGroupSummary?.(group)}
                     </div>
@@ -1046,7 +1046,7 @@ function GridView({
             })}
               {groupingColumn && group.leaf && hasAggregates && !localAggregates?.error && !collapsedGroups.has(group.key) &&
                 (!serverSide || remote.status === "success") && (
-                <AggregateRow label={(server?.grouping ? placeholders.aggregates.groupFiltered : placeholders.aggregates.group)(`${group.column.header}: ${group.value ?? placeholders.grid.notProvided}`)}
+                <AggregateRow label={(server?.grouping ? placeholders.aggregates.groupFiltered : placeholders.aggregates.group)(`${group.column.header}: ${group.value == null ? placeholders.grid.notProvided : getOptionLabel(group.column, group.value)}`)}
                   columns={visibleColumns} values={group.aggregates}
                   rows={group.aggregates === undefined ? group.rows : undefined} aggregationColumns={columns}
                   leadingCount={(selectable ? 1 : 0) + (hasDetails ? 1 : 0)} pinned={pinned} pinnedStyles={pinnedStyles} formatting={config.formatting} />

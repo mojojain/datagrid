@@ -2,16 +2,19 @@
 import { splitGridBinding } from "@datagrid/data-grid/validation";
 
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import DataGrid from "@datagrid/data-grid/charts";
+import gridDefaults from "@datagrid/data-grid/config";
+import AnchoredPopover from "@datagrid/ui/popover";
 import ApiGrid from "@/components/ApiGrid/ApiGrid";
 import ProductHeader from "@/components/common/ProductHeader/ProductHeader";
 import productStyles from "@/components/common/ProductHeader/ProductHeader.module.css";
-import { ChevronRightIcon, ColumnsIcon, EmployeesIcon, GridIcon, SalesIcon } from "@datagrid/ui/icons";
+import { ChevronRightIcon, ColumnsIcon, EmployeesIcon, GridIcon, SalesIcon, SettingsIcon } from "@datagrid/ui/icons";
 import { useColumnSettings } from "@datagrid/data-grid/use-column-settings";
 import { demoDatasets } from "./demo-datasets.jsx";
 import placeholders from "@/configs/placeholders";
+import { getEmployeeCopy } from "@/configs/employee-management-i18n";
 import styles from "./DemoPage.module.css";
 import { createEmployeeManagementAdapter } from "./employee-management-adapter.js";
 import EmployeeDetails from "./EmployeeDetails.jsx";
@@ -19,16 +22,43 @@ import EmployeeSummary from "./EmployeeSummary.jsx";
 
 const tabIcons = { employees: EmployeesIcon, projects: ColumnsIcon, stocks: SalesIcon };
 
-const employeeGroups = ["department", "designation", "employment"];
+const featureKeys = ["allowGrouping", "allowEditing", "allowSelection", "allowExport", "allowCharts",
+  "allowAdvancedFilters", "allowResize", "allowColumnReorder"];
+
+function initialFeatures(config) {
+  const features = { ...gridDefaults.features, ...config.features };
+  return Object.fromEntries(featureKeys.map((key) => [key, Boolean(features[key])]));
+}
 
 function DemoGrid({ dataset, onSizeChange }) {
   const labels = placeholders.demo;
-  const { config, rows, settingsKey } = dataset;
+  const { config: baseConfig, rows, settingsKey } = dataset;
+  const employeeMode = dataset.id === "employees";
+  const [locale, setLocale] = useState("");
+  const displayLocale = locale || baseConfig.formatting?.locale || gridDefaults.formatting.locale;
+  const employeeCopy = getEmployeeCopy(displayLocale);
+  const title = employeeMode && employeeCopy.title ? employeeCopy.title : dataset.title;
+  const [pagingMode, setPagingMode] = useState("pagination");
+  const [showColumns, setShowColumns] = useState(Boolean(baseConfig.toolbar?.showColumnVisibility));
+  const [features, setFeatures] = useState(() => initialFeatures(baseConfig));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButton = useRef(null);
+  const settingsId = useId();
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const viewColumns = useMemo(() => employeeMode
+    ? getEmployeeCopy(displayLocale).localizeColumns(baseConfig.columns) : baseConfig.columns,
+  [employeeMode, displayLocale, baseConfig.columns]);
+  const config = useMemo(() => ({
+    ...baseConfig,
+    ...(employeeMode ? { title } : {}),
+    columns: viewColumns,
+    features: { ...baseConfig.features, ...features },
+    toolbar: { ...baseConfig.toolbar, showColumnVisibility: showColumns },
+  }), [baseConfig, employeeMode, title, viewColumns, features, showColumns]);
   const binding = useMemo(() => splitGridBinding(config), [config]);
   const { columns } = config;
   const layout = useColumnSettings(columns, settingsKey, config.columnSettings);
-  const employeeMode = dataset.id === "employees";
-  const [groupBy, setGroupBy] = useState(() => employeeMode ? employeeGroups : []);
+  const [groupBy, setGroupBy] = useState([]);
   const [employeeSize, setEmployeeSize] = useState(100);
   const [simulate, setSimulate] = useState(false);
   const simulation = useRef(false);
@@ -46,27 +76,35 @@ function DemoGrid({ dataset, onSizeChange }) {
 
   function reset() {
     layout.reset();
-    setGroupBy(employeeMode ? employeeGroups : []);
+    setGroupBy([]);
     setSimulate(false);
     simulation.current = false;
+    setLocale("");
+    setPagingMode("pagination");
+    setShowColumns(Boolean(baseConfig.toolbar?.showColumnVisibility));
+    setFeatures(initialFeatures(baseConfig));
+    setSettingsOpen(false);
     restoreResetFocus.current = true;
     setRevision((value) => value + 1);
   }
 
+  const allEnabled = featureKeys.every((key) => features[key]);
+  const noneEnabled = featureKeys.every((key) => !features[key]);
+  const setAllFeatures = (value) => setFeatures(Object.fromEntries(featureKeys.map((key) => [key, value])));
   const demoControls = (
-    <div className={styles.demoControls} role="group" aria-label={labels.demoControls(dataset.title)}>
+    <div className={styles.demoControls} role="group" aria-label={labels.demoControls(title)}>
       <span className={styles.demoControlsTitle}>{labels.demoControlsTitle}</span>
       {employeeMode && <>
-        <label className={styles.employeeMode}>{placeholders.employeeManagement.dataset}
+        <label className={styles.employeeMode}>{employeeCopy.labels.dataset}
           <select value={employeeSize} onChange={(event) => {
             const size = Number(event.target.value);
             setEmployeeSize(size);
-            setGroupBy(employeeGroups);
+            setGroupBy([]);
             setRevision((value) => value + 1);
             onSizeChange(dataset.id, size);
           }}>
-            <option value={100}>{placeholders.employeeManagement.sample}</option>
-            <option value={50000}>{placeholders.employeeManagement.large}</option>
+            <option value={100}>{employeeCopy.labels.sample}</option>
+            <option value={50000}>{employeeCopy.labels.large}</option>
           </select>
         </label>
         <label className={styles.failureMode}>
@@ -76,27 +114,71 @@ function DemoGrid({ dataset, onSizeChange }) {
           }} />{placeholders.employeeManagement.simulate}
         </label>
       </>}
+      <label className={styles.controlField}>{labels.language}
+        <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+          <option value="">{labels.datasetLanguage}</option>
+          <option value="en-US" lang="en">English</option>
+          <option value="ar-SA" lang="ar">العربية</option>
+          <option value="de-DE" lang="de">Deutsch</option>
+        </select>
+      </label>
+      <label className={styles.controlField}>{labels.pagination}
+        <select value={pagingMode} onChange={(event) => setPagingMode(event.target.value)}>
+          {Object.entries(labels.paginationModes).map(([value, label]) =>
+            <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <label className={styles.controlToggle}>
+        <input type="checkbox" checked={showColumns} onChange={(event) => setShowColumns(event.target.checked)} />
+        {labels.columnDisplay}
+      </label>
+      <button ref={settingsButton} type="button" className={styles.settingsButton}
+        aria-label={labels.settings} title={labels.settings} aria-haspopup="dialog" aria-expanded={settingsOpen}
+        aria-controls={settingsOpen ? settingsId : undefined} onClick={() => setSettingsOpen(!settingsOpen)}>
+        <SettingsIcon />
+        <span className={styles.settingsCount} aria-hidden="true">
+          {featureKeys.filter((key) => features[key]).length}/{featureKeys.length}
+        </span>
+      </button>
+      {settingsOpen && <AnchoredPopover id={settingsId} label={labels.settings} triggerRef={settingsButton}
+        onClose={closeSettings} align="end" className={styles.settingsPanel}>
+        <fieldset>
+          <legend>{labels.settings}</legend>
+          <div className={styles.settingsBulk}>
+            <button type="button" disabled={allEnabled} onClick={() => setAllFeatures(true)}>{labels.enableAll}</button>
+            <button type="button" disabled={noneEnabled} onClick={() => setAllFeatures(false)}>{labels.disableAll}</button>
+          </div>
+          {featureKeys.map((key) => <label key={key}>
+            <input type="checkbox" checked={features[key]}
+              onChange={(event) => setFeatures((current) => ({ ...current, [key]: event.target.checked }))} />
+            {labels.featureLabels[key]}
+          </label>)}
+        </fieldset>
+      </AnchoredPopover>}
       <button ref={resetButton} type="button" className={styles.resetButton} onClick={reset}>
         <span aria-hidden="true">{"\u21bb"}</span>{labels.reset}
       </button>
     </div>
   );
   const gridProps = {
-    title: dataset.title, groupBy, onGroupByChange: setGroupBy, exportFileName: `${dataset.id}.csv`,
+    title, groupBy: features.allowGrouping ? groupBy : [], onGroupByChange: setGroupBy, exportFileName: `${dataset.id}.csv`,
+    ...(locale ? { locale } : {}),
+    paginationOptions: pagingMode === "scroll" ? { mode: "lazy", lazyLoadTrigger: "scroll" }
+      : pagingMode === "button" ? { mode: "lazy", lazyLoadTrigger: "button" } : { mode: "pagination" },
     ...(employeeMode ? {
-      renderRowDetails: (employee) => <EmployeeDetails employee={employee} size={employeeSize} />,
-      renderGroupSummary: (group) => <EmployeeSummary compact values={group.aggregates} />,
-      renderSummary: ({ aggregates, loading }) => <EmployeeSummary values={aggregates} loading={loading} />,
+      renderRowDetails: (employee) => <EmployeeDetails employee={employee} size={employeeSize} locale={displayLocale} />,
+      renderGroupSummary: (group) => <EmployeeSummary compact values={group.aggregates} locale={displayLocale} />,
+      renderSummary: ({ aggregates, loading }) => <EmployeeSummary values={aggregates} loading={loading} locale={displayLocale} />,
     } : {}),
   };
 
   return (
-        <section aria-label={labels.gridRegion(dataset.title)}>
+        <section aria-label={labels.gridRegion(title)}>
           {demoControls}
           {layout.error && <p role="alert" className={styles.controlError}>{layout.error}</p>}
           <div className={styles.frame}>
           {employeeMode
-            ? <ApiGrid {...binding} requestConfig={config} adapter={adapter} gridKey={settingsKey} stateKey=""
+            ? <ApiGrid {...binding} requestConfig={baseConfig} adapter={adapter} gridKey={settingsKey} stateKey=""
               dataGridKey={revision} gridProps={gridProps} />
             : <DataGrid {...gridProps} key={revision} rows={rows} {...binding}
               columnSettingsKey={settingsKey} stateKey="" />}

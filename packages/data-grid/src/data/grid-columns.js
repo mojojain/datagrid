@@ -1,5 +1,5 @@
 import gridConfig from "../schema/grid.js";
-import { isDetailColumn } from "@datagrid/core/column-options";
+import { getOptionLabel, isDetailColumn } from "@datagrid/core/column-options";
 
 export function inferColumns(rows) {
   const fields = new Map();
@@ -42,7 +42,8 @@ export function createColumns(columns, formatting) {
       ...column,
       header: column.header ?? column.id,
       accessor: column.accessor ?? ((row) => row[column.field]),
-      formatValue: formatters[column.format],
+      formatValue: formatters[column.format] ??
+        (column.optionLabels ? (value) => getOptionLabel(column, value) : undefined),
     };
   });
 }

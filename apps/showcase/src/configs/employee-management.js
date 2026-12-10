@@ -20,6 +20,13 @@ export const employeeManagementConfig = resolveGridConfig(gridConfig, {
     allowAddRow: false,
   },
   selection: { bulkEdit: true, bulkEditAllFields: true, delete: false },
+  charts: {
+    items: [
+      { id: "salary-by-department", type: "nightingale", category: "department", fields: ["salary"], aggregation: "avg" },
+      { id: "performance-by-department", type: "radar", category: "department", fields: ["performance"], aggregation: "avg" },
+      { id: "performance-vs-salary", type: "scatter", category: "designation", fields: ["performance", "salary"], aggregation: "avg" },
+    ],
+  },
   persistence: { ...gridConfig.persistence, storagePrefix: "datagrid:employee-management:state:" },
   columnSettings: {
     ...gridConfig.columnSettings,

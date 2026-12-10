@@ -77,6 +77,10 @@ export function SunIcon() {
   return <Icon width={18} path="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />;
 }
 
+export function SettingsIcon({ className }) {
+  return <Icon className={className} path="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4" />;
+}
+
 export function FilterIcon({ className }) {
   return <Icon className={className} strokeWidth={1} path="M4 4h16l-6 7v7l-4 2v-9L4 4Z" />;
 }

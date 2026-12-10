@@ -178,6 +178,42 @@
 .livePreview pre { overflow: auto; margin-top: 18px; padding: 16px; border-radius: 8px; background: var(--home-soft); font: 11px/1.7 var(--font-geist-mono), monospace; }
 .livePreview figure [data-scrollable] { height: 340px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Lighthouse report palette (Chrome DevTools). */
+.lighthouse { --lh-pass: light-dark(#008800, #0c6); --lh-pass-ring: #0c6; --lh-average: light-dark(#c33300, #fa3); --lh-average-ring: #fa3; --lh-fail: light-dark(#cc0000, #f33); --lh-fail-ring: #f33; padding-bottom: 94px; }
+.lighthouseReport { margin-top: 36px; padding: 32px 24px 24px; border: 1px solid var(--home-line); border-radius: 8px; background: light-dark(#fff, #202124); font-family: Roboto, Helvetica, Arial, sans-serif; }
+.gauges { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 8px; list-style: none; }
+.gauges > li { flex: 0 0 148px; }
+.gauge { --lh-color: var(--lh-pass); --lh-ring: var(--lh-pass-ring); position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gauge[data-rating="average"] { --lh-color: var(--lh-average); --lh-ring: var(--lh-average-ring); }
+.gauge[data-rating="fail"] { --lh-color: var(--lh-fail); --lh-ring: var(--lh-fail-ring); }
+.gauge > svg { width: 96px; height: 96px; }
+.gaugeBase { fill: color-mix(in srgb, var(--lh-ring) 10%, transparent); stroke: color-mix(in srgb, var(--lh-ring) 10%, transparent); stroke-width: 8; }
+.gaugeArc { fill: none; stroke: var(--lh-ring); stroke-width: 8; stroke-linecap: round; }
+.lighthouseSummary { max-width: 640px; margin: 24px auto 0; color: var(--home-muted); font-size: 14px; line-height: 1.7; text-align: center; text-wrap: balance; }
+.lighthouseSummary strong { color: var(--home-text); font-weight: 600; }
+.lighthouseMetrics { max-width: 860px; margin: 32px auto 0; }
+.metricsHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); }
+.metricsHeader h3 { color: var(--home-text); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.metricsHeader button { min-height: 32px; padding: 4px 6px; border: 0; background: transparent; color: light-dark(#1a73e8, #8ab4f8); font: inherit; font-size: 13px; cursor: pointer; }
+.metricsHeader button:hover { text-decoration: underline; }
+.metricsHeader button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+.lighthouseMetrics dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.lighthouseMetrics dl > div { --lh-color: var(--home-muted); --lh-ring: var(--home-muted); padding: 12px 8px; border-bottom: 1px solid var(--home-line); }
+.lighthouseMetrics dl > div[data-rating="pass"] { --lh-color: var(--lh-pass); --lh-ring: var(--lh-pass-ring); }
+.lighthouseMetrics dl > div[data-rating="average"] { --lh-color: var(--lh-average); --lh-ring: var(--lh-average-ring); }
+.lighthouseMetrics dl > div[data-rating="fail"] { --lh-color: var(--lh-fail); --lh-ring: var(--lh-fail-ring); }
+.lighthouseMetrics dt { display: flex; align-items: center; gap: 12px; color: var(--home-text); font-size: 14px; }
+.lighthouseMetrics dt i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lh-ring); }
+.lighthouseMetrics dd { margin: 6px 0 0 22px; color: var(--lh-color); font-size: 24px; font-variant-numeric: tabular-nums; }
+.lighthouseMetrics .metricDescription { margin-top: 8px; color: var(--home-muted); font-size: 12px; line-height: 1.6; }
+.gaugeValue { position: absolute; top: 0; display: grid; place-items: center; width: 96px; height: 96px; color: var(--lh-color); font-size: 32px; font-variant-numeric: tabular-nums; }
+.gauge[data-fraction] .gaugeValue { font-size: 26px; }
+.gaugeLabel { max-width: 140px; color: var(--home-text); font-size: 14px; line-height: 1.4; text-align: center; }
+.lighthouseLegend { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 18px; color: var(--home-muted); font-size: 12px; list-style: none; }
+.lighthouseLegend li { display: inline-flex; align-items: center; gap: 8px; }
+.lighthouseLegend i { width: 12px; height: 12px; background: var(--lh-pass-ring); border-radius: 50%; }
+.lighthouseLegend [data-rating="average"] i { border-radius: 2px; background: var(--lh-average-ring); }
+.lighthouseLegend [data-rating="fail"] i { width: 0; height: 0; border-inline: 6px solid transparent; border-bottom: 12px solid var(--lh-fail-ring); border-radius: 0; background: none; }
 .landing :is(a, button) { transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
 @media (width <= 1050px) {
   .sectionHeading { align-items: start; flex-direction: column; gap: 16px; }
@@ -203,6 +239,9 @@
   .productBody h3 { font-size: 22px; }
   .interactive, .foundation { padding-top: 66px; }
   .foundation { padding-bottom: 66px; }
+  .lighthouse { padding-bottom: 66px; }
+  .lighthouseReport { padding-inline: 12px; }
+  .lighthouseMetrics dl { grid-template-columns: minmax(0, 1fr); }
   .foundation > div { gap: 24px; }
   .codeStrip { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px; }
   .developer { padding-inline: 26px; }
@@ -221,6 +260,7 @@
   .hero::before { inset-inline: -16px; }
   .heroNotes { gap: 12px; font-size: 9px; }
   .productCard { display: flex; }
+  .gauges > li { flex-basis: 128px; }
   .visual { height: 198px; margin: 0 18px; }
   .productBody { padding: 22px 20px; }
   .previewTop { padding: 10px; }

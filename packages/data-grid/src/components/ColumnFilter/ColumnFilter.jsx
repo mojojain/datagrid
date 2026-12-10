@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import AnchoredPopover from "@datagrid/ui/popover";
-import { getColumnOptions } from "@datagrid/core/column-options";
+import { getColumnOptions, getOptionLabel } from "@datagrid/core/column-options";
 import { useMessages } from "../../locales/use-messages.js";
 import styles from "@datagrid/ui/styles/grid.css";
 import { FilterIcon } from "@datagrid/ui/icons";
@@ -22,8 +22,8 @@ export default function ColumnFilter({ column, rows, value, onChange, locale, pl
         <select id={`${id}-value`} value={value} onChange={(event) => onChange(event.target.value)}>
           <option value="">{placeholders.grid.all}</option>
           {[...new Set(getColumnOptions(column) ?? rows.map(column.accessor).filter((item) => item != null))]
-            .sort((a, b) => String(a).localeCompare(String(b), locale))
-            .map((option) => <option key={option} value={option}>{option}</option>)}
+            .sort((a, b) => String(getOptionLabel(column, a)).localeCompare(String(getOptionLabel(column, b)), locale))
+            .map((option) => <option key={option} value={option}>{getOptionLabel(column, option)}</option>)}
         </select>
       ) : (
         <input id={`${id}-value`} type="search" value={value}
