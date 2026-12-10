@@ -671,92 +671,95 @@ function GridView({
         <header className={styles.topActions}>
           <h2 className={styles.title}>{heading}</h2>
           <div className={styles.actionButtons}>
-            <div ref={searchContainer} className={styles.searchControl} data-open={searchOpen} role="search"
-              aria-label={placeholders.grid.searchTools} onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                  setSearchFocused(false);
-                  if (!searchHasValue) setSearchOpen(false);
-                }
-              }} onKeyDown={(event) => {
-                if (searchOpen && event.key === "Escape" && !event.defaultPrevented) {
-                  event.preventDefault();
-                  setSearchOpen(false);
-                  setSearchFocused(false);
-                  searchToggle.current.focus();
-                }
-              }}>
-              <input ref={searchInput} id={`${id}-search-input`} type="search" className={styles.searchInput}
-                aria-label={placeholders.grid.searchAll} aria-hidden={!searchOpen} disabled={!searchOpen}
-                placeholder={placeholders.grid.search} value={state.search}
-                onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
-                onChange={(event) => dispatch({ type: "search", value: event.target.value })} />
-              <button ref={searchToggle} type="button" className={`${styles.button} ${styles.iconOnlyButton} ${styles.searchToggle}`}
-                aria-label={showSearchClear ? placeholders.grid.clearSearch : placeholders.grid.searchTools}
-                title={showSearchClear ? placeholders.grid.clearSearch : placeholders.grid.searchTools}
-                aria-expanded={searchOpen} aria-controls={`${id}-search-input`}
-                onClick={() => {
-                  if (searchHasValue) {
-                    dispatch({ type: "search", value: "" });
+            <div className={styles.mobilePrimaryActions}>
+              <div ref={searchContainer} className={styles.searchControl} data-open={searchOpen} role="search"
+                aria-label={placeholders.grid.searchTools} onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setSearchFocused(false);
+                    if (!searchHasValue) setSearchOpen(false);
+                  }
+                }} onKeyDown={(event) => {
+                  if (searchOpen && event.key === "Escape" && !event.defaultPrevented) {
+                    event.preventDefault();
                     setSearchOpen(false);
                     setSearchFocused(false);
-                  } else setSearchOpen(!searchOpen);
+                    searchToggle.current.focus();
+                  }
                 }}>
-                {showSearchClear ? <CloseIcon /> : <SearchIcon />}
-              </button>
-            </div>
-            {toolbarActions}
-            <>
+                <input ref={searchInput} id={`${id}-search-input`} type="search" className={styles.searchInput}
+                  aria-label={placeholders.grid.searchAll} aria-hidden={!searchOpen} disabled={!searchOpen}
+                  placeholder={placeholders.grid.search} value={state.search}
+                  onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                  onChange={(event) => dispatch({ type: "search", value: event.target.value })} />
+                <button ref={searchToggle} type="button"
+                  className={`${styles.button} ${styles.iconOnlyButton} ${styles.searchToggle}`}
+                  aria-label={showSearchClear ? placeholders.grid.clearSearch : placeholders.grid.searchTools}
+                  title={showSearchClear ? placeholders.grid.clearSearch : placeholders.grid.searchTools}
+                  aria-expanded={searchOpen} aria-controls={`${id}-search-input`}
+                  onClick={() => {
+                    if (searchHasValue) {
+                      dispatch({ type: "search", value: "" });
+                      setSearchOpen(false);
+                      setSearchFocused(false);
+                    } else setSearchOpen(!searchOpen);
+                  }}>
+                  {showSearchClear ? <CloseIcon /> : <SearchIcon />}
+                </button>
+              </div>
               <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
                 aria-label={placeholders.history.undo} title={placeholders.history.undo}
                 disabled={!history.canUndo || history.busy || bulkPending} onClick={history.undo}><UndoIcon /></button>
               <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
                 aria-label={placeholders.history.redo} title={placeholders.history.redo}
                 disabled={!history.canRedo || history.busy || bulkPending} onClick={history.redo}><RedoIcon /></button>
-            </>
-            {columnSettingsKey && (
-              <>
-                {exportEnabled && <ExportMenu disabled={bulkPending || exportPending} selectedCount={selectedIds.length} onExport={exportRows} />}
-                <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
-                  aria-describedby={layout.changedCount ? `${id}-column-count` : undefined}
-                  aria-label={placeholders.tools.columns} title={placeholders.tools.columns} onClick={() => setSettingsOpen(true)}>
-                  <ColumnsIcon />
-                  <ToolbarBadge id={`${id}-column-count`} count={layout.changedCount} />
+            </div>
+            <div className={styles.mobileSecondaryActions}>
+              {toolbarActions}
+              {columnSettingsKey && (
+                <>
+                  {exportEnabled && <ExportMenu disabled={bulkPending || exportPending} selectedCount={selectedIds.length} onExport={exportRows} />}
+                  <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
+                    aria-describedby={layout.changedCount ? `${id}-column-count` : undefined}
+                    aria-label={placeholders.tools.columns} title={placeholders.tools.columns} onClick={() => setSettingsOpen(true)}>
+                    <ColumnsIcon />
+                    <ToolbarBadge id={`${id}-column-count`} count={layout.changedCount} />
+                  </button>
+                </>
+              )}
+              {features.allowGrouping && (
+                <RowGrouping columns={layout.orderedColumns}
+                  value={Array.isArray(groupBy) ? groupingColumns.map((column) => column.id) : groupingColumn?.id ?? ""}
+                  scope={server?.grouping ? placeholders.grouping.fullScope : placeholders.grouping.scope}
+                  disabled={controlledGroupBy !== undefined && !onGroupByChange}
+                  onChange={changeGrouping} />
+              )}
+              {features.allowAdvancedFilters && (
+                <AdvancedFilters columns={columns} rows={rows} conditions={state.conditions} match={state.match}
+                  dispatch={dispatch} operators={operators} />
+              )}
+              {features.allowCharts && renderCharts?.({
+                columns, selectedCount: selectedIds.length, total: result.total, locale, config: config.charts,
+                available: !serverSide || typeof server.chartData === "function", disabled: bulkPending || loading,
+                selectedIds: chartSelection, getData: getViewData, contentHost,
+                persistenceKey: stateKey || columnSettingsKey, dataVersion: server?.revision ?? 0,
+              })}
+              <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
+                aria-label={placeholders.grid.clearAll} title={placeholders.grid.clearAll}
+                disabled={!hasFilters && !state.sorting.length}
+                onClick={() => {
+                  dispatch({ type: "clearAll" });
+                  setSearchOpen(false);
+                  setSearchFocused(false);
+                }}><ClearAllIcon /></button>
+              {features.allowAddRow && (renderAddForm || onAdd || createRow) && (
+                <button type="button" className={`${styles.button} ${styles.iconButton} ${styles.primaryButton}`}
+                  disabled={bulkPending || history.busy}
+                  onClick={() => renderAddForm || addFormConfig && createRow || !onAdd ? setAdding(true) : onAdd()}>
+                  <AddIcon />
+                  {rowAddLabel}
                 </button>
-              </>
-            )}
-            {features.allowGrouping && (
-              <RowGrouping columns={layout.orderedColumns}
-                value={Array.isArray(groupBy) ? groupingColumns.map((column) => column.id) : groupingColumn?.id ?? ""}
-                scope={server?.grouping ? placeholders.grouping.fullScope : placeholders.grouping.scope}
-                disabled={controlledGroupBy !== undefined && !onGroupByChange}
-                onChange={changeGrouping} />
-            )}
-            {features.allowAdvancedFilters && (
-              <AdvancedFilters columns={columns} rows={rows} conditions={state.conditions} match={state.match}
-                dispatch={dispatch} operators={operators} />
-            )}
-            {features.allowCharts && renderCharts?.({
-              columns, selectedCount: selectedIds.length, total: result.total, locale, config: config.charts,
-              available: !serverSide || typeof server.chartData === "function", disabled: bulkPending || loading,
-              selectedIds: chartSelection, getData: getViewData, contentHost,
-              persistenceKey: stateKey || columnSettingsKey, dataVersion: server?.revision ?? 0,
-            })}
-            <button type="button" className={`${styles.button} ${styles.iconOnlyButton}`}
-              aria-label={placeholders.grid.clearAll} title={placeholders.grid.clearAll}
-              disabled={!hasFilters && !state.sorting.length}
-              onClick={() => {
-                dispatch({ type: "clearAll" });
-                setSearchOpen(false);
-                setSearchFocused(false);
-              }}><ClearAllIcon /></button>
-            {features.allowAddRow && (renderAddForm || onAdd || createRow) && (
-              <button type="button" className={`${styles.button} ${styles.iconButton} ${styles.primaryButton}`}
-                disabled={bulkPending || history.busy}
-                onClick={() => renderAddForm || addFormConfig && createRow || !onAdd ? setAdding(true) : onAdd()}>
-                <AddIcon />
-                {rowAddLabel}
-              </button>
-            )}
+              )}
+            </div>
           </div>
         </header>
       {localRecords.created && <p role="status" className={styles.mutationNotice}>{placeholders.create.success}</p>}

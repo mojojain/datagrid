@@ -192,9 +192,9 @@ export default function HomePage() {
               <div className={styles.productMeta}><span><Icon />{product.category}</span><b>0{index + 1}</b></div>
               <ProductVisual type={product.icon} />
               <div className={styles.productBody}>
-                <h3>{product.name}</h3><p className={styles.tagline}>{product.tagline}</p><p>{product.description}</p>
+                <h3><Link href={`/${product.id}/showcase`} className={styles.productLink}>{product.name}</Link></h3>
+                <p className={styles.tagline}>{product.tagline}</p><p>{product.description}</p>
                 <ul className={styles.tags}>{product.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-                <Link href={`/${product.id}/showcase`} className={styles.productAction}>{labels.showcase}<ChevronRightIcon /></Link>
               </div>
             </article>;
           })}

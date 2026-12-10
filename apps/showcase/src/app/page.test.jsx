@@ -24,8 +24,9 @@ test("the product cards link only to their showcases and the developer credit is
   ]) {
     expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", `/${id}/showcase`);
     const card = within(catalog.getByRole("heading", { level: 3, name, exact: true }).closest("article"));
-    expect(card.getByRole("link", { name: "Explore showcase" })).toHaveAttribute("href", `/${id}/showcase`);
+    expect(card.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/${id}/showcase`);
     expect(card.getAllByRole("link")).toHaveLength(1);
+    expect(card.queryByRole("link", { name: "Explore showcase" })).not.toBeInTheDocument();
     expect(card.queryByRole("link", { name: "Open playground" })).not.toBeInTheDocument();
     expect(card.queryByRole("link", { name: "Browse components" })).not.toBeInTheDocument();
     expect(card.queryByRole("link", { name: "Documentation" })).not.toBeInTheDocument();

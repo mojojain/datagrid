@@ -71,8 +71,13 @@
 .productBody p { margin-top: 10px; color: var(--home-muted); font-size: 12px; line-height: 1.8; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 18px 24px; list-style: none; }
 .tags li { padding: 5px 7px; border-radius: 4px; background: var(--home-soft); color: var(--home-muted); font-size: 9px; }
-.productAction { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-top: auto; padding: 10px 12px; border: 1px solid var(--home-line); border-radius: 7px; color: var(--product-color); font-size: 12px; font-weight: 600; }
-.productAction:hover { background: var(--product-soft); border-color: var(--product-color); }
+/* Stretch the title link so the whole card is clickable. */
+.productCard { position: relative; }
+.productLink { color: inherit; }
+.productLink::after { position: absolute; inset: 0; z-index: 1; border-radius: inherit; content: ""; }
+.productCard:hover .productLink { color: var(--product-color); }
+.productCard:has(.productLink:focus-visible) { outline: 2px solid var(--product-color); outline-offset: 3px; }
+.productLink:focus-visible { outline: none; }
 .interactive { padding-top: 94px; }
 .previewWindow { --product-color: var(--home-highlight); --product-soft: var(--ui-brand-soft); min-width: 0; overflow: hidden; border: 1px solid var(--home-line); border-radius: 14px; background: var(--home-panel); box-shadow: 0 12px 50px #070e101a; }
 .previewTop { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--home-line); background: var(--home-soft); }

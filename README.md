@@ -63,8 +63,19 @@ npm run dev
 
 The root commands still work: `dev`, `start`, and `build` target the Next.js
 showcase in `apps/showcase`; tests and ESLint run across the workspace.
-Existing databases stay in the root `.data/` directory. No data migration is
+Local databases stay in the root `.data/` directory. No data migration is
 required, and `GRID_DATABASE_PATH` / `PRODUCTS_DATABASE_PATH` still override it.
+
+On Vercel (`VERCEL=1`), the demo databases default to the writable temporary
+directory (`/tmp/datagrid`), not the read-only deployment directory. Employee
+and product samples are generated automatically; do not commit or upload local
+SQLite files. Explicit database-path overrides still take precedence and must
+point to writable locations.
+
+Vercel storage is **temporary and instance-local**: edits and undo/redo history
+can reset on cold starts or redeployments, and different function instances can
+have different data. This mode is for the showcase only. Use a shared
+database/API for durable, consistent data across requests and users.
 
 The reusable suite consists of five source packages:
 
@@ -2383,7 +2394,9 @@ Set top-level `filtering.placement` to `"header"` (default) or `"toolbar"` in
 `filtering.placement`; direct `DataGrid` consumers use `filteringOptions`.
 
 Basic column filters combine with AND. **Advanced filters** opens an anchored,
-nonmodal dropdown with a condition builder for any configured column, including hidden columns. Choose
+nonmodal dropdown on desktop and a full-grid-width panel like Column Settings
+at viewport widths up to 640px. Both use a condition builder for any configured
+column, including hidden columns. Choose
 **All conditions (AND)** or **Any condition (OR)** for that group; basic filters
 still apply to the group's results.
 
@@ -2510,16 +2523,19 @@ The API returns `{ "record": { ...updatedRecord } }`. A custom API must implemen
 this contract and validate edits on its server. The grid updates the saved field
 from the response, preserving other independently saved cells.
 
-The included demo APIs store edits in **`.data/grid.sqlite`**, ignored by Git.
-Edits survive page reloads and server restarts. `GRID_DATABASE_PATH` can override
+Locally, the included demo APIs store edits in **`.data/grid.sqlite`**, ignored by Git.
+Local edits survive page reloads and server restarts. `GRID_DATABASE_PATH` can override
 the database path. Tests use isolated in-memory databases and separately verify
 real file persistence by closing and reopening a temporary database.
 Sales and blog GET handlers await Next.js `connection()` before synchronous
 SQLite reads so Cache Components cannot prerender a stale database snapshot.
 The employee GET handler already reads request-specific scenario parameters.
 
-This storage is intended for a local, single-server demo with writable persistent
-disk. Ephemeral/serverless or multi-host deployments need a shared database/API.
+Persistent SQLite storage is intended for a local, single-server demo with
+writable persistent disk. Vercel uses temporary, instance-local SQLite storage
+by default, so edits and history can reset or differ between instances.
+Ephemeral/serverless or multi-host deployments need a shared database/API for
+durable, consistent storage.
 There is no authentication or conflict-resolution UI; concurrent writes to the
 same cell use the last database write. Add authorization before exposing editing
 to untrusted users.
@@ -2583,13 +2599,17 @@ IDs. Employee Management demonstrates that partial-result contract.
 ## Toolbar and drawers
 
 Add actions use the selected design's primary-button treatment; the other toolbar actions stay
-neutral. Advanced filters open beneath their trigger like the Export menu,
-without a backdrop or drawer. The popover stays within the viewport, scrolls
+neutral. On desktop, Advanced filters open beneath their trigger like the Export
+menu, without a backdrop or drawer. The popover stays within the viewport, scrolls
 when necessary, and repositions with scrolling, resizing, or added conditions.
 Click outside, tab away, press Escape, or use Close to dismiss it.
 Escape and Close return focus to the trigger. Form controls use normal Tab
 navigation rather than menu-item arrow-key navigation.
 Filter changes apply immediately and remain applied after closing.
+At viewport widths up to 640px, Advanced filters uses the same full-width,
+scrollable grid panel as Column Settings instead of an anchored popup. Close or
+Escape returns to the filtered grid. Resizing between mobile and desktop keeps
+the current conditions.
 Column Settings, Row Settings and Add forms use the grid's own nested
 PushPanelProvider, with no slide animation. Column Settings and Row Settings
 use a wider 480px panel; Add forms keep the 280px panel. Long settings labels
@@ -2640,8 +2660,9 @@ collapses it; focusing the input restores the magnifying glass while editing.
 Escape collapses search without clearing its query and returns focus to the
 control. Independent **Row grouping** and
 **Advanced filters** icon-only buttons remain in the toolbar when those features
-are enabled. Row grouping opens the Row Settings side panel. Advanced filters keeps its own anchored
-filter editor. **Undo**, **Redo**, and **Clear all** are icon-only controls with
+are enabled. Row grouping opens the Row Settings side panel. Advanced filters
+uses an anchored filter editor on desktop and a full-width grid panel on mobile.
+**Undo**, **Redo**, and **Clear all** are icon-only controls with
 accessible labels and tooltips. Clear all uses a list-clearing icon and also
 collapses search. When enabled, Add Row is the final toolbar action, after Clear
 all, at the far right in LTR layouts; RTL layouts mirror the action order.

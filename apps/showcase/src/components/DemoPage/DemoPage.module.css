@@ -1,7 +1,7 @@
 .demo { height: 100dvh; overflow: auto; isolation: isolate; scroll-padding-top: 110px; background: var(--home-bg); color: var(--home-text); }
 .demo[data-embedded] { height: auto; overflow: visible; background: transparent; }
 .demo[data-embedded] .content { width: 100%; }
-.demo[data-embedded] .tabs { margin-inline: 0; }
+.demo[data-embedded] .tabs { margin-inline: auto; }
 .demo[data-embedded] .frame { box-shadow: none; }
 .content { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
 .intro { position: relative; padding: 38px 24px 35px; text-align: center; }
@@ -88,7 +88,10 @@
   .content { width: calc(100% - 24px); }
   .intro { padding: 30px 10px 27px; }
   .description { font-size: 12px; }
-  .tab { gap: 7px; min-height: 42px; padding-inline: 12px; font-size: 11px; }
+  .tab { min-height: 42px; padding-inline: 12px; }
+  .tab > svg { width: 18px; height: 18px; }
+  .tab > span,
+  .tab > small { display: none; }
   .introMeta { gap: 7px 12px; font-size: 8px; }
   .frame h2 { font-size: 18px; }
   .footer { padding-inline: 5px; }

@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, rmdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test, vi } from "vitest";
 import { createRecordStore } from "./record-store.js";
@@ -101,6 +102,7 @@ test("keeps cell edits after reopening the database and isolates templates and f
 test("uses a persistent local database by default and reuses the connection", async () => {
   const directory = mkdtempSync(join(process.env.TMPDIR, "datagrid-default-"));
   vi.resetModules();
+  vi.stubEnv("VERCEL", undefined);
   vi.stubEnv("GRID_DATABASE_PATH", undefined);
   const cwd = vi.spyOn(process, "cwd").mockReturnValue(directory);
   const { getRecordStore } = await import("./record-store.js");
@@ -121,6 +123,62 @@ test("uses a persistent local database by default and reuses the connection", as
     unlinkSync(join(directory, ".data", "grid.sqlite"));
     rmdirSync(join(directory, ".data"));
     rmdirSync(directory);
+  }
+});
+
+test("loads seeded employees and stores demo edits in temporary storage on Vercel", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "datagrid-vercel-"));
+  vi.resetModules();
+  vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("TMPDIR", directory);
+  vi.stubEnv("TMP", directory);
+  vi.stubEnv("TEMP", directory);
+  vi.stubEnv("GRID_DATABASE_PATH", undefined);
+  vi.spyOn(process, "cwd").mockReturnValue(directory);
+  let store;
+  try {
+    const { getRecordStore } = await import("./record-store.js");
+    store = getRecordStore();
+    expect(store.read("employees")).toHaveLength(100);
+    expect(Array.from(store.getSource("employees", 50000).indices())).toHaveLength(50000);
+    store.save("employees", 1, "name", "Temporary employee edit");
+    const path = join(directory, "datagrid", "grid.sqlite");
+    expect(existsSync(path)).toBe(true);
+    expect(existsSync(join(directory, ".data"))).toBe(false);
+    const reopened = createRecordStore(path);
+    try {
+      expect(reopened.read("employees")[0].name).toBe("Temporary employee edit");
+    } finally {
+      reopened.close();
+    }
+  } finally {
+    store?.close();
+    vi.unstubAllEnvs();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("honors an explicit database path on Vercel", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "datagrid-vercel-override-"));
+  const path = join(directory, "custom.sqlite");
+  vi.resetModules();
+  vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("GRID_DATABASE_PATH", path);
+  let store;
+  try {
+    const { getRecordStore } = await import("./record-store.js");
+    store = getRecordStore();
+    store.save("employees", 1, "name", "Explicit database edit");
+    const reopened = createRecordStore(path);
+    try {
+      expect(reopened.read("employees")[0].name).toBe("Explicit database edit");
+    } finally {
+      reopened.close();
+    }
+  } finally {
+    store?.close();
+    vi.unstubAllEnvs();
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 

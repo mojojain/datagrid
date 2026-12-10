@@ -28,8 +28,8 @@ test("the default website uses dark Employee Management surfaces and the lime pr
   expect(getComputedStyle(action).color).toBe("rgb(22, 34, 7)");
   const catalog = within(screen.getByRole("region", { name: "Great on their own. Better together." }));
   const colors = ["Advanced Data Grid", "Dynamic Form", "Charts"].map((name) => {
-    const card = within(catalog.getByRole("heading", { name, exact: true }).closest("article"));
-    return getComputedStyle(card.getByRole("link", { name: "Explore showcase" })).color;
+    const card = catalog.getByRole("heading", { name, exact: true }).closest("article");
+    return getComputedStyle(card.firstElementChild).color;
   });
   expect(new Set(colors).size).toBe(3);
 });

@@ -51,6 +51,7 @@ function WorkspaceContent({ children }) {
     return pathname === href || pathname.startsWith(`${href}/`);
   });
   const sectionCopy = section && product.sections[section.id];
+  const drawerProducts = product ? products.filter((entry) => entry.id === product.id) : products;
   const productIcons = { grid: GridIcon, form: RowsIcon, chart: ChartIcon };
   const showGridConfig = !product || pathname === "/advanced-data-grid/documentation/configuration";
   const [scenarios, setScenarios] = useState({});
@@ -140,7 +141,7 @@ function WorkspaceContent({ children }) {
               <GridIcon />
               <span className={styles.navLabel}>{placeholders.site.overview}</span>
             </Link>
-            {products.map((entry) => {
+            {drawerProducts.map((entry) => {
               const Icon = productIcons[entry.icon];
               return <div key={entry.id} role="group" aria-label={entry.name}
                 className={styles.productGroup} data-current={product?.id === entry.id || undefined}>
@@ -168,11 +169,6 @@ function WorkspaceContent({ children }) {
                 <div><p className={styles.pageEyebrow}>{product.category}</p><h1>{sectionCopy.title}</h1><p>{sectionCopy.description}</p></div>
                 <span className={styles.packageName}>{product.packageName}</span>
               </div>
-              <nav className={styles.pageTabs} aria-label={placeholders.site.sections}>
-                {productSections.map((item) => <Link key={item.id} href={`/${product.id}/${item.id}`}
-                  aria-current={section.id === item.id
-                    ? pathname === `/${product.id}/${item.id}` ? "page" : "location" : undefined}>{item.title}</Link>)}
-              </nav>
             </header>}
             {children}
           </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "../Icons/Icons.jsx";
 import { useMessages } from "../../locales/use-messages.js";
@@ -44,7 +44,7 @@ export function PushPanelOutlet({ className }) {
     data-size={activeSize} data-open={Boolean(activeId)} />;
 }
 
-export default function PushPanel({ id: panelId, title, onClose, busy = false, size = "default", children }) {
+export default function PushPanel({ id: panelId, title, onClose, triggerRef, busy = false, size = "default", children }) {
   const placeholders = useMessages();
   const { locale, direction: localeDirection } = useLocale();
   const direction = useContext(GridDirectionContext) ?? localeDirection;
@@ -71,7 +71,7 @@ export default function PushPanel({ id: panelId, title, onClose, busy = false, s
     pending.current = busy;
   }, [onClose, busy]);
 
-  useEffect(() => activate?.(id, () => {
+  useLayoutEffect(() => activate?.(id, () => {
     if (pending.current) return false;
     close.current();
     return true;
@@ -80,7 +80,7 @@ export default function PushPanel({ id: panelId, title, onClose, busy = false, s
   useEffect(() => {
     const panel = ref.current;
     if (!panel || !isReady) return;
-    const trigger = document.activeElement;
+    const trigger = triggerRef?.current ?? document.activeElement;
     panel.focus({ preventScroll: isGrid });
     return () => {
       requestAnimationFrame(() => {
@@ -88,7 +88,7 @@ export default function PushPanel({ id: panelId, title, onClose, busy = false, s
             document.activeElement === document.body) trigger.focus({ preventScroll: isGrid });
       });
     };
-  }, [host, isReady, isGrid]);
+  }, [host, isReady, isGrid, triggerRef]);
 
   const panel = (
     <section ref={setPanel} id={panelId} tabIndex={-1} aria-labelledby={`${id}-title`} aria-busy={busy || undefined}

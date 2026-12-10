@@ -245,6 +245,23 @@
   align-items: center;
 }
 
+.mobilePrimaryActions,
+.mobileSecondaryActions {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mobilePrimaryActions {
+  flex-wrap: nowrap;
+}
+
+.mobileSecondaryActions {
+  justify-content: flex-end;
+}
+
 .columnVisibility {
   display: flex;
   align-items: center;
@@ -285,6 +302,10 @@
   display: flex;
   gap: 7px;
   padding: 6px 6px 12px;
+}
+
+.columnStrip [role="scrollbar"][aria-orientation="horizontal"] {
+  display: none;
 }
 
 .columnChip {
@@ -1447,6 +1468,20 @@
 
   .topActions {
     padding: 8px 16px;
+  }
+
+  .actionButtons {
+    justify-content: flex-end;
+  }
+
+  .mobilePrimaryActions,
+  .mobileSecondaryActions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+
+  .mobilePrimaryActions .searchControl[data-open="true"] {
+    inline-size: min(100%, 190px);
   }
 
   .columnVisibility {

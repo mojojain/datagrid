@@ -152,6 +152,7 @@ export default function DemoPage({ embedded = false }) {
               <button type="button" key={dataset.id} role="tab" className={styles.tab}
                 ref={(element) => { tabRefs.current[index] = element; }}
                 id={`demo-tab-${dataset.id}`} aria-controls={`demo-panel-${dataset.id}`}
+                aria-label={dataset.title}
                 aria-selected={selected} tabIndex={selected ? 0 : -1} onClick={() => setActiveId(dataset.id)}>
                 <Icon /><span>{dataset.title}</span><small aria-hidden="true">{sizes[dataset.id].toLocaleString()}</small>
               </button>

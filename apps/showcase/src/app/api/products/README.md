@@ -139,8 +139,11 @@ Errors use `{ "error": "A message describing the failure." }`. Invalid JSON
 or values return **400**; an unknown ID in an update or deletion returns
 **404**; a database failure returns **500**.
 
-The example seeds its own SQLite database at `.data/products.sqlite`.
-`PRODUCTS_DATABASE_PATH` can override the file location. Changes persist across
-restarts. The standalone example does not read or migrate data from the
+The example seeds its own SQLite database at `.data/products.sqlite` locally.
+`PRODUCTS_DATABASE_PATH` can override the file location. Local changes persist
+across restarts. On Vercel, the default is `/tmp/datagrid/products.sqlite`:
+temporary, instance-local storage whose changes can reset or differ between
+function instances. Use a shared database/API for durable hosted inventory.
+The standalone example does not read or migrate data from the
 previous shared demo store. Add your own authentication and authorization
 before exposing a real inventory API.
